@@ -12,6 +12,6 @@ export const notes = {
   lens: { text: "hover me", arrow: "down" },
   /** The Build, final (LIVE) stage. */
   buildLive: { text: "this one's live", arrow: "left" },
-  /** Footer CTA, pointing at the "Start a brief" button. */
-  footerCta: { text: "say hi, I reply fast", arrow: "down" },
+  /** Footer CTA, beside the "Start a brief" button and pointing back at it. */
+  footerCta: { text: "say hi, I reply fast", arrow: "left" },
 } satisfies Record<string, MarkupNoteData>;

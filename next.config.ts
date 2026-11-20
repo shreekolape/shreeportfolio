@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const assetCache = { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" };
 
 const nextConfig: NextConfig = {
+  // The footer title block's "REV": the date this build was made.
+  env: { NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10) },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

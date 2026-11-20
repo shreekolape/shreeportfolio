@@ -2,6 +2,7 @@ import { home } from "@/content/home";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Tag } from "@/components/ui/Tag";
+import { site } from "@/content/site";
 
 /**
  * Numbered rows, same list pattern as Selected Work, each with its concept
@@ -48,7 +49,7 @@ export function WhatIDo() {
             return (
               <li key={row.title} data-reveal="" className="border-b border-line">
                 {row.proof && !row.comingSoon ? (
-                  <TransitionLink href={row.proof.href} data-cursor="View" className={`group ${rowClass}`}>
+                  <TransitionLink href={row.proof.href} data-cursor={site.cursor.view} className={`group ${rowClass}`}>
                     {content}
                   </TransitionLink>
                 ) : (

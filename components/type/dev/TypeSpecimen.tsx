@@ -110,7 +110,7 @@ export function TypeSpecimen() {
             className="group relative inline-flex min-h-11 items-center overflow-hidden rounded-full border border-line-strong px-6 font-medium text-ink transition-colors duration-300 hover:border-transparent hover:text-paper-deep"
           >
             <span aria-hidden="true" className="chrome-ice absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <span className="relative">{typeset(site.footer.liveCta.label)} (hover)</span>
+            <span className="relative">{typeset(site.footer.cta.label)} (hover)</span>
           </button>
         </div>
       </Sheet>
@@ -137,7 +137,7 @@ export function TypeSpecimen() {
           <div className="border-t border-line pt-6">
             <Annotation text="BODY · INTER TIGHT 400 / 500 / 600" scramble={false} />
             <p className="t-body mt-4">{typeset(about.intro.paragraphs[0])}</p>
-            <p className="t-body mt-3 font-medium">500: UI and emphasis — {typeset(site.footer.liveCta.label)}</p>
+            <p className="t-body mt-3 font-medium">500: UI and emphasis — {typeset(site.footer.cta.label)}</p>
             <p className="t-body mt-1 font-semibold">600: small headings — {typeset(about.howIWork[0].title)}</p>
           </div>
           <div className="border-t border-line pt-6">
@@ -197,7 +197,7 @@ export function TypeSpecimen() {
           <div>
             <Annotation text="FOOTER CTA · --t-display" scramble={false} />
             <p className="t-display mt-4 font-display font-bold">
-              <AccentText text={site.footer.liveHeading} />
+              <AccentText text={site.footer.heading} />
             </p>
           </div>
           <div>
@@ -260,7 +260,7 @@ export function TypeSpecimen() {
           {(k) => <LineReveal key={k} as="p" text={"Selected\nWork"} className="t-display font-display font-bold uppercase" />}
         </Replay>
         <Replay label="03 · OUTLINE → FILL (FOOTER CTA)">
-          {(k) => <OutlineFill key={k} text={site.footer.liveHeading} className="t-display font-display font-bold" />}
+          {(k) => <OutlineFill key={k} text={site.footer.heading} className="t-display font-display font-bold" />}
         </Replay>
         <Replay label="04 · TRACKING BREATH (SCROLL THIS INTO THE CENTRE)">
           {(k) => (

@@ -11,12 +11,28 @@ export const site = {
   pitch:
     "Web developer building websites and web apps for real businesses, and keeping them running after launch.",
 
+  /** The name in the header links home; the nav is the numbered sequence after it. */
+  home: { label: "Home", href: "/" } satisfies NavItem,
   nav: [
-    { label: "Home", href: "/" },
     { label: "Work", href: "/work" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
+
+  header: {
+    menuLabel: "Menu",
+    closeLabel: "Close",
+    /** Location pill: followed by " · HH:MM" in live Pune time. */
+    location: "Based in Pune, IN",
+  },
+
+  /** Custom cursor context labels. */
+  cursor: {
+    view: "View",
+    open: "Open ↗",
+    sayHi: "Say hi",
+    liveDemo: "Live demo",
+  },
 
   soundToggle: {
     label: "Sound",
@@ -41,16 +57,26 @@ export const site = {
   ],
 
   footer: {
-    heading: "Got a project? Let's build it.",
-    cta: { label: "Say hi", href: "/contact" },
-    /** Live Blueprint footer CTA (`*word*` = accent word). Replaces `heading`/`cta` with the new footer. */
-    liveHeading: "Let's build it *live*.",
-    liveCta: { label: "Start a brief", href: "/contact" },
+    /** `*word*` = accent word. */
+    heading: "Let's build it *live*.",
+    cta: { label: "Start a brief", href: "/contact" },
     credit: "Designed & built by Shree. Debugged at unreasonable hours.",
     /** The footer never prints the address itself — just the word "Email" plus a copy button. */
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",
     copiedLabel: "Copied",
+    /** Architectural title block, bottom right. Sheet number comes from the page; rev is the build date. */
+    titleBlock: {
+      ariaLabel: "Title block",
+      drawnBy: "Drawn by",
+      location: "Location",
+      locationValue: "Pune, IN",
+      sheet: "Sheet",
+      of: "of",
+      rev: "Rev",
+      status: "Status",
+      statusValue: "Live",
+    },
   },
 
   /** First visit per session. Date/time is rendered live in Asia/Kolkata. */

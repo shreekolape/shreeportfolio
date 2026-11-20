@@ -211,6 +211,10 @@ html[data-preloaded] .preloader {
 html.is-preloading {
   overflow: hidden;
 }
+/* The preloader's grid lines are drawn in by JavaScript (static under reduced motion). */
+.preloader-line {
+  opacity: 0;
+}
 /* Greeting first: the counter waits for it (reduced motion skips the greeting). */
 .preloader-count {
   opacity: 0;
@@ -227,6 +231,61 @@ html.is-preloading {
   .preloader-greeting {
     display: none;
   }
+  .preloader-line {
+    opacity: 1;
+  }
+}
+
+/* Location pill globe: two meridians a quarter-turn apart, turning slowly. */
+.globe-meridian {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: globe-turn 6s ease-in-out infinite alternate;
+}
+.globe-meridian-late {
+  animation-delay: -3s;
+}
+@keyframes globe-turn {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+/* Cursor crosshair hairlines: fade toward their ends, with a gap for the ring. */
+.cursor-hair {
+  --hair: rgb(244 247 255 / 0.55);
+  --hair-dir: to right;
+  background: linear-gradient(
+    var(--hair-dir),
+    transparent 0%,
+    var(--hair) 32%,
+    var(--hair) calc(50% - 11px),
+    transparent calc(50% - 11px),
+    transparent calc(50% + 11px),
+    var(--hair) calc(50% + 11px),
+    var(--hair) 68%,
+    transparent 100%
+  );
+}
+.cursor-hair-v {
+  --hair-dir: to bottom;
+}
+
+/* Footer wordmark: sized from its container's width so "SHREE KOLAPE" spans
+   it edge to edge on one line. --wordmark-em is the name's measured width in
+   em (Syne 800, uppercase, at this tracking). */
+.wordmark-box {
+  container-type: inline-size;
+}
+.wordmark {
+  --wordmark-em: 12.8;
+  font-size: calc(100cqw / var(--wordmark-em));
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------
@@ -298,6 +357,16 @@ html.is-preloading {
 .chrome-ice {
   background: var(--holo);
   background-size: var(--holo-size);
+  animation: holo-sheen 7s ease-in-out infinite alternate;
+}
+
+/* Chrome ice clipped to small text (e.g. STATUS LIVE in the title block). */
+.chrome-ice-text {
+  background: var(--holo);
+  background-size: var(--holo-size);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   animation: holo-sheen 7s ease-in-out infinite alternate;
 }
 
@@ -439,8 +508,12 @@ html.is-preloading {
   }
   /* The sheen holds still at a pleasant point instead of sliding. */
   .accent-word,
-  .chrome-ice {
+  .chrome-ice,
+  .chrome-ice-text {
     animation: none !important;
     background-position: 30% 0;
+  }
+  .globe-meridian {
+    animation: none !important;
   }
 }

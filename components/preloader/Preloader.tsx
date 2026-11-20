@@ -5,6 +5,8 @@ import { site } from "@/content/site";
 import { gsap } from "@/lib/gsap";
 import { duration, ease, stagger } from "@/lib/motion";
 import { PRELOADED_KEY, PRELOADER_DONE_EVENT } from "@/lib/preloader";
+import { slabProgress } from "@/lib/slabStore";
+import { typeset } from "@/lib/typography";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { formatPuneDateTime, puneDateTimeScript } from "@/lib/time";
 import { usePuneClock } from "@/hooks/usePuneClock";
@@ -20,14 +22,19 @@ const MAX_SECONDS = 9;
 const GREETING_SECONDS = 0.35;
 /** Wait at most this long for Kalam before greeting in the fallback face. */
 const GREETING_FONT_WAIT_MS = 800;
+/** Major grid lines (160px) drawn across the screen: enough for 1920 × 1280. */
+const LINE_COLUMNS = 12;
+const LINE_ROWS = 8;
 
 const noopSubscribe = () => () => {};
 const wasPreloaded = () => readStorage(PRELOADED_KEY, "session") === "1";
 
 /**
  * First visit per session: a handwritten greeting (Hello → नमस्ते → नमस्कार),
- * then the live Pune date/time and a 0–100 counter tied to fonts and page
- * load, then a curtain-up reveal. Reduced motion skips the greeting.
+ * then the blueprint's major grid lines draw in with the live Pune date/time
+ * and a 0–100 counter tied to fonts, page load and the hero's 3D slab. On
+ * exit the lines retract, the panel fades, and the hero name assembles.
+ * Reduced motion skips the greeting and the line drawing.
  * Repeat visits are hidden before paint by the <head> script (data-preloaded).
  */
 export function Preloader() {
@@ -80,6 +87,12 @@ export function Preloader() {
     if (!reduced) {
       const greetings = [...root.querySelectorAll<HTMLElement>("[data-pl-greeting]")];
       const count = root.querySelectorAll<HTMLElement>("[data-pl-count]");
+      const lines = root.querySelectorAll<HTMLElement>("[data-pl-line]");
+      gsap.set(lines, {
+        opacity: 1,
+        scaleX: (_: number, el: HTMLElement) => (el.dataset.plLine === "h" ? 0 : 1),
+        scaleY: (_: number, el: HTMLElement) => (el.dataset.plLine === "v" ? 0 : 1),
+      });
       const step = GREETING_SECONDS;
       const fade = 0.18;
       greeting = gsap.timeline({ paused: true });
@@ -89,11 +102,17 @@ export function Preloader() {
         greeting!.to(g, { opacity: 0, duration: fade, ease: "power1.in" }, (i + 1) * step);
       });
       greeting
-        .to(count, { opacity: 1, duration: 0.3, ease: "power1.out" }, greetings.length * step + 0.1)
-        .call(() => {
-          counting = true;
-          start = performance.now();
-        });
+        .to(lines, { scaleX: 1, scaleY: 1, duration: 0.7, ease: "power3.out", stagger: 0.03 }, greetings.length * step + 0.1)
+        .to(count, { opacity: 1, duration: 0.3, ease: "power1.out" }, "<0.15")
+        // Count from the moment the counter appears, while the lines are still drawing.
+        .call(
+          () => {
+            counting = true;
+            start = performance.now();
+          },
+          undefined,
+          "<",
+        );
       // Kalam loads on demand: give it a moment so the greeting doesn't swap faces mid-word.
       const play = () => {
         clearTimeout(fontWait);
@@ -115,6 +134,7 @@ export function Preloader() {
         exitTween = gsap.to(root, { opacity: 0, duration: duration.fast, onComplete: () => (announce(), done()) });
         return;
       }
+      const lines = root.querySelectorAll<HTMLElement>("[data-pl-line]");
       exitTween = gsap
         .timeline({ onComplete: done })
         .to(root.querySelectorAll("[data-pl-fade]"), {
@@ -124,15 +144,28 @@ export function Preloader() {
           stagger: stagger.tight,
           ease: "power2.in",
         })
-        .to(root, { yPercent: -100, duration: duration.slow, ease: ease.inOutStrong }, "-=0.15")
-        // Start the hero entrance while the panel is still clearing the top of the screen.
-        .add(announce, "-=0.45");
+        // The lines retract the way they came: toward their far ends.
+        .to(
+          lines,
+          {
+            scaleX: (_: number, el: HTMLElement) => (el.dataset.plLine === "h" ? 0 : 1),
+            scaleY: (_: number, el: HTMLElement) => (el.dataset.plLine === "v" ? 0 : 1),
+            transformOrigin: (_: number, el: HTMLElement) => (el.dataset.plLine === "h" ? "right center" : "center bottom"),
+            duration: 0.5,
+            ease: "power3.in",
+            stagger: 0.02,
+          },
+          "-=0.2",
+        )
+        // The hero name assembles as the panel fades away.
+        .add(announce, "-=0.1")
+        .to(root, { opacity: 0, duration: duration.base, ease: ease.inOut }, "<");
     };
 
     const tick = () => {
       if (!counting) return;
       const elapsed = (performance.now() - start) / 1000;
-      let target = 0.5 * fonts + 0.5 * page;
+      let target = 0.35 * fonts + 0.35 * page + 0.3 * slabProgress();
       if (elapsed > MAX_SECONDS) target = 1;
       const goal = Math.min(target, reduced ? 1 : elapsed / MIN_SECONDS);
 
@@ -163,8 +196,26 @@ export function Preloader() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="preloader fixed inset-0 z-[120] flex flex-col justify-between bg-bg px-4 py-6 sm:px-8 sm:py-8"
+      className="preloader fixed inset-0 z-[120] flex flex-col justify-between overflow-hidden bg-paper px-4 py-6 sm:px-8 sm:py-8"
     >
+      {/* The blueprint's major grid, on the same 160px lines as the page's grid. */}
+      {Array.from({ length: LINE_COLUMNS }, (_, i) => (
+        <span
+          key={`v${i}`}
+          data-pl-line="v"
+          className="preloader-line absolute inset-y-0 w-px origin-top bg-ink/25"
+          style={{ left: `calc(${i + 1} * var(--grid-major))` }}
+        />
+      ))}
+      {Array.from({ length: LINE_ROWS }, (_, i) => (
+        <span
+          key={`h${i}`}
+          data-pl-line="h"
+          className="preloader-line absolute inset-x-0 h-px origin-left bg-ink/25"
+          style={{ top: `calc(${i + 1} * var(--grid-major))` }}
+        />
+      ))}
+
       {/* Greetings stack in one cell and crossfade; hidden until the effect plays them. */}
       <div className="pointer-events-none absolute inset-0 grid place-items-center">
         {site.preloader.greetings.map((g) => (
@@ -178,22 +229,22 @@ export function Preloader() {
         ))}
       </div>
 
-      <p data-pl-fade="" data-pl-count="" className="preloader-count font-mono text-xs text-muted sm:text-sm">
+      <p data-pl-fade="" data-pl-count="" className="preloader-count t-mono relative text-muted">
         <span id={TIME_ID} suppressHydrationWarning>
           {time ? `${time} ${site.preloader.locationSuffix}` : ""}
         </span>
       </p>
       <InlineScript html={puneDateTimeScript(TIME_ID, site.preloader.locationSuffix)} />
 
-      <div data-pl-count="" className="preloader-count">
+      <div data-pl-count="" className="preloader-count relative">
         <p
           data-pl-fade=""
-          className="text-[clamp(6rem,24vw,20rem)] font-semibold leading-[0.8] tracking-[-0.05em] tabular-nums"
+          className="t-hero font-display font-extrabold tabular-nums"
         >
           <span ref={counterRef}>0</span>
         </p>
-        <p data-pl-fade="" className="mt-6 font-mono text-xs text-muted sm:text-sm">
-          {site.preloader.line}
+        <p data-pl-fade="" className="t-mono mt-6 normal-case text-muted">
+          {typeset(site.preloader.line)}
         </p>
       </div>
     </div>

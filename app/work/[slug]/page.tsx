@@ -10,6 +10,7 @@ import { ProjectCover } from "@/components/ui/ProjectCover";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Tag } from "@/components/ui/Tag";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { site } from "@/content/site";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -196,7 +197,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       </div>
 
       <nav aria-label="Next project" className="mt-8 border-t border-line pt-12 sm:pt-16">
-        <TransitionLink href={`/work/${next.slug}`} data-cursor="View" className="group block">
+        <TransitionLink href={`/work/${next.slug}`} data-cursor={site.cursor.view} className="group block">
           <span className="font-mono text-xs uppercase tracking-widest text-muted">{L.nextProject}</span>
           <span className="mt-3 block text-5xl font-semibold tracking-[-0.04em] transition-colors group-hover:text-accent sm:text-7xl">
             {next.title}

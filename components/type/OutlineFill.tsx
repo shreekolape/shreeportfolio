@@ -10,7 +10,17 @@ import { AccentText } from "./AccentText";
  * solid from left to right as it enters. The solid layer is the real text
  * and is fully visible without JavaScript; the outline is a decorative copy.
  */
-export function OutlineFill({ text, as: Tag = "p", className }: { text: string; as?: ElementType; className?: string }) {
+export function OutlineFill({
+  text,
+  as: Tag = "p",
+  className,
+  id,
+}: {
+  text: string;
+  as?: ElementType;
+  className?: string;
+  id?: string;
+}) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -21,16 +31,27 @@ export function OutlineFill({ text, as: Tag = "p", className }: { text: string; 
       const tween = gsap.fromTo(
         fill,
         { clipPath: "inset(-10% 100% -10% 0)" },
-        { clipPath: "inset(-10% 0% -10% 0)", duration: 1.3, ease: "power2.inOut", paused: true },
+        {
+          clipPath: "inset(-10% 0% -10% 0)",
+          duration: 1.3,
+          ease: "power2.inOut",
+          paused: true,
+          // Once filled, drop the clip so accent-word glow is never cut off.
+          onComplete: () => gsap.set(fill, { clearProps: "clipPath" }),
+        },
       );
       const trigger = ScrollTrigger.create({ trigger: el, start: "top 82%", once: true, onEnter: () => tween.play() });
-      return () => trigger.kill();
+      return () => {
+        trigger.kill();
+        tween.kill();
+        gsap.set(fill, { clearProps: "clipPath" });
+      };
     },
     { scope: ref, dependencies: [text] },
   );
 
   return (
-    <Tag ref={ref} className={["relative", className].filter(Boolean).join(" ")}>
+    <Tag ref={ref} id={id} className={["relative", className].filter(Boolean).join(" ")}>
       <span aria-hidden="true" className="outline-text pointer-events-none absolute inset-0">
         <AccentText text={text} />
       </span>

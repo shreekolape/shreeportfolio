@@ -2,10 +2,11 @@ import type { Project } from "@/content/types";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ProjectCover } from "@/components/ui/ProjectCover";
 import { Tag } from "@/components/ui/Tag";
+import { site } from "@/content/site";
 
 export function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
   return (
-    <TransitionLink href={`/work/${project.slug}`} data-cursor="View" className="group block">
+    <TransitionLink href={`/work/${project.slug}`} data-cursor={site.cursor.view} className="group block">
       <ProjectCover
         project={project}
         priority={priority}

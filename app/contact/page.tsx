@@ -26,7 +26,7 @@ export default function ContactPage() {
         <aside aria-label="Contact details" className="lg:border-l lg:border-line lg:pl-12">
           <ul className="grid gap-4">
             <li>
-              <SmartLink href={`mailto:${email}`} data-cursor="Say hi" className={linkClass}>
+              <SmartLink href={`mailto:${email}`} data-cursor={site.cursor.sayHi} className={linkClass}>
                 {email}
               </SmartLink>
             </li>

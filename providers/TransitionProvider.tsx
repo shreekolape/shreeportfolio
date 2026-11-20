@@ -14,6 +14,7 @@ import { featuredProjects } from "@/content/projects";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { appState, ease } from "@/lib/motion";
+import { pageInfo } from "@/lib/sheets";
 import { useLenis } from "./SmoothScrollProvider";
 import { useMotionPrefs } from "./MotionPrefsProvider";
 
@@ -25,9 +26,12 @@ type TransitionContextValue = {
 
 const TransitionContext = createContext<TransitionContextValue | null>(null);
 
-const COVER_DURATION = 0.35;
+const LINES_DURATION = 0.2; // neon grid lines draw across
+const COVER_DURATION = 0.22; // then the panel wipes up over them
 const REVEAL_DURATION = 0.45;
 const QUICK_REVEAL_DURATION = 0.22; // untracked navigations: the curtain was only ever a snap-cover, so lift it fast
+const CURTAIN_COLUMNS = 13; // enough 160px major lines for a 1920px-wide screen
+const CURTAIN_ROWS = 8;
 const MOUNT_FALLBACK_MS = 3000;
 
 /** Fired the instant the curtain starts lifting, for content (e.g. the hero) timed to it. */
@@ -57,6 +61,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const { reducedMotion } = useMotionPrefs();
 
   const curtainRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLParagraphElement>(null);
   const statusRef = useRef<Status>("idle");
   const fallbackTimer = useRef<number | null>(null);
   const prevPathname = useRef(pathname);
@@ -79,14 +85,20 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       statusRef.current = "idle";
       window.dispatchEvent(new Event(TRANSITION_REVEAL_EVENT));
       const curtain = curtainRef.current;
-      if (!curtain) return;
-      gsap.killTweensOf(curtain);
-      gsap.to(curtain, {
-        autoAlpha: 0,
-        duration: quick ? QUICK_REVEAL_DURATION : REVEAL_DURATION,
-        ease: ease.inOut,
-        onComplete: () => gsap.set(curtain, { pointerEvents: "none" }),
-      });
+      const panel = panelRef.current;
+      if (!curtain || !panel) return;
+      const lines = curtain.querySelectorAll("[data-curtain-line]");
+      gsap.killTweensOf([curtain, panel, lines]);
+      // The panel carries on upward: the same direction it came in.
+      gsap
+        .timeline({
+          onComplete: () => {
+            gsap.set(curtain, { autoAlpha: 0, pointerEvents: "none" });
+            gsap.set(panel, { yPercent: 100 });
+          },
+        })
+        .set(lines, { opacity: 0 })
+        .to(panel, { yPercent: -100, duration: quick ? QUICK_REVEAL_DURATION : REVEAL_DURATION, ease: ease.inOut });
     },
     [clearFallback],
   );
@@ -104,22 +116,32 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       statusRef.current = "covering";
       const curtain = curtainRef.current;
-      gsap.killTweensOf(curtain);
-      gsap.set(curtain, { autoAlpha: 0, pointerEvents: "auto" });
-      gsap.to(curtain, {
-        autoAlpha: 1,
-        duration: COVER_DURATION,
-        ease: ease.inOut,
-        onComplete: () => {
-          statusRef.current = "waiting";
-          router.push(href, { scroll: false });
-          // Never leave the overlay stuck covering the page if the route somehow never mounts.
-          clearFallback();
-          fallbackTimer.current = window.setTimeout(() => {
-            if (statusRef.current === "waiting") reveal(false);
-          }, MOUNT_FALLBACK_MS);
-        },
+      const panel = panelRef.current;
+      const lines = curtain.querySelectorAll("[data-curtain-line]");
+      if (labelRef.current) labelRef.current.textContent = pageInfo(targetPath).name;
+      gsap.killTweensOf([curtain, panel, lines]);
+      gsap.set(curtain, { autoAlpha: 1, pointerEvents: "auto" });
+      gsap.set(panel, { yPercent: 100 });
+      // Vertical lines draw downward, horizontal lines draw rightward.
+      gsap.set(lines, {
+        opacity: 1,
+        scaleX: (_: number, el: HTMLElement) => (el.dataset.curtainLine === "h" ? 0 : 1),
+        scaleY: (_: number, el: HTMLElement) => (el.dataset.curtainLine === "v" ? 0 : 1),
       });
+      gsap
+        .timeline({
+          onComplete: () => {
+            statusRef.current = "waiting";
+            router.push(href, { scroll: false });
+            // Never leave the overlay stuck covering the page if the route somehow never mounts.
+            clearFallback();
+            fallbackTimer.current = window.setTimeout(() => {
+              if (statusRef.current === "waiting") reveal(false);
+            }, MOUNT_FALLBACK_MS);
+          },
+        })
+        .to(lines, { scaleX: 1, scaleY: 1, duration: LINES_DURATION, ease: "power2.out", stagger: 0.003 })
+        .to(panel, { yPercent: 0, duration: COVER_DURATION, ease: ease.inOut });
     },
     [pathname, reducedMotion, router, clearFallback, reveal],
   );
@@ -146,16 +168,18 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     // other way. Can't cover beforehand (see the comment above the component),
     // so snap-cover for one frame and reveal quickly rather than leaving a
     // flash of the new page with no transition at all.
-    if (reducedMotion || !curtainRef.current) return;
-    gsap.killTweensOf(curtainRef.current);
+    if (reducedMotion || !curtainRef.current || !panelRef.current) return;
+    gsap.killTweensOf([curtainRef.current, panelRef.current]);
+    if (labelRef.current) labelRef.current.textContent = pageInfo(pathname).name;
     gsap.set(curtainRef.current, { autoAlpha: 1, pointerEvents: "auto" });
+    gsap.set(panelRef.current, { yPercent: 0 });
     const id = requestAnimationFrame(() => reveal(true));
     return () => cancelAnimationFrame(id);
   }, [pathname, reducedMotion, reveal, resetScrollInstant]);
 
   // Prefetch the nav and every featured case study once, so navigation is instant.
   useEffect(() => {
-    for (const item of site.nav) router.prefetch(item.href);
+    for (const item of [site.home, ...site.nav]) router.prefetch(item.href);
     for (const p of featuredProjects) router.prefetch(`/work/${p.slug}`);
   }, [router]);
 
@@ -164,11 +188,33 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={value}>
       {children}
+      {/* Cover: neon grid lines (on the page's 160px major grid) draw across, then
+          a deep-paper panel wipes up over them with the destination's name. */}
       <div
         ref={curtainRef}
         aria-hidden="true"
-        className="invisible pointer-events-none fixed inset-0 z-[90] bg-paper-deep opacity-0"
-      />
+        className="invisible pointer-events-none fixed inset-0 z-[90] overflow-hidden opacity-0"
+      >
+        {Array.from({ length: CURTAIN_COLUMNS }, (_, i) => (
+          <span
+            key={`c${i}`}
+            data-curtain-line="v"
+            className="absolute inset-y-0 w-px origin-top bg-neon"
+            style={{ left: `calc(${i + 1} * var(--grid-major))` }}
+          />
+        ))}
+        {Array.from({ length: CURTAIN_ROWS }, (_, i) => (
+          <span
+            key={`r${i}`}
+            data-curtain-line="h"
+            className="absolute inset-x-0 h-px origin-left bg-neon"
+            style={{ top: `calc(${i + 1} * var(--grid-major))` }}
+          />
+        ))}
+        <div ref={panelRef} className="absolute inset-0 flex translate-y-full items-center justify-center bg-paper-deep px-4">
+          <p ref={labelRef} className="t-display text-center font-display font-bold uppercase text-ink" />
+        </div>
+      </div>
     </TransitionContext.Provider>
   );
 }

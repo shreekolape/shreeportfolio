@@ -1,64 +1,70 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { site } from "@/content/site";
 import { gsap } from "@/lib/gsap";
 import { isExternalHref } from "@/lib/links";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 
+const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
+
 /**
- * Dot + trailing ring. Context labels come from `data-cursor="View"` on any
- * ancestor; external links default to "Open". Only rendered on fine-pointer
- * devices; touch devices keep the native cursor.
+ * Drafting crosshair: two hairlines and a small centre ring, with live mono
+ * coordinates trailing it. Context labels come from `data-cursor` on any
+ * ancestor (external links default to "Open ↗"); the ring then grows into a
+ * small chrome-ice pill holding the label. Mouse only: hidden on touch and
+ * under reduced motion, where the native cursor stays.
  */
 export function CustomCursor() {
   const { finePointer, reducedMotion } = useMotionPrefs();
-  const dotRef = useRef<HTMLDivElement>(null);
+  const enabled = finePointer && !reducedMotion;
+  const crossRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const coordsRef = useRef<HTMLSpanElement>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [hovering, setHovering] = useState(false);
 
   useEffect(() => {
-    const dot = dotRef.current;
+    const cross = crossRef.current;
     const ring = ringRef.current;
-    if (!finePointer || !dot || !ring) return;
+    const coords = coordsRef.current;
+    if (!enabled || !cross || !ring || !coords) return;
 
     const html = document.documentElement;
     html.classList.add("has-custom-cursor");
 
-    const ringDuration = reducedMotion ? 0.01 : 0.45;
-    const dotX = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power3.out" });
-    const dotY = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power3.out" });
-    const ringX = gsap.quickTo(ring, "x", { duration: ringDuration, ease: "power3.out" });
-    const ringY = gsap.quickTo(ring, "y", { duration: ringDuration, ease: "power3.out" });
+    const crossX = gsap.quickTo(cross, "x", { duration: 0.06, ease: "power3.out" });
+    const crossY = gsap.quickTo(cross, "y", { duration: 0.06, ease: "power3.out" });
+    const ringX = gsap.quickTo(ring, "x", { duration: 0.35, ease: "power3.out" });
+    const ringY = gsap.quickTo(ring, "y", { duration: 0.35, ease: "power3.out" });
 
     let visible = false;
     const show = (on: boolean) => {
       if (visible === on) return;
       visible = on;
-      gsap.to([dot, ring], { autoAlpha: on ? 1 : 0, duration: 0.2 });
+      gsap.to([cross, ring], { autoAlpha: on ? 1 : 0, duration: 0.2 });
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      if (!visible) {
-        // Jump straight to the pointer on first appearance instead of flying in from 0,0.
-        gsap.set([dot, ring], { x: e.clientX, y: e.clientY });
-      }
-      dotX(e.clientX);
-      dotY(e.clientY);
+      // Jump straight to the pointer on first appearance instead of flying in from 0,0.
+      if (!visible) gsap.set([cross, ring], { x: e.clientX, y: e.clientY });
+      crossX(e.clientX);
+      crossY(e.clientY);
       ringX(e.clientX);
       ringY(e.clientY);
+      coords.textContent = `X ${pad(e.clientX)} · Y ${pad(e.clientY)}`;
       show(true);
     };
 
     const onOver = (e: PointerEvent) => {
       const target = e.target as Element | null;
       const labelled = target?.closest<HTMLElement>("[data-cursor]");
-      const interactive = target?.closest<HTMLElement>("a, button, [role='button'], label, select");
+      const interactive = target?.closest<HTMLElement>("a, button, [role='button'], label, select, input, textarea");
       let next = labelled?.dataset.cursor ?? null;
       if (!next && interactive instanceof HTMLAnchorElement) {
         const href = interactive.getAttribute("href") ?? "";
-        if (interactive.target === "_blank" || isExternalHref(href)) next = "Open";
+        if (interactive.target === "_blank" || isExternalHref(href)) next = site.cursor.open;
       }
       setLabel(next || null);
       setHovering(Boolean(interactive));
@@ -70,7 +76,7 @@ export function CustomCursor() {
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeaveWindow);
+    html.addEventListener("pointerleave", onLeaveWindow);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
 
@@ -78,44 +84,38 @@ export function CustomCursor() {
       html.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerover", onOver);
-      document.documentElement.removeEventListener("pointerleave", onLeaveWindow);
+      html.removeEventListener("pointerleave", onLeaveWindow);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, [finePointer, reducedMotion]);
+  }, [enabled]);
 
-  if (!finePointer) return null;
+  if (!enabled) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">
-      <div
-        ref={ringRef}
-        className="invisible absolute left-0 top-0 opacity-0"
-      >
-        <div
-          className={[
-            "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-300 ease-[var(--ease-out)]",
-            label
-              ? "h-16 w-16 border-transparent bg-accent"
-              : hovering
-                ? "h-11 w-11 border-accent"
-                : "h-8 w-8 border-fg/40",
-          ].join(" ")}
-        >
-          {label && (
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-bg">
-              {label}
-            </span>
-          )}
+      {/* Crosshair: hairlines fade out toward their ends and leave a gap for the ring. */}
+      <div ref={crossRef} className="invisible absolute left-0 top-0 opacity-0">
+        <div className={`transition-opacity duration-200 ${label ? "opacity-0" : "opacity-100"}`}>
+          <span className="cursor-hair absolute -left-[160px] top-0 h-px w-[320px]" />
+          <span className="cursor-hair cursor-hair-v absolute -top-[160px] left-0 h-[320px] w-px" />
+          <span ref={coordsRef} className="t-mono absolute left-4 top-4 whitespace-nowrap text-muted" />
         </div>
       </div>
-      <div ref={dotRef} className="invisible absolute left-0 top-0 opacity-0">
+
+      <div ref={ringRef} className="invisible absolute left-0 top-0 opacity-0">
         <div
           className={[
-            "h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-opacity duration-200",
-            label ? "opacity-0" : "opacity-100",
+            "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,padding,border-color] duration-300 ease-[var(--ease-out)]",
+            label
+              ? "chrome-ice h-8 border-transparent px-3"
+              : hovering
+                ? "h-7 w-7 border-neon"
+                : "h-3.5 w-3.5 border-ink/70",
           ].join(" ")}
-        />
+        >
+          {label && <span className="t-mono whitespace-nowrap font-medium text-paper-deep">{label}</span>}
+        </div>
       </div>
     </div>
   );

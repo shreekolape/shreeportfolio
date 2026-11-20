@@ -5,6 +5,7 @@ import { featuredProjects } from "@/content/projects";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Tag } from "@/components/ui/Tag";
+import { site } from "@/content/site";
 
 /** Clean list of featured projects, each with an inline thumbnail. */
 export function SelectedWork() {
@@ -26,7 +27,7 @@ export function SelectedWork() {
             <li key={project.slug} data-reveal="" className="border-b border-line">
               <TransitionLink
                 href={`/work/${project.slug}`}
-                data-cursor="View"
+                data-cursor={site.cursor.view}
                 className="group grid gap-4 py-7 sm:py-9 md:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1.4fr)] md:gap-8"
               >
                 <span aria-hidden="true" className="hidden pt-2 font-mono text-xs text-subtle md:block">
