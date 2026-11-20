@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter_Tight, JetBrains_Mono, Syne } from "next/font/google";
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono, Kalam, Syne } from "next/font/google";
 import { site } from "@/content/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -13,7 +13,7 @@ import { siteUrl } from "@/lib/siteUrl";
 import { Providers } from "./providers";
 import "./globals.css";
 
-// Display and body faces are preloaded; the accent serif and mono load on demand.
+// Display and body faces are preloaded; the accent serif, mono and hand load on demand.
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
@@ -42,6 +42,17 @@ const instrumentSerif = Instrument_Serif({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+  preload: false,
+});
+
+// Handwritten markup notes and the preloader greetings. Kalam has no variable
+// version: static 300 and 400, with Devanagari for "नमस्ते" and "नमस्कार".
+const kalam = Kalam({
+  variable: "--font-kalam",
+  weight: ["300", "400"],
+  subsets: ["latin", "devanagari"],
   display: "swap",
   adjustFontFallback: true,
   preload: false,
@@ -78,7 +89,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html
       lang="en"
       data-env={process.env.NODE_ENV}
-      className={`${syne.variable} ${interTight.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${syne.variable} ${interTight.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${kalam.variable} antialiased`}
       // Inline scripts (preloader flag) and providers set attributes on <html>.
       suppressHydrationWarning
     >

@@ -16,13 +16,18 @@ const TIME_ID = "preloader-time";
 const MIN_SECONDS = 1.3;
 /** Never block longer than this, even if loading stalls. */
 const MAX_SECONDS = 9;
+/** Each greeting holds about this long before crossfading to the next. */
+const GREETING_SECONDS = 0.35;
+/** Wait at most this long for Kalam before greeting in the fallback face. */
+const GREETING_FONT_WAIT_MS = 800;
 
 const noopSubscribe = () => () => {};
 const wasPreloaded = () => readStorage(PRELOADED_KEY, "session") === "1";
 
 /**
- * First visit per session: live Pune date/time, a 0–100 counter tied to fonts
- * and page load, then a curtain-up reveal.
+ * First visit per session: a handwritten greeting (Hello → नमस्ते → नमस्कार),
+ * then the live Pune date/time and a 0–100 counter tied to fonts and page
+ * load, then a curtain-up reveal. Reduced motion skips the greeting.
  * Repeat visits are hidden before paint by the <head> script (data-preloaded).
  */
 export function Preloader() {
@@ -63,10 +68,40 @@ export function Preloader() {
     const onLoad = () => (page = 1);
     window.addEventListener("load", onLoad);
 
-    const start = performance.now();
+    // The counter starts once the greeting has played.
+    let start = performance.now();
+    let counting = reduced;
     let shown = 0;
     let exiting = false;
     let exitTween: gsap.core.Timeline | gsap.core.Tween | null = null;
+    let greeting: gsap.core.Timeline | null = null;
+    let fontWait: ReturnType<typeof setTimeout> | undefined;
+
+    if (!reduced) {
+      const greetings = [...root.querySelectorAll<HTMLElement>("[data-pl-greeting]")];
+      const count = root.querySelectorAll<HTMLElement>("[data-pl-count]");
+      const step = GREETING_SECONDS;
+      const fade = 0.18;
+      greeting = gsap.timeline({ paused: true });
+      greetings.forEach((g, i) => {
+        greeting!.to(g, { opacity: 1, duration: fade, ease: "power1.out" }, i * step);
+        // Crossfade: each greeting leaves as the next arrives; the last one simply fades.
+        greeting!.to(g, { opacity: 0, duration: fade, ease: "power1.in" }, (i + 1) * step);
+      });
+      greeting
+        .to(count, { opacity: 1, duration: 0.3, ease: "power1.out" }, greetings.length * step + 0.1)
+        .call(() => {
+          counting = true;
+          start = performance.now();
+        });
+      // Kalam loads on demand: give it a moment so the greeting doesn't swap faces mid-word.
+      const play = () => {
+        clearTimeout(fontWait);
+        if (greeting && !greeting.isActive() && greeting.progress() === 0) greeting.play();
+      };
+      fontWait = setTimeout(play, GREETING_FONT_WAIT_MS);
+      document.fonts?.ready.then(play).catch(play);
+    }
 
     const announce = () => window.dispatchEvent(new Event(PRELOADER_DONE_EVENT));
     const done = () => {
@@ -95,6 +130,7 @@ export function Preloader() {
     };
 
     const tick = () => {
+      if (!counting) return;
       const elapsed = (performance.now() - start) / 1000;
       let target = 0.5 * fonts + 0.5 * page;
       if (elapsed > MAX_SECONDS) target = 1;
@@ -115,6 +151,8 @@ export function Preloader() {
       gsap.ticker.remove(tick);
       window.removeEventListener("load", onLoad);
       exitTween?.kill();
+      greeting?.kill();
+      clearTimeout(fontWait);
       html.classList.remove("is-preloading");
     };
   }, [showing]);
@@ -127,14 +165,27 @@ export function Preloader() {
       aria-hidden="true"
       className="preloader fixed inset-0 z-[120] flex flex-col justify-between bg-bg px-4 py-6 sm:px-8 sm:py-8"
     >
-      <p data-pl-fade="" className="font-mono text-xs text-muted sm:text-sm">
+      {/* Greetings stack in one cell and crossfade; hidden until the effect plays them. */}
+      <div className="pointer-events-none absolute inset-0 grid place-items-center">
+        {site.preloader.greetings.map((g) => (
+          <span
+            key={g}
+            data-pl-greeting=""
+            className="preloader-greeting t-h2 col-start-1 row-start-1 font-hand font-light text-ink opacity-0"
+          >
+            {g}
+          </span>
+        ))}
+      </div>
+
+      <p data-pl-fade="" data-pl-count="" className="preloader-count font-mono text-xs text-muted sm:text-sm">
         <span id={TIME_ID} suppressHydrationWarning>
           {time ? `${time} ${site.preloader.locationSuffix}` : ""}
         </span>
       </p>
       <InlineScript html={puneDateTimeScript(TIME_ID, site.preloader.locationSuffix)} />
 
-      <div>
+      <div data-pl-count="" className="preloader-count">
         <p
           data-pl-fade=""
           className="text-[clamp(6rem,24vw,20rem)] font-semibold leading-[0.8] tracking-[-0.05em] tabular-nums"

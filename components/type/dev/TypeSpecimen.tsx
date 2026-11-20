@@ -4,13 +4,16 @@ import { useState, type ReactNode } from "react";
 import { about } from "@/content/about";
 import { contact } from "@/content/contact";
 import { home } from "@/content/home";
+import { notes } from "@/content/notes";
 import { site } from "@/content/site";
 import { typeset } from "@/lib/typography";
 import { AccentText } from "@/components/type/AccentText";
+import { AnnotatedStatement } from "@/components/type/AnnotatedStatement";
 import { Annotation } from "@/components/type/Annotation";
 import { AssembleText } from "@/components/type/AssembleText";
 import { DimensionLine } from "@/components/type/DimensionLine";
 import { LineReveal } from "@/components/type/LineReveal";
+import { MarkupNote } from "@/components/type/MarkupNote";
 import { OutlineFill } from "@/components/type/OutlineFill";
 import { Scramble } from "@/components/type/Scramble";
 import { TrackingBreath } from "@/components/type/TrackingBreath";
@@ -22,10 +25,11 @@ const colours: Array<{ name: string; value: string; note: string }> = [
   { name: "--paper-deep", value: "#061A5C", note: "Edges, footer, deep panels" },
   { name: "--ink", value: "#F4F7FF", note: "Text, primary lines" },
   { name: "--muted", value: "#A9B8F0", note: "Secondary text, annotations" },
-  { name: "--line", value: "rgba(244,247,255,0.12)", note: "Minor grid, hairlines" },
+  { name: "--line", value: "rgba(244,247,255,0.12)", note: "Hairlines and dividers (grid: 0.05 minor, 0.10 major)" },
   { name: "--line-strong", value: "rgba(244,247,255,0.55)", note: "Wireframes, dimension lines" },
   { name: "--neon", value: "#5CF2FF", note: "Being drawn right now" },
   { name: "--lab", value: "#07080F", note: "The Lab only" },
+  { name: "--markup", value: "#FF7A59", note: "Handwritten markup notes only" },
 ];
 
 const scale: Array<{ token: string; spec: string; className: string; sample: ReactNode; wide?: boolean }> = [
@@ -43,7 +47,7 @@ function Sheet({ index, title, children }: { index: string; title: string; child
   return (
     <section className="border-t border-line-strong py-16 sm:py-24">
       <div className="mb-10 flex items-baseline gap-4">
-        <Annotation text={`SHEET ${index}`} className="text-neon" />
+        <Annotation text={`SHEET ${index}`} className="shrink-0 whitespace-nowrap text-neon" />
         <h2 className="t-h3 font-display font-bold">{title}</h2>
       </div>
       {children}
@@ -84,24 +88,36 @@ export function TypeSpecimen() {
       <Sheet index="01" title="Colour tokens">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {colours.map((c) => (
-            <li key={c.name} className="rounded-lg border border-line p-4">
+            <li key={c.name}>
               <span className="block h-16 rounded border border-line" style={{ background: c.value }} />
               <span className="t-mono mt-3 block text-ink normal-case">{c.name}</span>
               <span className="t-mono block text-muted">{c.value}</span>
               <span className="t-small mt-1 block text-muted">{c.note}</span>
             </li>
           ))}
-          <li className="rounded-lg border border-line p-4 sm:col-span-2 lg:col-span-4">
-            <span className="block h-16 rounded" style={{ background: "var(--holo)" }} />
-            <span className="t-mono mt-3 block text-ink normal-case">--holo</span>
-            <span className="t-small block text-muted">The “live” layer only: accent words, LIVE stamps, the Slab’s sheen, button hovers, the Lens ring.</span>
+          <li className="sm:col-span-2 lg:col-span-3">
+            <span className="chrome-ice block h-16 rounded" />
+            <span className="t-mono mt-3 block text-ink normal-case">--holo · chrome ice</span>
+            <span className="t-mono block text-muted normal-case">100deg · #F4F7FF #BFF7FF #7DF9FF #E1D6FF #F4F7FF · 220% · 7s sheen</span>
+            <span className="t-small mt-1 block text-muted">The “live” layer only: accent words, LIVE stamps, the Slab’s sheen, button hovers, the Lens ring.</span>
           </li>
         </ul>
+        <div className="mt-12 flex flex-wrap items-center gap-8">
+          <Annotation text="LIVE LAYER PREVIEWS" scramble={false} />
+          <span className="chrome-ice t-mono rotate-[-4deg] rounded-sm px-3 py-1.5 font-medium text-paper-deep">Live</span>
+          <button
+            type="button"
+            className="group relative inline-flex min-h-11 items-center overflow-hidden rounded-full border border-line-strong px-6 font-medium text-ink transition-colors duration-300 hover:border-transparent hover:text-paper-deep"
+          >
+            <span aria-hidden="true" className="chrome-ice absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <span className="relative">{typeset(site.footer.liveCta.label)} (hover)</span>
+          </button>
+        </div>
       </Sheet>
 
       <Sheet index="02" title="Families">
         <div className="grid gap-8 lg:grid-cols-2">
-          <div className="rounded-lg border border-line p-6">
+          <div className="border-t border-line pt-6">
             <Annotation text="DISPLAY · SYNE 400–800" scramble={false} />
             <div className="mt-4 grid gap-1 font-display uppercase">
               {[400, 500, 600, 700, 800].map((w) => (
@@ -111,24 +127,38 @@ export function TypeSpecimen() {
               ))}
             </div>
           </div>
-          <div className="rounded-lg border border-line p-6">
+          <div className="border-t border-line pt-6">
             <Annotation text="ACCENT · INSTRUMENT SERIF ITALIC" scramble={false} />
             <p className="t-display mt-4 font-display font-bold">
               <AccentText text="*live* *systems* *real*" />
             </p>
             <p className="t-small mt-4 text-muted">Static 400 italic only (no variable version exists). Synthesis is off, so it never turns faux bold inside Syne 800.</p>
           </div>
-          <div className="rounded-lg border border-line p-6">
+          <div className="border-t border-line pt-6">
             <Annotation text="BODY · INTER TIGHT 400 / 500 / 600" scramble={false} />
             <p className="t-body mt-4">{typeset(about.intro.paragraphs[0])}</p>
             <p className="t-body mt-3 font-medium">500: UI and emphasis — {typeset(site.footer.liveCta.label)}</p>
             <p className="t-body mt-1 font-semibold">600: small headings — {typeset(about.howIWork[0].title)}</p>
           </div>
-          <div className="rounded-lg border border-line p-6">
+          <div className="border-t border-line pt-6">
             <Annotation text="ANNOTATION · JETBRAINS MONO 400 / 500" scramble={false} />
             <p className="t-mono mt-4 text-ink">FIG. 01 — THE SLAB</p>
             <p className="t-mono mt-2 font-medium text-ink">W 1440 · H 900 · LIVE</p>
             <p className="t-mono mt-2 text-muted">PUNE 18.5204° N · 00:00 11:11 23:59</p>
+          </div>
+          <div className="border-t border-line pt-6 lg:col-span-2">
+            <Annotation text="MARKUP · KALAM 300 / 400 · LATIN + DEVANAGARI" scramble={false} />
+            <div className="mt-6 flex flex-wrap items-end gap-x-16 gap-y-8">
+              <MarkupNote note={{ text: notes.footerCta.text }} />
+              <p className="flex gap-8 font-hand text-ink" style={{ fontSize: "var(--t-h2)", lineHeight: 1.5 }}>
+                {site.preloader.greetings.map((g) => (
+                  <span key={g} className="font-light">
+                    {g}
+                  </span>
+                ))}
+              </p>
+            </div>
+            <p className="t-small mt-4 text-muted">Only for markup notes (400, --markup, −3°, --t-markup) and the preloader greetings (300, --ink).</p>
           </div>
         </div>
       </Sheet>
@@ -179,7 +209,30 @@ export function TypeSpecimen() {
         </div>
       </Sheet>
 
-      <Sheet index="05" title="Annotations and dimension lines">
+      <Sheet index="05" title="Annotated statement">
+        <Annotation text="HOME · DIRECTLY AFTER THE HERO · SYNE 700 · --t-display" scramble={false} />
+        <Replay label="LABELS SIT ON THE CAP LINE · LINES REVEAL ON SCROLL">
+          {(k) => <AnnotatedStatement key={k} items={home.statement} />}
+        </Replay>
+      </Sheet>
+
+      <Sheet index="06" title="Markup notes">
+        <p className="t-small measure mb-8 text-muted">At most one per section. Arrows draw themselves when they enter the viewport.</p>
+        <Replay label="SELECTED WORK · THE LENS · THE BUILD (LIVE) · FOOTER CTA">
+          {(k) => (
+            <div key={k} className="grid gap-12 sm:grid-cols-2">
+              {Object.entries(notes).map(([where, note]) => (
+                <div key={where} className="grid content-start gap-3">
+                  <Annotation text={where.replace(/([A-Z])/g, " $1")} scramble={false} />
+                  <MarkupNote note={note} />
+                </div>
+              ))}
+            </div>
+          )}
+        </Replay>
+      </Sheet>
+
+      <Sheet index="07" title="Annotations and dimension lines">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <figure>
             <Annotation text="FIG. 01 — THE SLAB" />
@@ -199,7 +252,7 @@ export function TypeSpecimen() {
         </div>
       </Sheet>
 
-      <Sheet index="06" title="Motion type">
+      <Sheet index="08" title="Motion type">
         <Replay label="01 · ASSEMBLE (HERO NAME)">
           {(k) => <AssembleText key={k} as="p" text={"SHREE\nKOLAPE"} className="t-hero font-display font-extrabold" />}
         </Replay>
@@ -227,7 +280,7 @@ export function TypeSpecimen() {
         </Replay>
       </Sheet>
 
-      <Sheet index="07" title="Details">
+      <Sheet index="09" title="Details">
         <dl className="grid gap-6 sm:grid-cols-2">
           {[
             ["Quotes and apostrophes", typeset(site.preloader.line)],

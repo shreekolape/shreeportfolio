@@ -18,9 +18,22 @@ export function LineReveal({ text, as: Tag = "h2", className }: { text: string; 
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;
       const lines = el.querySelectorAll<HTMLElement>("[data-line]");
-      const tween = gsap.from(lines, { yPercent: 100, duration: 0.9, ease: "expo.out", stagger: 0.09, paused: true });
+      // Masks clip only while the reveal runs (see [data-masking] in globals.css).
+      el.setAttribute("data-masking", "");
+      const unmask = () => el.removeAttribute("data-masking");
+      const tween = gsap.from(lines, {
+        yPercent: 100,
+        duration: 0.9,
+        ease: "expo.out",
+        stagger: 0.09,
+        paused: true,
+        onComplete: unmask,
+      });
       const trigger = ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: () => tween.play() });
-      return () => trigger.kill();
+      return () => {
+        trigger.kill();
+        unmask();
+      };
     },
     { scope: ref, dependencies: [text] },
   );

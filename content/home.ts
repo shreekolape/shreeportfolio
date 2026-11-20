@@ -23,6 +23,18 @@ export const home = {
     scrollHint: "scroll to wake him up ↓",
   },
 
+  /**
+   * Annotated statement, directly after the hero: one giant block where each
+   * mono label sits on the cap line of the words after it. Values are shown
+   * in uppercase; `*word*` = accent word.
+   */
+  statement: [
+    { label: "Role", value: "Web developer" },
+    { label: "Builds", value: "Websites & the *systems* behind them" },
+    { label: "For", value: "*real* businesses" },
+    { label: "Based in", value: "Pune, India" },
+  ],
+
   intro: {
     text: "I'm Shree. I help businesses get a website that does its job: easy for customers to use, simple for the team to manage, and reliable long after launch. I start with how your business works, build around it, and stay around to keep improving it.",
     link: { label: "More about me →", href: "/about" },

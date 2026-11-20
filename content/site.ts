@@ -55,6 +55,8 @@ export const site = {
 
   /** First visit per session. Date/time is rendered live in Asia/Kolkata. */
   preloader: {
+    /** Shown one after another (Kalam) before the counter starts. */
+    greetings: ["Hello", "नमस्ते", "नमस्कार"],
     locationSuffix: "in Pune",
     line: "Loading pixels. Please don't refresh, they're shy.",
   },
