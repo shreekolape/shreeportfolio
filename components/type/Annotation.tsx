@@ -1,5 +1,5 @@
-import type { ElementType } from "react";
 import { Scramble } from "./Scramble";
+import type { TextTag } from "@/lib/typography";
 
 /**
  * A blueprint annotation: mono, uppercase, tracked, like a label on a
@@ -13,7 +13,7 @@ export function Annotation({
   className,
 }: {
   text: string;
-  as?: ElementType;
+  as?: TextTag;
   scramble?: boolean;
   className?: string;
 }) {

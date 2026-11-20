@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, type ElementType } from "react";
+import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/typography";
+import { prefersReducedMotion, type TextTag, bindRef } from "@/lib/typography";
 import { AccentText } from "./AccentText";
 
 /**
@@ -17,7 +17,7 @@ export function OutlineFill({
   id,
 }: {
   text: string;
-  as?: ElementType;
+  as?: TextTag;
   className?: string;
   id?: string;
 }) {
@@ -51,7 +51,7 @@ export function OutlineFill({
   );
 
   return (
-    <Tag ref={ref} id={id} className={["relative", className].filter(Boolean).join(" ")}>
+    <Tag ref={bindRef(ref)} id={id} className={["relative", className].filter(Boolean).join(" ")}>
       <span aria-hidden="true" className="outline-text pointer-events-none absolute inset-0">
         <AccentText text={text} />
       </span>

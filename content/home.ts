@@ -20,7 +20,19 @@ export const home = {
     /** Live Blueprint positioning line (`*word*` = accent word). */
     line: "I build websites, and the *systems* behind them, for *real* businesses.",
     smallLine: "Computer Engineering · Savitribai Phule Pune University · 2027",
-    scrollHint: "scroll to wake him up ↓",
+    scrollHint: "Scroll to brief ↓",
+    /** The Slab: the hero's glass browser window. */
+    slab: {
+      figure: "FIG. 01 — THE SLAB",
+      width: "W 1440",
+      /** Mono URL in the slab's browser bar (decorative). */
+      url: "shree.dev/live",
+      /** Still image (small screens, low-power devices, no WebGL). */
+      still: {
+        src: "/hero/slab.webp",
+        alt: "The Slab: a glass browser window floating on blueprint paper, with the name Shree Kolape refracted through it.",
+      },
+    },
   },
 
   /**

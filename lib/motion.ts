@@ -22,5 +22,11 @@ export const stagger = {
   base: 0.08,
 } as const;
 
-/** Set once the app has hydrated, so components can tell first load from client navigation. */
-export const appState = { mounted: false };
+/**
+ * `mounted`: set once the app has hydrated.
+ * `navigated`: set the moment the first client navigation starts (before the
+ * new page mounts), so a page can tell "arrived by navigation, behind the
+ * curtain" from "loaded fresh". Unlike `mounted`, it can't be flipped by
+ * React's development double effects.
+ */
+export const appState = { mounted: false, navigated: false };

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, type ElementType } from "react";
+import { useRef } from "react";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/typography";
+import { prefersReducedMotion, type TextTag, bindRef } from "@/lib/typography";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>";
 const DURATION_MS = 400;
@@ -13,7 +13,7 @@ const DURATION_MS = 400;
  * in the DOM (server-rendered and for screen readers); only an aria-hidden
  * copy animates. Reduced motion shows the final text instantly.
  */
-export function Scramble({ text, as: Tag = "span", className }: { text: string; as?: ElementType; className?: string }) {
+export function Scramble({ text, as: Tag = "span", className }: { text: string; as?: TextTag; className?: string }) {
   const ref = useRef<HTMLElement>(null);
   const visibleRef = useRef<HTMLSpanElement>(null);
 
@@ -51,7 +51,7 @@ export function Scramble({ text, as: Tag = "span", className }: { text: string; 
   );
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={bindRef(ref)} className={className}>
       <span className="sr-only">{text}</span>
       <span ref={visibleRef} aria-hidden="true">
         {text}

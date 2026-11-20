@@ -274,6 +274,54 @@ html.is-preloading {
   --hair-dir: to bottom;
 }
 
+/* The Slab's footprint in the hero. Small screens: the still image below the
+   name. From 768px: floating over the name (the 3D slab is fitted to this box). */
+.slab-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-top: 3.5rem;
+}
+.slab-caption {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 0.75rem;
+}
+.slab-dimension {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  margin-top: 1rem;
+}
+/* The still shows on small screens, on desktops without the live slab
+   ([data-slab="still"]), and without JavaScript (see the hero's <noscript>). */
+.slab-still {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 767.98px) {
+  .slab-still {
+    display: block;
+  }
+}
+[data-slab="still"] .slab-still {
+  display: block;
+}
+@media (width >= 48rem) {
+  .slab-box {
+    position: absolute;
+    margin: 0;
+    /* Sized from the hero type, so the slab keeps the same proportion to the
+       name at every width (about the height of its two lines). */
+    width: calc(var(--t-hero) * 2.8);
+    left: 47%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+}
+
 /* Footer wordmark: sized from its container's width so "SHREE KOLAPE" spans
    it edge to edge on one line. --wordmark-em is the name's measured width in
    em (Syne 800, uppercase, at this tracking). */

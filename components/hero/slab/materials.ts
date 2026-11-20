@@ -1,0 +1,183 @@
+import * as THREE from "three";
+
+const GLYPHS = "01{}<>/=;:+*#$%&[]()ABCDEFabcdef";
+
+/** One row of monospaced glyphs (white on transparent) for the ASCII stage. */
+export function createGlyphAtlas(fontFamily: string): { texture: THREE.CanvasTexture; count: number } {
+  const cellW = 32;
+  const cellH = 52;
+  const canvas = document.createElement("canvas");
+  canvas.width = cellW * GLYPHS.length;
+  canvas.height = cellH;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#fff";
+    ctx.font = `500 40px ${fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    [...GLYPHS].forEach((g, i) => ctx.fillText(g, i * cellW + cellW / 2, cellH / 2 + 2));
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return { texture, count: GLYPHS.length };
+}
+
+/** A small text label (the browser bar's mono URL). */
+export function createLabelTexture(text: string, fontFamily: string, color: string): { texture: THREE.CanvasTexture; aspect: number } {
+  const height = 64;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const font = `400 ${height * 0.5}px ${fontFamily}`;
+  let width = 512;
+  if (ctx) {
+    ctx.font = font;
+    width = Math.ceil(ctx.measureText(text).width + height * 0.4);
+  }
+  canvas.width = width;
+  canvas.height = height;
+  if (ctx) {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, width / 2, height / 2 + 1);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return { texture, aspect: width / height };
+}
+
+// Rounded-rectangle mask shared by the face overlays, so nothing spills past the glass corners.
+const roundedMask = /* glsl */ `
+  uniform vec2 uSize;
+  uniform float uRadius;
+  float roundedMask(vec2 uv) {
+    vec2 p = (uv - 0.5) * uSize;
+    vec2 q = abs(p) - (uSize * 0.5 - uRadius);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRadius;
+    return 1.0 - smoothstep(-0.002, 0.002, d);
+  }
+`;
+
+const vertex = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+/**
+ * Stage 1, ASCII: the slab's face as flickering mono glyphs in neon and ink.
+ * `uProgress` reveals cells in random order; `uFade` fades the whole layer.
+ */
+export function createAsciiMaterial(atlas: THREE.Texture, count: number) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uAtlas: { value: atlas },
+      uCount: { value: count },
+      uGrid: { value: new THREE.Vector2(56, 22) },
+      uTime: { value: 0 },
+      uProgress: { value: 0 },
+      uFade: { value: 1 },
+      uNeon: { value: new THREE.Color("#5cf2ff") },
+      uInk: { value: new THREE.Color("#f4f7ff") },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uRadius: { value: 0.05 },
+    },
+    vertexShader: vertex,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uAtlas;
+      uniform float uCount;
+      uniform vec2 uGrid;
+      uniform float uTime;
+      uniform float uProgress;
+      uniform float uFade;
+      uniform vec3 uNeon;
+      uniform vec3 uInk;
+      varying vec2 vUv;
+      ${roundedMask}
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main() {
+        vec2 cell = floor(vUv * uGrid);
+        vec2 local = fract(vUv * uGrid);
+        float h = hash(cell);
+        if (h > uProgress) discard;
+        float tick = floor(uTime * (5.0 + h * 9.0));
+        float g = floor(hash(cell + tick) * uCount);
+        float a = texture2D(uAtlas, vec2((g + local.x) / uCount, local.y)).a;
+        if (hash(cell * 1.7 + 3.1) < 0.2) a = 0.0;
+        vec3 color = mix(uInk, uNeon, step(0.5, hash(cell + 7.3)));
+        gl_FragColor = vec4(color, a * uFade * roundedMask(vUv));
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+/**
+ * The chrome-ice sheen: a soft diagonal band in the --holo colours (ice
+ * white, cyan, lavender), added over the glass. `uPos` slides it across.
+ */
+export function createSheenMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uPos: { value: -0.5 },
+      uStrength: { value: 0 },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uRadius: { value: 0.05 },
+    },
+    vertexShader: vertex,
+    fragmentShader: /* glsl */ `
+      uniform float uPos;
+      uniform float uStrength;
+      varying vec2 vUv;
+      ${roundedMask}
+      void main() {
+        // About 100deg, like the CSS gradient: mostly horizontal, slightly tilted.
+        float x = vUv.x * 0.82 + (1.0 - vUv.y) * 0.18;
+        float d = x - uPos;
+        float band = exp(-d * d * 22.0);
+        vec3 ice = vec3(0.75, 0.97, 1.0);
+        vec3 cyan = vec3(0.49, 0.98, 1.0);
+        vec3 lavender = vec3(0.88, 0.84, 1.0);
+        vec3 color = mix(mix(ice, cyan, smoothstep(-0.25, 0.0, d)), lavender, smoothstep(0.0, 0.25, d));
+        float a = band * uStrength * roundedMask(vUv);
+        gl_FragColor = vec4(color * a, a);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+/** Rounded-rectangle outline points (closed), in the slab's local XY plane. */
+export function roundedRectPoints(w: number, h: number, r: number, z: number, segments = 10): THREE.Vector3[] {
+  const shape = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + w - r, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + r);
+  shape.lineTo(x + w, y + h - r);
+  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  shape.lineTo(x + r, y + h);
+  shape.quadraticCurveTo(x, y + h, x, y + h - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  return shape.getPoints(segments).map((p) => new THREE.Vector3(p.x, p.y, z));
+}
+
+export function circlePoints(cx: number, cy: number, r: number, z: number, segments = 24): THREE.Vector3[] {
+  return Array.from({ length: segments + 1 }, (_, i) => {
+    const a = (i / segments) * Math.PI * 2;
+    return new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z);
+  });
+}

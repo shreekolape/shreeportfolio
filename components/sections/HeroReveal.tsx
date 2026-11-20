@@ -22,16 +22,18 @@ export function HeroReveal({ children, className }: { children: ReactNode; class
       const root = ref.current;
       if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const firstLoad = !appState.mounted;
+      const firstLoad = !appState.navigated;
       const preloaderShowing = firstLoad && !document.documentElement.hasAttribute("data-preloaded");
       if (firstLoad && !preloaderShowing) return;
 
       const words = root.querySelectorAll("[data-hero-word]");
       const fades = root.querySelectorAll("[data-hero-fade]");
-      const tl = gsap
-        .timeline({ paused: true })
-        .from(words, { yPercent: 110, duration: duration.hero, ease: ease.outStrong, stagger: stagger.base })
-        .from(fades, { opacity: 0, y: 18, duration: duration.base, ease: ease.out, stagger: stagger.base }, "-=0.75");
+      // Only tween what exists (GSAP warns about empty targets).
+      const tl = gsap.timeline({ paused: true });
+      if (words.length) tl.from(words, { yPercent: 110, duration: duration.hero, ease: ease.outStrong, stagger: stagger.base });
+      if (fades.length) {
+        tl.from(fades, { opacity: 0, y: 18, duration: duration.base, ease: ease.out, stagger: stagger.base }, words.length ? "-=0.75" : 0.35);
+      }
 
       if (preloaderShowing) {
         const play = () => tl.play();

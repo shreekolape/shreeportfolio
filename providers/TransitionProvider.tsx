@@ -115,6 +115,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       }
 
       statusRef.current = "covering";
+      appState.navigated = true;
       const curtain = curtainRef.current;
       const panel = panelRef.current;
       const lines = curtain.querySelectorAll("[data-curtain-line]");
@@ -154,6 +155,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if (prevPathname.current === pathname) return;
     prevPathname.current = pathname;
     if (firstRun) return; // first paint of the whole app, nothing to reveal from
+    appState.navigated = true;
 
     resetScrollInstant();
     ScrollTrigger.refresh();

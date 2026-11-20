@@ -45,3 +45,21 @@ export function parseAccents(text: string): Array<{ text: string; accent: boolea
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/**
+ * The elements the type components may render as. A named union rather than
+ * React's ElementType: React Three Fiber adds every three.js object to JSX's
+ * intrinsic elements, which collapses ElementType's props to `never`.
+ */
+export type TextTag = "p" | "span" | "div" | "h1" | "h2" | "h3" | "h4" | "li" | "dt" | "dd" | "figcaption" | "blockquote";
+
+/**
+ * A callback ref for a type component's root. A plain RefObject<HTMLElement>
+ * can't be handed to a union of tags (TextTag); a callback that accepts any
+ * HTMLElement can.
+ */
+export function bindRef(ref: { current: HTMLElement | null }) {
+  return (el: HTMLElement | null) => {
+    ref.current = el;
+  };
+}

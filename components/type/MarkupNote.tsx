@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, type ElementType } from "react";
+import { useRef } from "react";
 import type { MarkupArrow, MarkupNoteData } from "@/content/notes";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion, typeset } from "@/lib/typography";
+import { prefersReducedMotion, typeset, type TextTag, bindRef } from "@/lib/typography";
 
 /** Hand-drawn arrows: a loose shaft and a two-stroke head. "right" mirrors "left". */
 const ARROWS: Record<MarkupArrow, { viewBox: string; width: number; height: number; shaft: string; head: string }> = {
@@ -24,7 +24,7 @@ export function MarkupNote({
   className = "",
 }: {
   note: MarkupNoteData;
-  as?: ElementType;
+  as?: TextTag;
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export function MarkupNote({
         : "inline-flex items-end gap-2";
 
   return (
-    <Tag ref={ref} className={`markup-note ${layout} ${className}`}>
+    <Tag ref={bindRef(ref)} className={`markup-note ${layout} ${className}`}>
       <span>{typeset(note.text)}</span>
       {arrow && (
         <svg

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, type ElementType } from "react";
+import { useRef, type HTMLAttributes } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/typography";
+import { prefersReducedMotion, type TextTag, bindRef } from "@/lib/typography";
 
 /**
  * The hero name's "assemble": every character slides in from a scattered
@@ -17,9 +17,10 @@ export function AssembleText({
   className,
   delay = 0,
   play = true,
-}: {
+  ...rest
+}: Omit<HTMLAttributes<HTMLElement>, "children"> & {
   text: string;
-  as?: ElementType;
+  as?: TextTag;
   className?: string;
   delay?: number;
   /** Hold the animation until this turns true (e.g. after the preloader). */
@@ -46,7 +47,7 @@ export function AssembleText({
   );
 
   return (
-    <Tag ref={ref} aria-label={label} className={className}>
+    <Tag ref={bindRef(ref)} aria-label={label} className={className} {...rest}>
       {text.split("\n").map((line, l) => (
         <span key={l} aria-hidden="true" className="block">
           {line.split(" ").map((word, w) => (

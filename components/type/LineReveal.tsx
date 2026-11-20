@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, type ElementType } from "react";
+import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/typography";
+import { prefersReducedMotion, type TextTag, bindRef } from "@/lib/typography";
 import { AccentText } from "./AccentText";
 
 /**
@@ -10,7 +10,7 @@ import { AccentText } from "./AccentText";
  * 100 → 0), once, as the title scrolls into view. Lines are set by hand
  * with "\n" in the content; accent markup (`*word*`) is supported.
  */
-export function LineReveal({ text, as: Tag = "h2", className }: { text: string; as?: ElementType; className?: string }) {
+export function LineReveal({ text, as: Tag = "h2", className }: { text: string; as?: TextTag; className?: string }) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -39,7 +39,7 @@ export function LineReveal({ text, as: Tag = "h2", className }: { text: string; 
   );
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={bindRef(ref)} className={className}>
       {text.split("\n").map((line, i) => (
         <span key={i} className="line-mask">
           <span data-line="" className="block">
