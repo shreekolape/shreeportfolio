@@ -69,7 +69,7 @@ export function WorkGrid() {
       </div>
 
       <ul ref={gridRef} className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
-        {projects.map((project) => {
+        {projects.map((project, i) => {
           const visible = filter === "All" || project.tags.includes(filter);
           return (
             <li
@@ -78,7 +78,8 @@ export function WorkGrid() {
               hidden={!visible}
               className={visible ? undefined : "hidden"}
             >
-              <ProjectCard project={project} />
+              {/* The first cover is above the fold on every width: load it eagerly. */}
+              <ProjectCard project={project} priority={i === 0} />
             </li>
           );
         })}

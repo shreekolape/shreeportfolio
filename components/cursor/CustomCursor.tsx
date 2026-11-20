@@ -96,7 +96,7 @@ export function CustomCursor() {
           className={[
             "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-300 ease-[var(--ease-out)]",
             label
-              ? "h-16 w-16 border-transparent bg-accent shadow-glow"
+              ? "h-16 w-16 border-transparent bg-accent"
               : hovering
                 ? "h-11 w-11 border-accent"
                 : "h-8 w-8 border-fg/40",

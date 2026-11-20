@@ -1,26 +1,50 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono, Syne } from "next/font/google";
 import { site } from "@/content/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
 import { Preloader } from "@/components/preloader/Preloader";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
-import { SceneLayer } from "@/components/three/SceneLayer";
+import { GridDrift } from "@/components/ui/GridDrift";
 import { preloadedHeadScript } from "@/lib/preloader";
 import { siteUrl } from "@/lib/siteUrl";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Display and body faces are preloaded; the accent serif and mono load on demand.
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+// Instrument Serif has no variable version on Google Fonts: only its 400 italic is used.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+  preload: false,
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+  preload: false,
 });
 
 // Pages override title/description; OG images come from opengraph-image.tsx files.
@@ -45,7 +69,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: "#0a2a8f",
   colorScheme: "dark",
 };
 
@@ -54,7 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html
       lang="en"
       data-env={process.env.NODE_ENV}
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${syne.variable} ${interTight.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}
       // Inline scripts (preloader flag) and providers set attributes on <html>.
       suppressHydrationWarning
     >
@@ -68,7 +92,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="flex min-h-dvh flex-col">
         <Providers>
           <Preloader />
-          <SceneLayer />
+          <GridDrift />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-bg"

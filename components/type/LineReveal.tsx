@@ -1,0 +1,39 @@
+"use client";
+
+import { useRef, type ElementType } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/typography";
+import { AccentText } from "./AccentText";
+
+/**
+ * Section-title reveal: each line rises out of its own mask (yPercent
+ * 100 → 0), once, as the title scrolls into view. Lines are set by hand
+ * with "\n" in the content; accent markup (`*word*`) is supported.
+ */
+export function LineReveal({ text, as: Tag = "h2", className }: { text: string; as?: ElementType; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el || prefersReducedMotion()) return;
+      const lines = el.querySelectorAll<HTMLElement>("[data-line]");
+      const tween = gsap.from(lines, { yPercent: 100, duration: 0.9, ease: "expo.out", stagger: 0.09, paused: true });
+      const trigger = ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: () => tween.play() });
+      return () => trigger.kill();
+    },
+    { scope: ref, dependencies: [text] },
+  );
+
+  return (
+    <Tag ref={ref} className={className}>
+      {text.split("\n").map((line, i) => (
+        <span key={i} className="line-mask">
+          <span data-line="" className="block">
+            <AccentText text={line} />
+          </span>
+        </span>
+      ))}
+    </Tag>
+  );
+}

@@ -113,7 +113,7 @@ export function ContactForm() {
           type="submit"
           data-sound=""
           disabled={status === "sending"}
-          className="inline-flex h-14 items-center rounded-full bg-accent px-9 font-medium text-bg shadow-glow transition-[transform,opacity] duration-300 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex h-14 items-center rounded-full bg-accent px-9 font-medium text-bg transition-[transform,opacity] duration-300 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
         >
           {status === "sending" ? contact.form.sending : contact.form.submit}
         </button>

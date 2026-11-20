@@ -17,6 +17,8 @@ export const home = {
   hero: {
     name: site.name,
     pitch: site.pitch,
+    /** Live Blueprint positioning line (`*word*` = accent word). */
+    line: "I build websites, and the *systems* behind them, for *real* businesses.",
     smallLine: "Computer Engineering · Savitribai Phule Pune University · 2027",
     scrollHint: "scroll to wake him up ↓",
   },

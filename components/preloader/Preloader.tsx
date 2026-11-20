@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 import { gsap } from "@/lib/gsap";
 import { duration, ease, stagger } from "@/lib/motion";
 import { PRELOADED_KEY, PRELOADER_DONE_EVENT } from "@/lib/preloader";
-import { sceneState } from "@/lib/sceneStore";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { formatPuneDateTime, puneDateTimeScript } from "@/lib/time";
 import { usePuneClock } from "@/hooks/usePuneClock";
@@ -15,15 +14,15 @@ import { InlineScript } from "@/components/ui/InlineScript";
 const TIME_ID = "preloader-time";
 /** Never finish faster than this, so the counter reads as a count, not a flash. */
 const MIN_SECONDS = 1.3;
-/** Never block longer than this, even if the 3D scene stalls. */
+/** Never block longer than this, even if loading stalls. */
 const MAX_SECONDS = 9;
 
 const noopSubscribe = () => () => {};
 const wasPreloaded = () => readStorage(PRELOADED_KEY, "session") === "1";
 
 /**
- * First visit per session: live Pune date/time, a 0–100 counter tied to fonts,
- * page load and the 3D scene's loading progress, then a curtain-up reveal.
+ * First visit per session: live Pune date/time, a 0–100 counter tied to fonts
+ * and page load, then a curtain-up reveal.
  * Repeat visits are hidden before paint by the <head> script (data-preloaded).
  */
 export function Preloader() {
@@ -97,8 +96,7 @@ export function Preloader() {
 
     const tick = () => {
       const elapsed = (performance.now() - start) / 1000;
-      const scene = sceneState.expected ? (sceneState.ready ? 1 : sceneState.progress * 0.9) : 1;
-      let target = 0.2 * fonts + 0.2 * page + 0.6 * scene;
+      let target = 0.5 * fonts + 0.5 * page;
       if (elapsed > MAX_SECONDS) target = 1;
       const goal = Math.min(target, reduced ? 1 : elapsed / MIN_SECONDS);
 

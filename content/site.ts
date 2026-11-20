@@ -2,8 +2,6 @@
 // Page copy lives in home.ts / about.ts / contact.ts; data in projects.ts,
 // experience.ts and skills.ts.
 
-import type { Media } from "./types";
-
 export type NavItem = { label: string; href: string };
 export type SocialLink = { label: string; href: string };
 
@@ -45,6 +43,9 @@ export const site = {
   footer: {
     heading: "Got a project? Let's build it.",
     cta: { label: "Say hi", href: "/contact" },
+    /** Live Blueprint footer CTA (`*word*` = accent word). Replaces `heading`/`cta` with the new footer. */
+    liveHeading: "Let's build it *live*.",
+    liveCta: { label: "Start a brief", href: "/contact" },
     credit: "Designed & built by Shree. Debugged at unreasonable hours.",
     /** The footer never prints the address itself — just the word "Email" plus a copy button. */
     emailLinkLabel: "Email",
@@ -57,15 +58,6 @@ export const site = {
     locationSuffix: "in Pune",
     line: "Loading pixels. Please don't refresh, they're shy.",
   },
-
-  /** Shown instead of the 3D canvas on mobile, low-power devices and reduced
-   *  motion: a still rendered from the scene itself (midnight, asleep). */
-  sceneFallback: {
-    type: "image",
-    src: "/scenes/home-night.webp",
-    alt: "Illustration of Shree asleep at his desk late at night, monitor and lamp glowing.",
-    label: "Desk scene · Night",
-  } satisfies Media,
 
   contact: {
     email: "workwidshree@gmail.com",

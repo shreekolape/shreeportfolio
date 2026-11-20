@@ -3,11 +3,12 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ProjectCover } from "@/components/ui/ProjectCover";
 import { Tag } from "@/components/ui/Tag";
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
   return (
     <TransitionLink href={`/work/${project.slug}`} data-cursor="View" className="group block">
       <ProjectCover
         project={project}
+        priority={priority}
         sizes="(min-width: 768px) 50vw, 100vw"
         className="transition-[border-color] duration-300 group-hover:border-accent"
       />

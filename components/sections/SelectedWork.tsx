@@ -2,15 +2,11 @@
 
 import { home } from "@/content/home";
 import { featuredProjects } from "@/content/projects";
-import { setActivePreview } from "@/lib/previewStore";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Tag } from "@/components/ui/Tag";
 
-/**
- * Clean list of featured projects. Hover/focus sets the active preview that
- * the 3D monitor plays; without 3D, rows show an inline thumbnail instead.
- */
+/** Clean list of featured projects, each with an inline thumbnail. */
 export function SelectedWork() {
   const { heading, link } = home.selectedWork;
 
@@ -25,15 +21,12 @@ export function SelectedWork() {
           {heading}
         </h2>
 
-        <ul className="scene-aside mt-8 border-t border-line" onPointerLeave={() => setActivePreview(null)}>
+        <ul className="mt-8 border-t border-line">
           {featuredProjects.map((project, i) => (
             <li key={project.slug} data-reveal="" className="border-b border-line">
               <TransitionLink
                 href={`/work/${project.slug}`}
                 data-cursor="View"
-                onPointerEnter={() => setActivePreview(project.slug)}
-                onFocus={() => setActivePreview(project.slug)}
-                onBlur={() => setActivePreview(null)}
                 className="group grid gap-4 py-7 sm:py-9 md:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1.4fr)] md:gap-8"
               >
                 <span aria-hidden="true" className="hidden pt-2 font-mono text-xs text-subtle md:block">
@@ -41,12 +34,11 @@ export function SelectedWork() {
                 </span>
 
                 <div className="flex gap-4">
-                  {/* Inline thumbnail stands in for the 3D monitor preview. */}
                   <MediaFrame
                     media={project.previewMedia}
                     aspect="16 / 9"
                     sizes="112px"
-                    className="no3d-only w-28 shrink-0 rounded-lg"
+                    className="w-28 shrink-0 rounded-lg"
                   />
                   <div className="transition-transform duration-500 ease-[var(--ease-out)] md:group-hover:translate-x-2">
                     <h3 className="text-2xl font-semibold tracking-tight transition-colors group-hover:text-accent sm:text-3xl">
@@ -78,7 +70,7 @@ export function SelectedWork() {
 
         <TransitionLink
           href={link.href}
-          className="link-underline mt-10 inline-block font-mono text-sm text-accent transition-[text-shadow] hover:text-glow"
+          className="link-underline mt-10 inline-block font-mono text-sm text-accent"
         >
           {link.label}
         </TransitionLink>

@@ -1,10 +1,8 @@
 import { Fragment } from "react";
 import { home } from "@/content/home";
-import { site } from "@/content/site";
-import { MediaFrame } from "@/components/ui/MediaFrame";
 import { HeroReveal } from "./HeroReveal";
 
-/** Home hero. 3D state: asleep at the desk (the scene reads data-scene). */
+/** Home hero. */
 export function Hero() {
   const { name, pitch, smallLine, scrollHint } = home.hero;
 
@@ -15,15 +13,7 @@ export function Hero() {
       className="relative flex min-h-dvh flex-col justify-end pb-10 pt-[var(--header-h)] sm:pb-14"
     >
       <div className="wrap">
-        {/* Static still of the desk scene wherever the 3D canvas doesn't load. */}
-        <MediaFrame
-          media={site.sceneFallback}
-          aspect="16 / 10"
-          priority
-          sizes="(min-width: 768px) 48rem, 100vw"
-          className="no3d-only mb-10 max-w-3xl"
-        />
-        <HeroReveal className="scene-aside">
+        <HeroReveal>
           <p data-hero-fade="" className="font-mono text-xs text-muted sm:text-sm">
             {smallLine}
           </p>

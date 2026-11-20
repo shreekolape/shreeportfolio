@@ -35,7 +35,7 @@ export function Footer() {
                 href={footer.cta.href}
                 data-cursor={footer.cta.label}
                 data-sound=""
-                className="inline-flex h-16 items-center rounded-full bg-accent px-10 text-lg font-medium text-bg shadow-glow transition-transform duration-300 ease-[var(--ease-out)] hover:scale-[1.04] active:scale-[0.97] sm:h-20 sm:px-12 sm:text-xl"
+                className="inline-flex h-16 items-center rounded-full bg-accent px-10 text-lg font-medium text-bg transition-transform duration-300 ease-[var(--ease-out)] hover:scale-[1.04] active:scale-[0.97] sm:h-20 sm:px-12 sm:text-xl"
               >
                 {footer.cta.label}
               </TransitionLink>

@@ -1,5 +1,3 @@
-import type { Media } from "./types";
-
 // Work-focused only. No personal-life content.
 export const about = {
   heading: "About",
@@ -12,22 +10,6 @@ export const about = {
       "Right now I'm finishing my degree, working on a live e-commerce store and taking on freelance projects. Alongside that, I'm learning to build with AI properly (LLMs, retrieval and AI agents) and studying system design, so the next things I build are smarter and still well engineered. And yes, a lot of it happens late at night.",
     ],
   },
-
-  /** Still of the golden-hour `relax` scene, shown wherever 3D doesn't load. */
-  sceneFallback: {
-    type: "image",
-    src: "/scenes/about-golden-hour.webp",
-    alt: "Illustration of Shree leaning back in his chair at golden hour.",
-    label: "About · Golden hour",
-  } satisfies Media,
-
-  /** Portrait rendered from the 3D character (head and shoulders, studio light). */
-  photo: {
-    type: "image",
-    src: "/about/portrait.webp",
-    alt: "Stylised 3D portrait of Shree in a black hoodie and glasses.",
-    label: "Shree · Portrait",
-  } satisfies Media,
 
   sections: {
     education: "Education",

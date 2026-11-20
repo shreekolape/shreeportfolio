@@ -40,7 +40,7 @@ export function MotionPrefsProvider({ children }: { children: ReactNode }) {
   const lowPower = useSyncExternalStore(noopSubscribe, detectLowPower, () => true);
 
   // Small screens and reduced motion are handled by CSS media queries; low power
-  // can only be detected in JS, so flag it for the `.no3d-only` fallbacks.
+  // can only be detected in JS, so flag it on <html> for CSS fallbacks.
   useEffect(() => {
     const html = document.documentElement;
     if (lowPower) html.setAttribute("data-no3d", "");

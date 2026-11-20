@@ -45,7 +45,7 @@ export function Header() {
                       <span
                         aria-hidden="true"
                         className={[
-                          "absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent shadow-glow transition-opacity",
+                          "absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent transition-opacity",
                           active ? "opacity-100" : "opacity-0",
                         ].join(" ")}
                       />

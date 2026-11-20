@@ -2,69 +2,170 @@
 @import "lenis/dist/lenis.css";
 
 /* ------------------------------------------------------------------
-   Design tokens
-   The site is dark-only by design. The accent is driven at runtime by
-   AccentProvider, which writes --accent-h (hue) and --accent-glow (0–1).
-   Components only ever reference --accent / --accent-glow.
+   Live Blueprint tokens
+   One committed look: blueprint-blue paper with crisp white lines.
+   `--neon` marks what's being drawn right now; `--holo` marks what has
+   gone live (and appears nowhere else).
    ------------------------------------------------------------------ */
 :root {
   color-scheme: dark;
 
-  --bg: #0a0a0b;
-  --bg-elevated: #121214;
-  --fg: #ededea;
-  --muted: #9a9a9f; /* ~7:1 on --bg */
-  --subtle: #838389; /* ~5.2:1 on --bg: passes AA for small labels */
-  --line: rgb(255 255 255 / 0.09);
+  --paper: #0a2a8f;
+  --paper-deep: #061a5c;
+  --ink: #f4f7ff;
+  --muted: #a9b8f0;
+  --line: rgb(244 247 255 / 0.12);
+  --line-strong: rgb(244 247 255 / 0.55);
+  --neon: #5cf2ff;
+  --lab: #07080f;
+  --holo: linear-gradient(115deg, #7df9ff 0%, #b8a4ff 45%, #ff6b4a 90%);
 
-  /* Accent: hue travels cyan (200) → violet (295) → magenta (335) with scroll. */
-  --accent-h: 200;
-  --accent: oklch(0.8 0.15 var(--accent-h));
-  --accent-soft: oklch(0.8 0.15 var(--accent-h) / 0.14);
-  /* 0 at rest, up to 1 at high scroll velocity */
-  --accent-glow: 0;
-  --accent-shadow:
-    0 0 calc(6px + 22px * var(--accent-glow))
-    oklch(0.8 0.15 var(--accent-h) / calc(0.35 + 0.45 * var(--accent-glow)));
+  /* Blueprint grid: 32px minor lines, 160px major lines at about twice the opacity. */
+  --grid-minor: 32px;
+  --grid-major: 160px;
+  --grid-major-line: rgb(244 247 255 / 0.24);
+
+  /* Type scale: the single source of truth (size / line-height / tracking).
+     The hero minimum is 3rem: at 3.5rem, Syne 800's "KOLAPE" overflows a 360px screen. */
+  --t-hero: clamp(3rem, 13vw, 12.5rem);
+  --t-hero-lh: 0.84;
+  --t-hero-tr: -0.045em;
+  --t-display: clamp(2.75rem, 8vw, 7rem);
+  --t-display-lh: 0.9;
+  --t-display-tr: -0.035em;
+  --t-h2: clamp(1.875rem, 4vw, 3.5rem);
+  --t-h2-lh: 1;
+  --t-h2-tr: -0.025em;
+  --t-h3: clamp(1.375rem, 2.2vw, 2rem);
+  --t-h3-lh: 1.15;
+  --t-h3-tr: -0.015em;
+  --t-lead: clamp(1.125rem, 1.6vw, 1.5rem);
+  --t-lead-lh: 1.4;
+  --t-lead-tr: -0.01em;
+  --t-body: 1.0625rem;
+  --t-body-lh: 1.65;
+  --t-small: 0.9375rem;
+  --t-small-lh: 1.55;
+  --t-mono: 0.75rem;
+  --t-mono-lh: 1.4;
+  --t-mono-tr: 0.1em;
+
+  /* Accent words: Instrument Serif's x-height sits lower than Syne's; this
+     nudge sets them optically level on the same baseline. */
+  --accent-shift: -0.035em;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --header-h: 4.5rem;
+
+  /* Legacy names, mapped onto the new palette so sections that haven't
+     been restyled yet still render in it. */
+  --bg: var(--paper);
+  --bg-elevated: var(--paper-deep);
+  --fg: var(--ink);
+  --subtle: var(--muted);
+  --accent: var(--neon);
+  --accent-soft: rgb(92 242 255 / 0.14);
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-neon: var(--neon);
+  --color-lab: var(--lab);
+
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
   --color-fg: var(--fg);
-  --color-muted: var(--muted);
   --color-subtle: var(--subtle);
-  --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 html {
-  background: var(--bg);
+  background: var(--paper-deep);
+  /* Never fake a bold or an italic: only real font files are used. */
+  font-synthesis: none;
 }
 
-/* body stays transparent so the fixed 3D canvas (z-index -10) shows through;
-   the page colour comes from <html>. */
+/* body stays transparent; the paper, grid and grain are fixed layers below. */
 body {
-  color: var(--fg);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  position: relative;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: var(--accent);
-  color: var(--bg);
+/* Paper + blueprint grid. Drifts about 2px with the cursor (GridDrift sets
+   --grid-x / --grid-y); the 4px overscan hides the edges while it moves. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -4px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-major-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    radial-gradient(ellipse 120% 90% at 50% 38%, var(--paper) 35%, var(--paper-deep) 100%);
+  background-size:
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor),
+    100% 100%;
+  background-position: 4px 4px, 4px 4px, 4px 4px, 4px 4px, 0 0;
+  transform: translate3d(var(--grid-x, 0px), var(--grid-y, 0px), 0);
 }
 
-/* Visible, accent-coloured focus ring for keyboard users. */
+/* Paper grain, so the blue doesn't read as flat. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Headings balance; paragraphs avoid widows; quotes hang where supported. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+p,
+li,
+blockquote {
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+
+::selection {
+  background: var(--neon);
+  color: var(--paper-deep);
+}
+
+/* Focus is "being drawn right now": neon. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--neon);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -94,29 +195,96 @@ html.is-preloading {
   overflow: hidden;
 }
 
-/* ---- 3D fallbacks ----
-   `.no3d-only` (scene still, inline thumbnails) shows wherever the canvas
-   won't: small screens, reduced motion, low-power or WebGL failure. */
-.no3d-only {
-  display: none;
+/* ------------------------------------------------------------------
+   Type scale utilities (sizes only ever come from the tokens above)
+   ------------------------------------------------------------------ */
+@utility t-hero {
+  font-size: var(--t-hero);
+  line-height: var(--t-hero-lh);
+  letter-spacing: var(--t-hero-tr);
 }
-@media (max-width: 767.98px), (prefers-reduced-motion: reduce) {
-  .no3d-only {
-    display: block;
-  }
+@utility t-display {
+  font-size: var(--t-display);
+  line-height: var(--t-display-lh);
+  letter-spacing: var(--t-display-tr);
 }
-html[data-no3d] .no3d-only {
+@utility t-h2 {
+  font-size: var(--t-h2);
+  line-height: var(--t-h2-lh);
+  letter-spacing: var(--t-h2-tr);
+}
+@utility t-h3 {
+  font-size: var(--t-h3);
+  line-height: var(--t-h3-lh);
+  letter-spacing: var(--t-h3-tr);
+}
+@utility t-lead {
+  font-size: var(--t-lead);
+  line-height: var(--t-lead-lh);
+  letter-spacing: var(--t-lead-tr);
+}
+@utility t-body {
+  font-size: var(--t-body);
+  line-height: var(--t-body-lh);
+  letter-spacing: 0;
+}
+@utility t-small {
+  font-size: var(--t-small);
+  line-height: var(--t-small-lh);
+  letter-spacing: 0;
+}
+@utility t-mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--t-mono-lh);
+  letter-spacing: var(--t-mono-tr);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Measures: body text 62ch, leads 36ch. */
+@utility measure {
+  max-width: 62ch;
+}
+@utility measure-lead {
+  max-width: 36ch;
+}
+
+/* An accent word: Instrument Serif Italic at the same size as its headline,
+   with the live (holographic) gradient clipped to the letters. */
+.accent-word {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  position: relative;
+  top: var(--accent-shift);
+  /* Room for the italic's overhang so the gradient clip never cuts it. */
+  padding-inline: 0.06em 0.1em;
+  margin-inline: -0.06em -0.1em;
+  background: var(--holo);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The wireframe state of a line of type: a 1px ink outline, no fill. */
+.outline-text,
+.outline-text .accent-word {
+  color: transparent;
+  background: none;
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+/* A line inside a reveal mask: room for descenders, nothing escapes. */
+.line-mask {
   display: block;
-}
-/* A 3D panel whose WebGL failed must not cover its fallback still. */
-html[data-no3d] .scene-panel {
-  display: none;
-}
-/* With the scene on, home content keeps to the left; the desk sits right. */
-@media (min-width: 1024px) {
-  html[data-scene3d] .scene-aside {
-    max-width: 44rem;
-  }
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 /* Page container: matches header/footer width and gutters. */
@@ -167,14 +335,6 @@ html[data-no3d] .scene-panel {
   }
 }
 
-@utility text-glow {
-  text-shadow: var(--accent-shadow);
-}
-
-@utility shadow-glow {
-  box-shadow: var(--accent-shadow);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -183,5 +343,8 @@ html[data-no3d] .scene-panel {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  body::before {
+    transform: none;
   }
 }
