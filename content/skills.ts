@@ -54,6 +54,9 @@ export const skillTiers: SkillTier[] = [
 ];
 
 /** Home page marquee. Figma is intentionally not here. */
+/** The ghost word behind the stack strip. */
+export const stackGhost = "Tools";
+
 export const stackStrip: string[] = [
   "React",
   "TypeScript",

@@ -1,10 +1,19 @@
 import { projects } from "./projects";
 import { site } from "./site";
+import { getDemo, lab } from "./lab";
 import type { Media, WhatIDoRow } from "./types";
 
 // Invented concept screen (1600×900, no real brands), labelled "Concept" in the image itself.
 function concept(file: string, alt: string): Media {
   return { type: "image", src: `/concepts/${file}.webp`, alt, label: alt };
+}
+
+/** A Lab concept's real hero screenshot, as proof on a Dial card. */
+function demoShot(slug: string, file: string): Media {
+  const demo = getDemo(slug);
+  if (!demo) throw new Error(`demoShot: no concept with slug "${slug}"`);
+  const alt = `${demo.name}, concept site: hero`;
+  return { type: "image", src: `/lab/${slug}/gallery/${file}.webp`, alt, label: alt };
 }
 
 function projectCover(slug: string) {
@@ -48,6 +57,7 @@ export const home = {
     { label: "Based in", value: "Pune, India" },
   ],
 
+  /** Not shown at the moment; kept for reuse. */
   intro: {
     annotation: "Sheet 01 / About",
     text: "I'm Shree. I help businesses get a website that does its job: easy for customers to use, simple for the team to manage, and reliable long after launch. I start with how your business works, build around it, and stay around to keep improving it.",
@@ -67,12 +77,16 @@ export const home = {
     countWord: "kinds",
     heading: "Things I can build for you",
     comingSoon: "Coming soon",
+    /** Tag on cards whose proof is a Lab concept, so it is never mistaken for client work. */
+    conceptDemo: lab.concept,
     controls: { previous: "Previous", next: "Next", hint: "Drag or use ← →" },
     rows: [
       {
         title: "Cafés & Restaurants",
         body: "Menus that make people hungry, with table bookings and orders straight to WhatsApp.",
-        mockup: concept("cafe", "Concept café website with a menu, table booking and WhatsApp ordering"),
+        proof: { label: "See KOVA concept →", href: "/lab/kova" },
+        mockup: demoShot("kova", "01-hero"),
+        conceptDemo: true,
       },
       {
         title: "Magazines & Blogs",
@@ -81,9 +95,10 @@ export const home = {
       },
       {
         title: "Online Stores & D2C Brands",
-        body: "Product pages, carts, payments and shipping, from 9 products to 700+.",
-        proof: { label: "See Swamini Foods →", href: "/work/swamini-foods" },
-        mockup: projectCover("swamini-foods"),
+        body: "Product pages, carts, payments and shipping, built around how your customers actually shop.",
+        proof: { label: "See TannaBanna concept →", href: "/lab/tanna-banna" },
+        mockup: demoShot("tanna-banna", "01-tanna-hero"),
+        conceptDemo: true,
       },
       {
         title: "Startup & Product Launches",
@@ -93,7 +108,9 @@ export const home = {
       {
         title: "Clinics & Local Businesses",
         body: "Services, timings, location and booking enquiries, simple and trustworthy.",
-        mockup: concept("clinic", "Concept clinic website with timings and appointment booking"),
+        proof: { label: "See TVACHA concept →", href: "/lab/tvacha" },
+        mockup: demoShot("tvacha", "01-hero"),
+        conceptDemo: true,
       },
       {
         title: "Business Dashboards",

@@ -1273,11 +1273,11 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   width: min(100% - 2 * var(--pad), var(--content-max));
   margin-inline: auto;
   --card: calc((min(100vw - 2 * var(--pad), var(--content-max)) + var(--gutter)) / 12 * 4 - var(--gutter));
-  --card-h: 29rem;
+  --card-h: 32rem;
   --r: calc(var(--card) * 3.9);
   --top: 2rem;
   position: relative;
-  height: 40rem;
+  height: 43rem;
   /* clip, not hidden: focusing a far card must not scroll the dial sideways. */
   overflow: clip;
   cursor: grab;
@@ -1339,9 +1339,22 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   opacity: 0;
   pointer-events: none;
 }
+.dial-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.875rem;
+  margin-bottom: 0.5rem;
+}
 .dial-number {
   color: var(--muted);
-  margin-bottom: 0.75rem;
+}
+.dial .dial-tag {
+  transition: opacity 0.3s;
+}
+.dial .dial-card:not([data-on]) .dial-tag {
+  opacity: 0;
 }
 .dial-media {
   position: relative;
@@ -2100,6 +2113,36 @@ div.brief-row {
 [data-masking] .line-mask,
 [data-masking] .word-mask {
   overflow: hidden;
+}
+
+/* The footer wordmark: ink fading into the paper. Its width in em is the ink's own
+   (measured: Syne 800 at -0.02em), and the first letter's side bearing is pulled out,
+   so it starts and ends exactly on the content edges. */
+.wordmark {
+  --fit-em: 12.69;
+  margin-left: -0.031em;
+  width: max-content;
+  background: linear-gradient(var(--ink) 8%, color-mix(in srgb, var(--ink) 35%, var(--paper-deep)) 94%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Right-aligned tracked text: drop the last letter's tracking. */
+.end-line {
+  margin-right: calc(-1 * var(--t-mono-tr));
+}
+/* The ghost word behind the stack strip. */
+.ghost-word {
+  position: absolute;
+  inset-inline: var(--pad);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  user-select: none;
+  color: rgb(244 247 255 / 0.06);
+}
+.ghost-word .fit-text {
+  margin-left: -0.031em;
 }
 
 /* Footer: quiet mono text links, and the one-row title block. */

@@ -62,6 +62,9 @@ export const site = {
     heading: "Let's build it *live*.",
     cta: { label: "Start a brief", href: "/contact" },
     navLabel: "Footer",
+    /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */
+    madeBy: "Designed & built by",
+    hours: "Debugged at unreasonable hours.",
     /** The footer never prints the address itself — just the word "Email" plus a copy button. */
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",

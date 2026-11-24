@@ -22,7 +22,7 @@ const STEP = 15;
  * same bar); reduced motion and no JavaScript get a flat grid.
  */
 export function Dial({ label }: { label: string }) {
-  const { rows, comingSoon } = home.whatIDo;
+  const { rows, comingSoon, conceptDemo } = home.whatIDo;
   const max = (rows.length - 1) * STEP;
   const enhanced = useMediaQuery("(min-width: 64rem) and (prefers-reduced-motion: no-preference)", false);
 
@@ -235,9 +235,12 @@ export function Dial({ label }: { label: string }) {
             return (
               <li key={row.title} className="dial-card" data-on={on ? "" : undefined} data-soon={row.comingSoon ? "" : undefined}>
                 <div className="dial-face">
-                  <p aria-hidden="true" className="t-mono dial-number">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
+                  <div className="dial-top">
+                    <p aria-hidden="true" className="t-mono dial-number">
+                      {String(i + 1).padStart(2, "0")}
+                    </p>
+                    {row.conceptDemo && <Chip label={conceptDemo} className="dial-tag" />}
+                  </div>
                   <div className="dial-media">
                     <MediaFrame media={row.mockup} aspect="16 / 9" sizes="(min-width: 1024px) 30vw, 90vw" className="!rounded-none" />
                     <svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="none" className="dial-cross">

@@ -109,9 +109,11 @@ export type SkillTier = {
 export type WhatIDoRow = {
   title: string;
   body: string;
-  /** Extra credibility link for the few rows backed by a real case study. */
+  /** Link for the rows backed by a case study or a Lab concept. */
   proof?: { label: string; href: string };
   /** Shown on the 3D monitor (desktop) or inline (mobile) on hover/focus. */
   mockup: Media;
+  /** The proof is a Lab concept, not client work: tagged as one. */
+  conceptDemo?: boolean;
   comingSoon?: boolean;
 };
