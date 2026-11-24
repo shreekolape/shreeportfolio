@@ -4,29 +4,12 @@ import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useHeroCue } from "@/hooks/useHeroCue";
+import { hardwareWebGL } from "@/lib/webgl";
 import { slabStore, useSlotsVersion } from "@/lib/slabStore";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 
 // Loaded only on screens that get the live slab, after first paint.
 const SlabCanvas = dynamic(() => import("./slab/SlabCanvas"), { ssr: false });
-
-/**
- * Hardware WebGL only. Software renderers (SwiftShader, llvmpipe, WARP) can't
- * run the glass at a usable frame rate, so they get the still image instead.
- */
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2");
-    if (!gl) return false;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(renderer);
-  } catch {
-    return false;
-  }
-}
 
 /** If WebGL fails at runtime, fall back to the still image instead of breaking the page. */
 class SlabBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
@@ -71,7 +54,7 @@ export function SlabStage({ url, screens }: { url: string; screens: readonly str
   const [slot, setSlot] = useState<Slot | null>(null);
   const [visible, setVisible] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [webgl] = useState(() => (typeof window === "undefined" ? false : webglAvailable()));
+  const [webgl] = useState(hardwareWebGL);
 
   const live = !smallScreen && !lowPower && webgl && !failed;
 

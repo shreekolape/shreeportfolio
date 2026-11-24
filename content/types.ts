@@ -28,6 +28,11 @@ export type Challenge = {
   title: string;
   challenge: string;
   approach: string;
+  /**
+   * Where its numbered callout sits on the hero screenshot, and the spot its
+   * leader line points at, as percentages of the image. Optional.
+   */
+  callout?: { x: number; y: number; toX: number; toY: number };
 };
 
 export type CaseStudy = {
@@ -71,6 +76,8 @@ export type Project = {
   /** Private client repository: show a muted "Source code: private" note instead of a link. */
   sourcePrivate?: boolean;
   cover: Media;
+  /** White line drawing of the cover (edge-detected from it). null until there is a cover. */
+  wire: string | null;
   /** Plays on the 3D monitor (desktop) or as an inline thumbnail (mobile). */
   previewMedia: Media;
   gallery: Media[];

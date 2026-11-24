@@ -1,7 +1,9 @@
 import { workPage } from "@/content/labels";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
-import { WorkGrid } from "@/components/work/WorkGrid";
+import { pageInfo } from "@/lib/sheets";
+import { PageTitle } from "@/components/type/PageTitle";
+import { Register } from "@/components/work/Register";
 
 const titles = projects.map((p) => p.title);
 
@@ -12,11 +14,16 @@ export const metadata = pageMetadata({
   path: "/work",
 });
 
+/** Work, "Index of Drawings": every project as a row in the drawing register. */
 export default function WorkPage() {
   return (
-    <section className="wrap pb-24 pt-[calc(var(--header-h)+5rem)] sm:pb-32 sm:pt-[calc(var(--header-h)+8rem)]">
-      <h1 className="mb-10 text-6xl font-semibold tracking-[-0.04em] sm:text-8xl">{workPage.heading}</h1>
-      <WorkGrid />
-    </section>
+    <div className="page-top wrap pb-24 sm:pb-36">
+      <PageTitle label={`${workPage.sheetWord} ${pageInfo("/work").sheet} / ${workPage.heading}`} title={workPage.heading}>
+        <p className="t-mono text-muted">
+          {workPage.subtitle} · {projects.length} {workPage.countWord}
+        </p>
+      </PageTitle>
+      <Register projects={projects} />
+    </div>
   );
 }

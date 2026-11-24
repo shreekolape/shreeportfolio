@@ -2,7 +2,20 @@
 
 export const workPage = {
   heading: "Work",
+  sheetWord: "Sheet",
+  subtitle: "Index of drawings",
+  /** "{subtitle} · 5 Projects": the count comes from the data. */
+  countWord: "Projects",
+  /** Column headings of the drawing register. */
+  columns: ["Sheet", "Project", "Category", "Stack", "Status"],
   filtersLabel: "Filter projects",
+  layersTitle: "Layers",
+  layersAll: "All",
+  /** "3 of 5 shown" */
+  countOf: "of",
+  countShown: "shown",
+  showLive: "Show live",
+  viewCase: "View case",
 };
 
 export const notFoundPage = {
@@ -29,5 +42,13 @@ export const caseStudyLabels = {
   learned: "What it taught me",
   gallery: "Gallery",
   outcome: "Outcome",
-  nextProject: "Next project →",
+  nextNav: "Next project",
+  /** "Continue to Sheet 02.2 →" */
+  continueTo: "Continue to Sheet",
+  figure: "Fig.",
+  /** Every cover is a 1600 × 900 capture. */
+  heroDimensions: "W 1600 · H 900",
+  item: "Item",
+  area: "Area",
+  description: "Description",
 };

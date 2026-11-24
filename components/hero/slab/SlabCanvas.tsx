@@ -7,6 +7,7 @@ import { Environment, Lightformer, MeshTransmissionMaterial, RoundedBox } from "
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
+import { quietThree } from "@/lib/quietThree";
 import { buildScroll, setShowing } from "@/lib/slabStore";
 import type { Slot } from "../SlabStage";
 import { drawRefractBuffer } from "./refractBuffer";
@@ -21,18 +22,7 @@ import {
   roundedRectPoints,
 } from "./materials";
 
-// React Three Fiber 9 still creates a THREE.Clock for every canvas, which three r183+
-// reports as deprecated; and Direct3D logs harmless rounding notes (X4122) for drei's
-// glass shader. Neither is about this code: drop only those two, and pass every other
-// three.js message through unchanged.
-THREE.setConsoleFunction((type, message, ...params) => {
-  if (type === "warn") {
-    if (message.startsWith("THREE.Clock: This module has been deprecated")) return;
-    const notes = [message, ...params].join(" ").match(/(warning|error) X\d+/g);
-    if (message.includes("Program Info Log") && notes?.every((n) => n === "warning X4122")) return;
-  }
-  console[type](message, ...params);
-});
+quietThree();
 
 /** Nothing drawn yet: the HTML name shows through untouched. */
 const SEQ_START = { ascii: 0, asciiFade: 1, wire: 0, wireOpacity: 1, glass: 0, live: 0, sweep: -0.6, sweepStrength: 0 };
