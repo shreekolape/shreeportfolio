@@ -20,8 +20,13 @@ export const workPage = {
 
 export const notFoundPage = {
   code: "404",
-  heading: "Page not found.",
-  link: { label: "Back to home →", href: "/" },
+  /** The browser tab. */
+  title: "Sheet not found",
+  label: "Sheet — / Not found",
+  /** The line break only applies on small screens. */
+  heading: "Sheet not\nfound.",
+  dimensions: "W 0 · H 0",
+  link: { label: "Back to the drawing board →", href: "/" },
 };
 
 export const caseStudyLabels = {

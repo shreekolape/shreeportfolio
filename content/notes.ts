@@ -11,6 +11,9 @@ export const notes = {
   reel: { text: "drag me", arrow: "right" },
   /** Work page, beside VIVIN. */
   startHere: { text: "start with this one", arrow: "left" },
+  /** About: the site photo, and the intro's last line. */
+  thatsMe: { text: "that's me", arrow: "left" },
+  lateNight: { text: "yes, really, late at night.", arrow: "left" },
   /** The Build, final (LIVE) stage. */
   buildLive: { text: "this one's live", arrow: "left" },
   /** Footer CTA, beside the "Start a brief" button and pointing back at it. */

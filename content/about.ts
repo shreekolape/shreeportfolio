@@ -1,6 +1,57 @@
+import { education, experience } from "./experience";
+
+/** "Feb to Mar 2026" → "Feb–Mar 2026": an en dash, as dates are set everywhere on the site. */
+const range = (period: string) => period.replace(" to ", "–");
+const [thavare, beingRelevant] = experience;
+
 // Work-focused only. No personal-life content.
 export const about = {
   heading: "About",
+
+  /** Annotated statement under the title (shown in uppercase). */
+  statement: [
+    { label: "Name", value: "Shree Kolape" },
+    { label: "Studying", value: "Computer Engineering, SPPU" },
+    { label: "Working on", value: "live client websites" },
+    { label: "Based in", value: "Pune, India" },
+  ],
+
+  /**
+   * Site photo. Set `src` (e.g. "/about/shree.webp", portrait 4:5) and `alt`
+   * to replace the line-drawn placeholder; frame, tape and note stay.
+   */
+  photo: {
+    src: null as string | null,
+    alt: "Shree Kolape",
+    placeholderAlt: "Placeholder portrait: a line drawing of a person in glasses and a hoodie",
+    comingSoon: "Photo coming soon",
+  },
+
+  /** Dated points on the journey line. Built from the education and experience data only. */
+  journey: {
+    entries: [
+      {
+        date: `Graduating ${education.year}`,
+        title: education.degree,
+        detail: education.university,
+        points: [] as readonly string[],
+      },
+      { date: range(beingRelevant.period), title: beingRelevant.company, detail: beingRelevant.role, points: beingRelevant.points },
+      { date: range(thavare.period), title: thavare.company, detail: thavare.role, points: thavare.points },
+      { date: "Now", title: "Freelance", detail: "Websites, web apps & stores", points: [] as readonly string[] },
+    ],
+    learning: { label: "Currently learning", text: "AI engineering & system design" },
+  },
+
+  legend: {
+    title: "Legend",
+    /** What each symbol means, in the order of the skill tiers. */
+    keys: ["Live", "", "Still being built"],
+  },
+
+  signOff: { label: "Drawn & approved by" },
+  /** When `svg` holds a path's `d` (and `viewBox` its box), that signature is drawn instead of the name in Kalam. */
+  signature: { svg: null as string | null, viewBox: "0 0 400 120" },
 
   intro: {
     paragraphs: [
@@ -12,8 +63,8 @@ export const about = {
   },
 
   sections: {
-    education: "Education",
-    experience: "Experience",
+    intro: "Profile",
+    journey: "Experience",
     skills: "Skills",
     howIWork: "How I work",
   },

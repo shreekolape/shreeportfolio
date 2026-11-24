@@ -4,15 +4,26 @@ import { contact } from "@/content/contact";
 
 export const projectTypes = contact.form.fields.projectType.options;
 export type ProjectType = (typeof projectTypes)[number];
+export const timelines = contact.form.fields.timeline.options;
+export type Timeline = (typeof timelines)[number];
 
 export type ContactPayload = {
   name: string;
   email: string;
   projectType: ProjectType | "";
+  /** Optional. */
+  timeline: Timeline | "";
   message: string;
+  /** SK-{DDMM}-{3 digits}, generated in the browser. Optional: dropped if malformed. */
+  jobNumber: string;
 };
 
 export type ContactErrors = Partial<Record<keyof ContactPayload, string>>;
+
+/** SK-DDMM-nnn and nothing else: it goes into the email's subject line. */
+export function isJobNumber(value: string): boolean {
+  return /^SK-\d{4}-\d{3}$/.test(value);
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX = { name: 120, email: 254, message: 5000 };
@@ -24,6 +35,7 @@ export function validateContact(input: ContactPayload): ContactErrors {
   if (!input.email.trim()) errors.email = f.email.required;
   else if (!EMAIL_RE.test(input.email.trim()) || input.email.length > MAX.email) errors.email = f.email.invalid;
   if (!projectTypes.includes(input.projectType as ProjectType)) errors.projectType = f.projectType.required;
+  if (input.timeline && !timelines.includes(input.timeline)) errors.timeline = f.timeline.invalid;
   if (!input.message.trim()) errors.message = f.message.required;
   return errors;
 }
@@ -36,6 +48,8 @@ export function toContactPayload(raw: unknown): ContactPayload {
     name: str(r.name, MAX.name),
     email: str(r.email, MAX.email),
     projectType: str(r.projectType, 40) as ContactPayload["projectType"],
+    timeline: str(r.timeline, 40) as ContactPayload["timeline"],
     message: str(r.message, MAX.message),
+    jobNumber: isJobNumber(str(r.jobNumber, 20)) ? str(r.jobNumber, 20) : "",
   };
 }

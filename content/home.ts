@@ -50,7 +50,7 @@ export const home = {
   ],
 
   /** Giant faint words behind sections (at most three on the page). */
-  ghost: { build: "Build", tools: "Tools" },
+  ghost: { build: "Build", lab: "The Lab", tools: "Tools" },
 
   intro: {
     annotation: "Sheet 01 / About",

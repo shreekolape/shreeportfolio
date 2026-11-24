@@ -68,6 +68,8 @@ export async function POST(request: Request) {
     `Name: ${name}`,
     `Email: ${payload.email}`,
     `Project type: ${payload.projectType}`,
+    `Timeline: ${payload.timeline || "Not given"}`,
+    `Job number: ${payload.jobNumber || "Not given"}`,
     "",
     payload.message,
   ].join("\n");
@@ -80,7 +82,7 @@ export async function POST(request: Request) {
         from,
         to: [to],
         reply_to: payload.email,
-        subject: `New project enquiry from ${name}`,
+        subject: `New project enquiry from ${name}${payload.jobNumber ? ` · ${payload.jobNumber}` : ""}`,
         text,
       }),
     });

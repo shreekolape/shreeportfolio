@@ -61,14 +61,14 @@ export function AnnotatedStatement({ items, className = "" }: { items: readonly 
   );
 
   return (
-    <p ref={ref} className={`t-display font-display font-bold uppercase ${className}`}>
+    <p ref={ref} className={`t-statement font-display font-bold uppercase ${className}`}>
       {items.map(({ label, value }, i) => {
         const [first, ...rest] = value.split(" ");
         return (
           <Fragment key={label}>
             {i > 0 && " "}
-            {/* The label never wraps away from the first word it labels. */}
-            <span className="whitespace-nowrap">
+            {/* The label stays with the first word it labels (unless the two can't share a line at all). */}
+            <span className="inline-block max-w-full align-baseline">
               <span className="word-mask statement-label">
                 <span data-word="" className="inline-block">
                   {label}

@@ -1,124 +1,86 @@
-import type { ReactNode } from "react";
 import { about } from "@/content/about";
+import { notes } from "@/content/notes";
 import { site } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
-import { education, experience } from "@/content/experience";
 import { skillTiers } from "@/content/skills";
+import { workPage } from "@/content/labels";
+import { pageMetadata } from "@/lib/metadata";
+import { pageInfo } from "@/lib/sheets";
+import { JourneyLine } from "@/components/about/JourneyLine";
+import { Legend } from "@/components/about/Legend";
+import { MethodDiagram } from "@/components/about/MethodDiagram";
+import { SignOff } from "@/components/about/SignOff";
+import { SitePhoto } from "@/components/about/SitePhoto";
+import { SectionRule } from "@/components/grid/SectionRule";
+import { LocationPill } from "@/components/layout/LocationPill";
+import { AnnotatedStatement } from "@/components/type/AnnotatedStatement";
 import { BlurReveal } from "@/components/type/BlurReveal";
-import { Chip } from "@/components/ui/Chip";
+import { MarkupNote } from "@/components/type/MarkupNote";
+import { PageTitle } from "@/components/type/PageTitle";
 
 export const metadata = pageMetadata({ title: about.heading, description: site.pitch, path: "/about" });
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section
-      aria-labelledby={id}
-      data-reveal=""
-      className="grid gap-6 border-t border-line py-14 sm:py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] md:gap-12"
-    >
-      <h2 id={id} className="font-mono text-xs uppercase tracking-widest text-muted">
-        {title}
-      </h2>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}
-
+/** About, "Engineer's Profile". */
 export default function AboutPage() {
-  const { intro, sections, howIWork } = about;
+  const { heading, statement, intro, sections, howIWork } = about;
+  const sheet = pageInfo("/about").sheet;
+  const [lead, ...rest] = intro.paragraphs;
 
   return (
-    <div className="wrap pb-16 pt-[calc(var(--header-h)+5rem)] sm:pt-[calc(var(--header-h)+8rem)]">
-      <div className="pb-16 sm:pb-24">
-        <h1 className="text-6xl font-semibold tracking-[-0.04em] sm:text-8xl">{about.heading}</h1>
-        <div className="mt-8 grid max-w-2xl gap-5 text-lg leading-relaxed text-muted sm:text-xl">
-          {intro.paragraphs.map((p, i) => (
-            <BlurReveal key={i} text={p} className={i === 0 ? "text-ink" : undefined} />
-          ))}
-        </div>
+    <>
+      <div className="page-top wrap pb-24 sm:pb-32">
+        <PageTitle label={`${workPage.sheetWord} ${sheet} / ${heading}`} title={heading}>
+          <LocationPill />
+        </PageTitle>
+        <AnnotatedStatement items={statement} className="mt-16 sm:mt-24" />
       </div>
 
-      <Section id="education" title={sections.education}>
-        <p className="text-xl font-semibold tracking-tight sm:text-2xl">{education.degree}</p>
-        <p className="mt-2 font-mono text-xs text-muted">
-          {education.university} · {education.year}
-        </p>
-      </Section>
-
-      <Section id="experience" title={sections.experience}>
-        <ol className="grid gap-12">
-          {experience.map((job) => (
-            <li key={job.company} className="relative border-l border-line pl-6">
-              <span aria-hidden="true" className="absolute -left-[4.5px] top-2 h-2 w-2 rounded-full bg-accent" />
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{job.company}</h3>
-                <p className="font-mono text-xs text-muted">{job.period}</p>
-              </div>
-              <p className="mt-1 text-muted">{job.role}</p>
-              <ul className="mt-4 grid gap-2 text-muted">
-                {job.points.map((point) => (
-                  <li key={point} className="flex gap-3 leading-relaxed">
-                    <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-subtle" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section id="skills" title={sections.skills}>
-        <div className="grid gap-10">
-          {skillTiers.map((tier) => (
-            <div key={tier.title}>
-              <h3 className="text-lg font-semibold tracking-tight">{tier.title}</h3>
-              {tier.items && (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {tier.items.map((item) => (
-                    <li key={item}>
-                      <Chip label={item} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {tier.groups && (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {tier.groups.map((group) => (
-                    <div key={group.title}>
-                      <h4 className="font-mono text-xs uppercase tracking-wider text-muted">{group.title}</h4>
-                      <ul className="mt-2 flex flex-wrap gap-2">
-                        {group.items.map((item) => (
-                          <li key={item}>
-                            <Chip label={item} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              )}
+      {/* Clipped sideways: the taped photo is rotated past the margins. */}
+      <section aria-label={sections.intro} className="overflow-x-clip">
+        <SectionRule />
+        <div className="wrap sheet gap-y-14 py-24 sm:py-32">
+          <SitePhoto />
+          <div className="col-span-full lg:col-span-7 lg:col-start-6">
+            <BlurReveal text={lead} className="t-lead" />
+            <div className="mt-10 grid gap-6 text-muted">
+              {rest.map((p) => (
+                <BlurReveal key={p} text={p} />
+              ))}
             </div>
-          ))}
+            <MarkupNote note={notes.lateNight} className="mt-5" />
+          </div>
         </div>
-      </Section>
+      </section>
 
-      <Section id="how-i-work" title={sections.howIWork}>
-        {/* Same numbered-row style as Home's Selected Work. */}
-        <ol className="max-w-2xl divide-y divide-line border-t border-line">
-          {howIWork.map((item, i) => (
-            <li key={item.title} className="flex gap-4 py-6 first:pt-0 sm:gap-6">
-              <span aria-hidden="true" className="pt-0.5 font-mono text-xs text-subtle">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3 className="text-lg font-semibold tracking-tight text-fg">{item.title}</h3>
-                <p className="mt-1.5 leading-relaxed text-muted">{item.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-    </div>
+      <section aria-labelledby="journey-heading" className="overflow-x-clip">
+        <SectionRule />
+        <div className="wrap py-24 sm:py-32">
+          <BlurReveal id="journey-heading" as="h2" text={sections.journey} className="t-display font-display font-bold uppercase" />
+          <JourneyLine />
+        </div>
+      </section>
+
+      <section aria-labelledby="how-heading">
+        <SectionRule />
+        <div className="wrap py-24 sm:py-32">
+          <BlurReveal id="how-heading" as="h2" text={sections.howIWork} className="t-display font-display font-bold uppercase" />
+          <MethodDiagram steps={howIWork} />
+        </div>
+      </section>
+
+      <section aria-labelledby="skills-heading">
+        <SectionRule />
+        <div className="wrap py-24 sm:py-32">
+          <BlurReveal id="skills-heading" as="h2" text={sections.skills} className="t-display font-display font-bold uppercase" />
+          <Legend tiers={skillTiers} />
+        </div>
+      </section>
+
+      <section aria-label={about.signOff.label}>
+        <SectionRule />
+        <div className="wrap py-24 sm:py-32">
+          <SignOff sheet={`${workPage.sheetWord} ${sheet}`} />
+        </div>
+      </section>
+    </>
   );
 }

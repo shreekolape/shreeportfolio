@@ -6,6 +6,7 @@ import { Intro } from "@/components/sections/Intro";
 import { Statement } from "@/components/sections/Statement";
 import { TheBuild } from "@/components/build/TheBuild";
 import { SelectedWork } from "@/components/sections/SelectedWork";
+import { Lab } from "@/components/sections/Lab";
 import { WhatIDo } from "@/components/sections/WhatIDo";
 import { StackMarquee } from "@/components/sections/StackMarquee";
 import { SlabStage } from "@/components/hero/SlabStage";
@@ -25,6 +26,7 @@ export default function Home() {
       <Intro />
       <TheBuild />
       <SelectedWork />
+      <Lab />
       <WhatIDo />
       <StackMarquee />
       <SlabStage url={home.hero.slab.url} screens={covers} />

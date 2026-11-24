@@ -1,6 +1,6 @@
 # Content TODO
 
-Everything else is filled in. Only these three things are still open.
+Everything else is filled in. Only these things are still open.
 
 ---
 
@@ -30,3 +30,20 @@ form shows its fallback message and asks people to email instead.
 Once you have one, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://yourdomain.com`) on Vercel, then
 redeploy. Until then canonical links, Open Graph tags and the sitemap use Vercel's production
 domain automatically.
+
+## 4. The Lab
+
+**Where:** `content/lab.ts`.
+
+- **TannaBanna palette** (not confirmed): currently `#1E2A78`, `#C9A227` and `#8E1F2F`.
+- **Demo links and covers:** each demo has `href: null` and `cover: null`. Set `href` and its
+  "Demo launching soon" chip becomes a "Live demo" link; set `cover` to replace its drawn cover.
+
+## 5. About: photo and signature
+
+**Where:** `content/about.ts`.
+
+- **Photo:** set `photo.src` (portrait, 4:5, e.g. `/about/shree.webp`) and `photo.alt`. Until then
+  a line-drawn placeholder shows, labelled "Photo coming soon".
+- **Signature:** set `signature.svg` to a path's `d` (and `viewBox` to its box). Until then the
+  name is written in Kalam.

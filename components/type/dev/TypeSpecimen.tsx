@@ -201,7 +201,7 @@ export function TypeSpecimen() {
           <div>
             <Annotation text="CONTACT TITLE · --t-display" scramble={false} />
             <p className="t-display mt-4 font-display font-bold">
-              <AccentText text={contact.briefHeading} />
+              <AccentText text={contact.heading} />
             </p>
           </div>
         </div>
