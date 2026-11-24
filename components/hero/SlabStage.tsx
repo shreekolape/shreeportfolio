@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useHeroCue } from "@/hooks/useHeroCue";
-import { slabStore } from "@/lib/slabStore";
+import { slabStore, useSlotsVersion } from "@/lib/slabStore";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 
 // Loaded only on screens that get the live slab, after first paint.
@@ -66,6 +66,7 @@ function findSlot(name: SlotName): Slot | null {
 export function SlabStage({ url, screens }: { url: string; screens: readonly string[] }) {
   const { smallScreen, lowPower, reducedMotion } = useMotionPrefs();
   const { ready } = useHeroCue();
+  const slotsVersion = useSlotsVersion();
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [visible, setVisible] = useState(true);
@@ -117,7 +118,7 @@ export function SlabStage({ url, screens }: { url: string; screens: readonly str
     );
     slots.forEach((s) => io.observe(s.el));
     return () => io.disconnect();
-  }, [host]);
+  }, [host, slotsVersion]);
 
   useEffect(() => {
     if (host && slot) slot.el.appendChild(host);

@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { Hero } from "@/components/sections/Hero";
 import { Intro } from "@/components/sections/Intro";
 import { Statement } from "@/components/sections/Statement";
+import { TheBuild } from "@/components/build/TheBuild";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { WhatIDo } from "@/components/sections/WhatIDo";
 import { StackMarquee } from "@/components/sections/StackMarquee";
@@ -22,6 +23,7 @@ export default function Home() {
       <Hero />
       <Statement />
       <Intro />
+      <TheBuild />
       <SelectedWork />
       <WhatIDo />
       <StackMarquee />

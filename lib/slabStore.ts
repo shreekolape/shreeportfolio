@@ -29,6 +29,26 @@ export const slabProgress = () => (state === "loading" ? 0 : 1);
 /** The Build's scroll, read by the canvas every frame: 0 = slab arriving, 1 = settled on the stage. */
 export const buildScroll = { arrive: 1 };
 
+// Slots come and go (The Build's stage only exists on roomy desktops): the Slab looks again when told.
+let slotsVersion = 0;
+const slotListeners = new Set<() => void>();
+
+export function slotsChanged() {
+  slotsVersion += 1;
+  slotListeners.forEach((l) => l());
+}
+
+export function useSlotsVersion(): number {
+  return useSyncExternalStore(
+    (onChange) => {
+      slotListeners.add(onChange);
+      return () => slotListeners.delete(onChange);
+    },
+    () => slotsVersion,
+    () => 0,
+  );
+}
+
 // Which featured project the slab's face is showing (null: plain glass).
 let showing: number | null = null;
 const listeners = new Set<() => void>();

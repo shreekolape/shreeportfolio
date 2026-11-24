@@ -401,6 +401,205 @@ html[data-slab="still"] .slab-still {
   }
 }
 
+/* ---- The Build ---- */
+.build-track {
+  position: relative;
+  height: 480svh;
+}
+.build-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-top: var(--header-h);
+  overflow: hidden;
+}
+/* The slab's footprint: 16:10, like the hero's. */
+.build-slab {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+}
+/* A plain browser window, when the WebGL slab isn't drawing one here. */
+.build-frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 3.5cqw;
+  background: rgb(6 26 92 / 0.55);
+}
+html[data-slab="live"] [data-slab-box] > .build-frame {
+  display: none;
+}
+.build-frame-bar {
+  position: relative;
+  display: flex;
+  height: 10%;
+  align-items: center;
+  gap: 0.9cqw;
+  padding-inline: 2.6cqw;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 3.5cqw 3.5cqw 0 0;
+  background: var(--paper-deep);
+}
+.build-frame-bar i {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  border-radius: 99px;
+  background: var(--ink);
+}
+.build-frame-bar > span {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: min(var(--t-mono), 2.6cqw);
+}
+/* The face below the browser bar, inside the glass rim. */
+.build-face {
+  position: absolute;
+  inset: 10% 1.2% 1.4%;
+  overflow: hidden;
+  border-radius: 0 0 2.3cqw 2.3cqw;
+}
+.build-notes {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+}
+.build-note {
+  display: flex;
+  align-items: flex-end;
+  padding: 2.4cqw;
+  background: var(--ink);
+  color: var(--paper-deep);
+  font-weight: 600;
+  font-size: clamp(0.9375rem, 3.2cqw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1.2cqw 2.4cqw rgb(6 26 92 / 0.5);
+}
+.build-ticker {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 34%;
+  overflow: hidden;
+  padding: 0 2cqw;
+  border-left: 1px solid var(--line-strong);
+  background: rgb(6 26 92 / 0.92);
+  color: var(--neon);
+}
+.build-ticker pre {
+  font-family: var(--font-mono);
+  font-size: min(var(--t-mono), 2.3cqw);
+  line-height: 1.9;
+}
+.build-scan {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--neon);
+  box-shadow: 0 0 24px 6px rgb(92 242 255 / 0.55);
+}
+.stamp {
+  display: inline-block;
+  padding: 0.3rem;
+  border-radius: 0.35rem;
+}
+.stamp-face {
+  display: block;
+  padding: 0.4em 0.65em;
+  border: 2px solid var(--paper-deep);
+  border-radius: 0.2rem;
+  color: var(--paper-deep);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-h3);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.build-stamp {
+  position: absolute;
+  right: 5%;
+  bottom: 9%;
+  transform: rotate(-8deg);
+}
+.build-outro {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+/* The rail: four stages, a neon fill and a travelling marker; the active stage's copy sits below it. */
+.build-rail {
+  position: relative;
+  height: clamp(8rem, 26svh, 15rem);
+  margin-bottom: 11rem;
+}
+.build-rail-line {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+.build-rail-fill {
+  width: 2px;
+  background: var(--neon);
+  transform-origin: top;
+}
+.build-marker {
+  position: absolute;
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border-radius: 99px;
+  background: var(--neon);
+  box-shadow: 0 0 16px rgb(92 242 255 / 0.8);
+}
+.build-step-label {
+  position: absolute;
+  left: 1.5rem;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.build-step-label::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: -1.5rem;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+[data-stage="active"] .build-step-label {
+  color: var(--neon);
+}
+[data-stage="done"] .build-step-label {
+  color: var(--ink);
+}
+.build-step-copy {
+  position: absolute;
+  top: calc(100% + 2rem);
+  inset-inline: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s var(--ease-out);
+}
+[data-stage="active"] .build-step-copy {
+  opacity: 1;
+  transform: none;
+}
+
 /* Type fitted edge to edge: the size comes from the container's width, so the
    line always spans it exactly. --fit-em is the text's measured width in em
    (Syne 800, uppercase, at this tracking). */

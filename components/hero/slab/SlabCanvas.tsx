@@ -412,23 +412,25 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
     if (!g || !layout || !wire) return;
     const s = seq.current;
     const t = state.clock.elapsedTime;
+    // Half a depth back, so the front face (not the middle) sits exactly on the box, and so on the columns.
+    const back = -layout.d / 2;
 
     if (still) {
       g.rotation.set(0, 0, 0);
       g.scale.setScalar(1);
-      g.position.set(layout.x, layout.y, 0);
+      g.position.set(layout.x, layout.y, back);
     } else if (inHero) {
       const ease = 1 - Math.exp(-delta * 3.5);
       g.rotation.y += (pointer.current.x * MAX_TILT - g.rotation.y) * ease;
       g.rotation.x += (pointer.current.y * MAX_TILT * 0.75 - g.rotation.x) * ease;
       g.scale.setScalar(1);
-      g.position.set(layout.x, layout.y + Math.sin(t * 0.8) * layout.h * 0.012, 0);
+      g.position.set(layout.x, layout.y + Math.sin(t * 0.8) * layout.h * 0.012, back);
     } else {
       // The Build: the slab swings in with the scroll and settles flat, so the stage drawn on its face lines up.
       const away = 1 - buildScroll.arrive;
       g.rotation.set(away * 0.35, away * -0.7, 0);
       g.scale.setScalar(1 - away * 0.12);
-      g.position.set(layout.x, layout.y, 0);
+      g.position.set(layout.x, layout.y, back);
     }
 
     asciiMaterial.uniforms.uTime.value = t;
@@ -472,7 +474,7 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
         <Lightformer form="ring" intensity={0.8} color="#bff7ff" position={[0, -4, 2]} scale={3} />
       </Environment>
 
-      <group ref={group} position={[x, y, 0]}>
+      <group ref={group} position={[x, y, -d / 2]}>
         <RoundedBox args={[w, h, d]} radius={Math.min(r, d / 2 - 1e-3)} smoothness={4}>
           <MeshTransmissionMaterial
             buffer={buffer}
