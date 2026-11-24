@@ -26,6 +26,10 @@ export const projects: Project[] = [
     category: "B2B Wholesale Platform",
     oneLiner:
       "A custom wholesale platform with a category-first storefront, bulk Excel imports across thousands of products, and PDF catalogues generated from all of it.",
+    homeBlurb: {
+      lead: "VIVIN · Wholesale ordering platform.",
+      body: "Retailers browse 2,000+ products by category, order in cartons and download the full catalogue as a PDF. The team manages products and orders from one admin panel.",
+    },
     tags: ["Client", "E-commerce"],
     stack: [
       "TanStack Start",

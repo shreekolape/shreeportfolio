@@ -16,10 +16,13 @@ export function OutlineFill({
   className,
   id,
   live,
+  start = "top 82%",
 }: {
   text: string;
   /** Chrome ice on its accent words (the footer call to action). */
   live?: boolean;
+  /** When it fills (ScrollTrigger start). The last thing on a page never reaches the default. */
+  start?: string;
   as?: TextTag;
   className?: string;
   id?: string;
@@ -43,14 +46,14 @@ export function OutlineFill({
           onComplete: () => gsap.set(fill, { clearProps: "clipPath" }),
         },
       );
-      const trigger = ScrollTrigger.create({ trigger: el, start: "top 82%", once: true, onEnter: () => tween.play() });
+      const trigger = ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => tween.play() });
       return () => {
         trigger.kill();
         tween.kill();
         gsap.set(fill, { clearProps: "clipPath" });
       };
     },
-    { scope: ref, dependencies: [text] },
+    { scope: ref, dependencies: [text, start] },
   );
 
   return (

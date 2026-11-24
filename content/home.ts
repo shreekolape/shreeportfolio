@@ -67,6 +67,7 @@ export const home = {
     countWord: "kinds",
     heading: "Things I can build for you",
     comingSoon: "Coming soon",
+    controls: { previous: "Previous", next: "Next", hint: "Drag or use ← →" },
     rows: [
       {
         title: "Cafés & Restaurants",

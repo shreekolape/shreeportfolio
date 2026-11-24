@@ -8,21 +8,25 @@ import { gsap } from "@/lib/gsap";
 import { wheelIntent } from "@/lib/wheelIntent";
 import { Chip } from "@/components/ui/Chip";
 import { MediaFrame } from "@/components/ui/MediaFrame";
+import { DialControls, rememberDialHint } from "./DialControls";
 
-/** Degrees between neighbouring cards. */
-const STEP = 18;
+/** Degrees between neighbouring cards (one major tick of the protractor). */
+const STEP = 15;
 
 /**
  * The Dial: the things I can build, fanned along a large protractor whose
- * centre sits below the screen. The card at the top is live; the others tilt
- * away as wireframes. Drag (with inertia and snap), wheel, arrow keys, or
- * click a card. DOM and CSS transforms only. Small screens swipe a strip with
- * a shallow arc; reduced motion and no JavaScript get a flat grid.
+ * centre sits below the screen. The card at the top is live; the others are
+ * smaller, dimmed wireframes. Turn it with the control bar, by dragging (with
+ * inertia and snap), by wheel, arrow keys, or a click on a card. DOM and CSS
+ * transforms only. Small screens swipe a strip with a shallow arc (with the
+ * same bar); reduced motion and no JavaScript get a flat grid.
  */
 export function Dial({ label }: { label: string }) {
   const { rows, comingSoon } = home.whatIDo;
   const max = (rows.length - 1) * STEP;
   const enhanced = useMediaQuery("(min-width: 64rem) and (prefers-reduced-motion: no-preference)", false);
+
+  const strip = useMediaQuery("(max-width: 63.98rem) and (prefers-reduced-motion: no-preference)", false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -30,6 +34,11 @@ export function Dial({ label }: { label: string }) {
   const angle = useRef({ v: 0, target: 0 });
   const tween = useRef<gsap.core.Tween | null>(null);
   const [active, setActive] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const touch = useCallback(() => {
+    setTouched(true);
+    rememberDialHint();
+  }, []);
 
   const render = useCallback(() => {
     const { v } = angle.current;
@@ -51,7 +60,20 @@ export function Dial({ label }: { label: string }) {
     },
     [max, render],
   );
-  const step = useCallback((d: number) => turnTo(Math.round(angle.current.target / STEP) + d), [turnTo]);
+  const step = useCallback(
+    (d: number) => {
+      touch();
+      turnTo(Math.round(angle.current.target / STEP) + d);
+    },
+    [touch, turnTo],
+  );
+  /** The control bar, in either mode. */
+  const go = (d: number) => {
+    if (enhanced) return step(d);
+    const list = listRef.current;
+    const card = list?.children[Math.min(rows.length - 1, Math.max(0, active + d))] as HTMLElement | undefined;
+    if (list && card) list.scrollTo({ left: card.offsetLeft - (list.clientWidth - card.clientWidth) / 2, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (!enhanced) return;
@@ -138,6 +160,7 @@ export function Dial({ label }: { label: string }) {
       return;
     }
     const flick = e.timeStamp - d.lastT < 80 ? d.v * 220 : 0;
+    touch();
     turnTo(Math.round((angle.current.v + flick) / STEP), 0.9);
   };
 
@@ -157,11 +180,19 @@ export function Dial({ label }: { label: string }) {
       raf = 0;
       const strip = list.scrollWidth > list.clientWidth + 4;
       const mid = list.scrollLeft + list.clientWidth / 2;
-      [...list.children].forEach((el) => {
+      let best = 0;
+      let bestD = Infinity;
+      [...list.children].forEach((el, i) => {
         const card = el as HTMLElement;
+        const d = Math.abs(card.offsetLeft + card.clientWidth / 2 - mid);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
         const o = strip ? Math.max(-1.5, Math.min(1.5, (card.offsetLeft + card.clientWidth / 2 - mid) / card.clientWidth)) : 0;
         card.style.transform = o ? `translateY(${(o * o * 14).toFixed(1)}px) rotate(${(o * 2.5).toFixed(2)}deg)` : "";
       });
+      if (strip) setActive(best);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -178,60 +209,71 @@ export function Dial({ label }: { label: string }) {
   }, [enhanced]);
 
   return (
-    <div
-      ref={rootRef}
-      role="group"
-      aria-label={label}
-      tabIndex={enhanced ? 0 : undefined}
-      onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      className={enhanced ? "dial" : "dial-flat"}
-    >
-      {enhanced && (
-        <>
-          <div ref={discRef} aria-hidden="true" className="dial-disc">
-            <Protractor />
-          </div>
-          <p aria-hidden="true" className="dial-readout t-mono">
-            <span className="dial-pointer" />θ {String(active * STEP).padStart(3, "0")}°
-          </p>
-        </>
+    <div role="group" aria-label={label} onKeyDown={onKeyDown}>
+      <div
+        ref={rootRef}
+        tabIndex={enhanced ? 0 : undefined}
+        role={enhanced ? "group" : undefined}
+        aria-label={enhanced ? label : undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        className={enhanced ? "dial" : "dial-flat"}
+      >
+        {enhanced && (
+          <>
+            <div ref={discRef} aria-hidden="true" className="dial-disc">
+              <Protractor />
+            </div>
+            <span aria-hidden="true" className="dial-pointer" />
+          </>
+        )}
+        <ul ref={listRef} className="dial-list">
+          {rows.map((row, i) => {
+            const on = !enhanced || i === active;
+            return (
+              <li key={row.title} className="dial-card" data-on={on ? "" : undefined} data-soon={row.comingSoon ? "" : undefined}>
+                <div className="dial-face">
+                  <p aria-hidden="true" className="t-mono dial-number">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <div className="dial-media">
+                    <MediaFrame media={row.mockup} aspect="16 / 9" sizes="(min-width: 1024px) 30vw, 90vw" className="!rounded-none" />
+                    <svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="none" className="dial-cross">
+                      <path d="M0 0L160 90M160 0L0 90" vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                  <h3 className="dial-title t-h3 mt-5 font-display font-bold">
+                    {enhanced && !row.comingSoon && i !== active ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          touch();
+                          turnTo(i);
+                        }}
+                        className="dial-button"
+                      >
+                        {row.title}
+                      </button>
+                    ) : (
+                      row.title
+                    )}
+                  </h3>
+                  <div className="dial-copy">
+                    <p className="t-small mt-2 text-muted">{row.body}</p>
+                    {row.proof && <Chip variant="link" href={row.proof.href} label={row.proof.label} data-cursor={site.cursor.view} className="mt-4" />}
+                    {row.comingSoon && <Chip variant="status" label={comingSoon} className="mt-4" />}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {(enhanced || strip) && (
+        <DialControls active={active} total={rows.length} title={rows[active]?.title ?? ""} touched={touched} hint={enhanced} onStep={go} />
       )}
-      <ul ref={listRef} className="dial-list">
-        {rows.map((row, i) => {
-          const on = !enhanced || i === active;
-          return (
-            <li key={row.title} className="dial-card" data-on={on ? "" : undefined} data-soon={row.comingSoon ? "" : undefined}>
-              <p aria-hidden="true" className="t-mono dial-number">
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <div className="dial-media">
-                <MediaFrame media={row.mockup} aspect="16 / 9" sizes="(min-width: 1024px) 30vw, 90vw" className="!rounded-none" />
-                <svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="none" className="dial-cross">
-                  <path d="M0 0L160 90M160 0L0 90" vectorEffect="non-scaling-stroke" />
-                </svg>
-              </div>
-              <h3 className="t-h3 mt-5 font-display font-bold">
-                {enhanced && !row.comingSoon && i !== active ? (
-                  <button type="button" onClick={() => turnTo(i)} className="dial-button">
-                    {row.title}
-                  </button>
-                ) : (
-                  row.title
-                )}
-              </h3>
-              <div className="dial-copy">
-                <p className="t-small mt-2 text-muted">{row.body}</p>
-                {row.proof && <Chip variant="link" href={row.proof.href} label={row.proof.label} data-cursor={site.cursor.view} className="mt-4" />}
-                {row.comingSoon && <Chip variant="status" label={comingSoon} className="mt-4" />}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }

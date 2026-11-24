@@ -1,17 +1,25 @@
 /**
- * The Lab: concept sites, always labelled as concepts. When a demo goes live,
- * set its `href` (its chip becomes a link) and its `cover`; until then the
- * cover is typographic, drawn in the demo's own palette.
+ * The Lab: concept sites, always labelled as concepts. Each has its own page
+ * at /lab/{slug}.
  */
+export type LabPalette = {
+  bg: string;
+  text: string;
+  /** For dots and lines only, never text. */
+  accent: string;
+};
+
 export type LabDemo = {
-  slug: "kova" | "tvacha" | "tannabanna";
+  slug: string;
   name: string;
   industry: string;
+  /** One line. */
   idea: string;
-  /** Floods the whole section on hover. `accent` is for shapes only, never text. */
-  palette: { bg: string; text: string; accent: string };
-  href: string | null;
-  cover: { src: string; alt: string } | null;
+  mobileReady: boolean;
+  video: string;
+  poster: string;
+  /** Floods the section on hover. A second palette cross-fades in after the first. */
+  palettes: readonly LabPalette[];
 };
 
 export const lab = {
@@ -20,35 +28,45 @@ export const lab = {
   countWord: "sites",
   heading: "The Lab",
   line: "Concept sites I design and build to show what's possible for different industries.",
-  comingSoon: "Demo launching soon",
+  viewConcept: "View concept",
+  mobileReady: "Mobile-ready",
+  all: { label: "All concepts", href: "/lab" },
+  /** Describes a demo's video loop, after its name. */
+  videoLabel: "concept site, screen recording",
   demos: [
     {
       slug: "kova",
       name: "KOVA Coffee Lab",
       industry: "Café",
       idea: "Coffee from 1,800 metres.",
-      palette: { bg: "#0F0B09", text: "#F3E7D9", accent: "#FF6A2B" },
-      href: null,
-      cover: null,
+      mobileReady: true,
+      video: "/lab/kova/hero.mp4",
+      poster: "/lab/kova/poster.jpg",
+      palettes: [{ bg: "#0F0B09", text: "#F3E7D9", accent: "#FF6A2B" }],
     },
     {
       slug: "tvacha",
       name: "TVACHA Skin & Hair Clinic",
       industry: "Clinic",
       idea: "Science you can see, care you can feel.",
-      palette: { bg: "#FAF8F5", text: "#12343B", accent: "#D98C8C" },
-      href: null,
-      cover: null,
+      mobileReady: true,
+      video: "/lab/tvacha/hero.mp4",
+      poster: "/lab/tvacha/poster.jpg",
+      palettes: [{ bg: "#FAF8F5", text: "#12343B", accent: "#D98C8C" }],
     },
     {
-      slug: "tannabanna",
+      slug: "tanna-banna",
       name: "TannaBanna",
       industry: "Fashion & textiles",
-      idea: "Real cloth you can touch through the screen.",
-      // Not confirmed yet: see CONTENT_TODO.md.
-      palette: { bg: "#1E2A78", text: "#C9A227", accent: "#8E1F2F" },
-      href: null,
-      cover: null,
+      idea: "Two threads. One cloth.",
+      mobileReady: true,
+      video: "/lab/tanna-banna/hero.mp4",
+      poster: "/lab/tanna-banna/poster.jpg",
+      // Tanna (near-black, zari gold, silk red), then Banna (acid lime, denim navy, hot pink).
+      palettes: [
+        { bg: "#1A1310", text: "#C9A227", accent: "#B3241F" },
+        { bg: "#D6FF3A", text: "#22305E", accent: "#FF3EA5" },
+      ],
     },
   ] satisfies LabDemo[] as LabDemo[],
 };

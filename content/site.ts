@@ -60,15 +60,20 @@ export const site = {
     /** `*word*` = accent word. */
     heading: "Let's build it *live*.",
     cta: { label: "Start a brief", href: "/contact" },
-    credit: "Designed & built by Shree. Debugged at unreasonable hours.",
+    navLabel: "Footer",
+    nav: [
+      { label: "Work", href: "/work" },
+      { label: "Lab", href: "/lab" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ] satisfies NavItem[],
     /** The footer never prints the address itself — just the word "Email" plus a copy button. */
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",
     copiedLabel: "Copied",
-    /** Architectural title block, bottom right. The sheet comes from the drawing set (lib/sheets.ts); rev is the build date. */
+    /** Title block, one slim row. The sheet comes from the drawing set (lib/sheets.ts); rev is the build date. */
     titleBlock: {
       ariaLabel: "Title block",
-      drawnBy: "Drawn by",
       location: "Location",
       locationValue: "Pune, IN",
       sheet: "Sheet",

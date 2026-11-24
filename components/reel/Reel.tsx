@@ -24,8 +24,9 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
  * The Reel: a draggable carousel of the featured projects. Desktop with
- * hardware WebGL: planes on a gentle cylinder that bend with speed, drawn as
- * wireframes until one snaps to the centre and goes live. Everywhere else
+ * hardware WebGL: planes on a gentle cylinder that bend a little with speed; the
+ * centre card is in full colour, its neighbours smaller and tinted into the
+ * paper. Everywhere else
  * (and without JavaScript): a swipeable scroll-snap strip of the same links,
  * with a slight bend on touch and flat under reduced motion.
  */
@@ -255,7 +256,7 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
         {/* The slides themselves: a swipe strip, or (behind the 3D reel) the labelled links that keyboards and screen readers use. */}
         <ul ref={stripRef} className={enhanced ? "sr-only" : "reel-strip"}>
           {projects.map((p, i) => (
-            <li key={p.slug} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${n}`} className={enhanced ? "" : "reel-slide"}>
+            <li key={p.slug} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${n}`} className={enhanced ? "" : "reel-slide"} data-side={i === active ? undefined : ""}>
               <TransitionLink
                 href={`/work/${p.slug}`}
                 data-cursor={site.cursor.view}
@@ -264,10 +265,10 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
                 className="group block"
               >
                 {enhanced ? (
-                  `${p.title}: ${p.category}. ${p.oneLiner}`
+                  `${p.title}: ${p.category}. ${p.homeBlurb ? `${p.homeBlurb.lead} ${p.homeBlurb.body}` : p.oneLiner}`
                 ) : (
                   <>
-                    <span className="relative block aspect-video overflow-hidden border border-line-strong bg-paper-deep">
+                    <span className="reel-cover relative block aspect-video overflow-hidden border border-line-strong bg-paper-deep">
                       {p.cover.src && (
                         <Image src={p.cover.src} alt={p.cover.alt} fill sizes="(min-width: 1024px) 66vw, 86vw" className="object-cover object-top" />
                       )}
@@ -278,7 +279,9 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
                       {p.category}
                       {p.label && <> · {p.label}</>}
                     </span>
-                    <span className="t-small mt-3 block text-muted">{p.oneLiner}</span>
+                    <span className="t-small mt-3 block text-muted">
+                      <Blurb project={p} />
+                    </span>
                   </>
                 )}
               </TransitionLink>
@@ -308,10 +311,24 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
               <i key={i} data-major={i % 8 === 0 ? "" : undefined} data-on={i >= active * 8 && i <= (active + 1) * 8 ? "" : undefined} />
             ))}
           </div>
-          {enhanced && <p className="t-small mt-5 text-muted">{project.oneLiner}</p>}
+          {enhanced && (
+            <p className="t-small measure mt-6 min-h-[4.5em] text-muted">
+              <Blurb project={project} />
+            </p>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** The home description: a project's own plain-language blurb, or its one-liner. */
+function Blurb({ project: { homeBlurb, oneLiner } }: { project: Project }) {
+  if (!homeBlurb) return oneLiner;
+  return (
+    <>
+      <strong className="font-semibold text-ink">{homeBlurb.lead}</strong> {homeBlurb.body}
+    </>
   );
 }
 

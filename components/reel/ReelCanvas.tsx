@@ -11,8 +11,11 @@ quietThree();
 
 const FOV = 28;
 /** Angle between neighbouring cards on the cylinder, and its radius in card widths. */
-const STEP = 0.32;
+const STEP = 0.28;
 const RADIUS = 3.5;
+/** A side card's scale, and how long a card takes to ease between side and centre (seconds). */
+const SIDE_SCALE = 0.85;
+const EASE = 0.5;
 
 /** Shared with the DOM controls: positions are in cards, so 1 = one card along. */
 export type ReelState = { pos: number; target: number; dragging: boolean; velocity: number };
@@ -36,59 +39,22 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform sampler2D uMap;
-  uniform vec2 uTexel;
-  uniform float uLive;
-  uniform float uBend;
+  /** 0 = a side card, 1 = the centre card. */
+  uniform float uFocus;
   uniform float uAlpha;
   uniform float uReady;
   varying vec2 vUv;
 
-  float luma(vec2 uv) {
-    return sqrt(dot(texture2D(uMap, uv).rgb, vec3(0.2126, 0.7152, 0.0722)));
-  }
-  // Sobel edges of the screenshot: its white line drawing.
-  float edges(vec2 uv) {
-    float tl = luma(uv + uTexel * vec2(-1.0, 1.0));
-    float t = luma(uv + uTexel * vec2(0.0, 1.0));
-    float tr = luma(uv + uTexel * vec2(1.0, 1.0));
-    float l = luma(uv + uTexel * vec2(-1.0, 0.0));
-    float r = luma(uv + uTexel * vec2(1.0, 0.0));
-    float bl = luma(uv + uTexel * vec2(-1.0, -1.0));
-    float b = luma(uv + uTexel * vec2(0.0, -1.0));
-    float br = luma(uv + uTexel * vec2(1.0, -1.0));
-    float gx = tr + 2.0 * r + br - tl - 2.0 * l - bl;
-    float gy = tl + 2.0 * t + tr - bl - 2.0 * b - br;
-    return smoothstep(0.08, 0.6, length(vec2(gx, gy)));
-  }
-
   void main() {
     if (uAlpha < 0.004) discard;
-    // RGB split near the card's sides, only at speed.
-    float side = pow(abs(vUv.x * 2.0 - 1.0), 2.0);
-    vec2 shift = vec2(uBend * 0.012 * side, 0.0);
-
-    vec3 live = vec3(
-      texture2D(uMap, vUv + shift).r,
-      texture2D(uMap, vUv).g,
-      texture2D(uMap, vUv - shift).b
-    );
-    vec3 paper = vec3(0.0019, 0.0103, 0.107);
-    vec3 ink = vec3(0.905, 0.93, 1.0);
-    float e = max(edges(vUv), 0.0) * uReady;
-    vec3 wire = mix(paper, ink, e);
-    // A thin white frame, like any drawing.
-    vec2 px = fwidth(vUv) * 1.3;
-    float frame = 1.0 - step(px.x, vUv.x) * step(px.y, vUv.y) * step(vUv.x, 1.0 - px.x) * step(vUv.y, 1.0 - px.y);
-    wire = mix(wire, ink, frame * 0.75);
-
-    // The scanline wipe, top to bottom.
-    float line = 1.0 - uLive * 1.06;
-    float shown = step(line, vUv.y) * uReady;
-    vec3 color = mix(wire, live, shown);
-    float running = step(0.001, uLive) * step(uLive, 0.999);
-    float glow = exp(-abs(vUv.y - line) * 90.0) * running;
-    color = mix(color, vec3(0.107, 0.888, 1.0), clamp(glow, 0.0, 1.0));
-    gl_FragColor = vec4(color, uAlpha);
+    // In display colours: --paper-deep, and a side card slightly desaturated and tinted 45% toward it.
+    vec3 paper = vec3(0.024, 0.102, 0.361);
+    vec3 color = pow(texture2D(uMap, vUv).rgb, vec3(1.0 / 2.2));
+    float side = 1.0 - uFocus;
+    color = mix(color, vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), 0.35 * side);
+    color = mix(color, paper, 0.45 * side);
+    color = mix(paper, color, uReady);
+    gl_FragColor = vec4(pow(color, vec3(2.2)), uAlpha);
     #include <colorspace_fragment>
   }
 `;
@@ -105,7 +71,7 @@ export default function ReelCanvas({
   /** The DOM box the centre card is fitted to. */
   widthRef: RefObject<HTMLElement | null>;
   visible: boolean;
-  /** The centred card changed, or finished going live. */
+  /** The centred card changed, or has settled in the middle. */
   onActive: (index: number, live: boolean) => void;
 }) {
   return (
@@ -132,6 +98,8 @@ function Cards({ covers, state, widthRef, onActive }: Omit<Parameters<typeof Ree
   const n = covers.length;
   const reported = useRef({ index: -1, live: false });
   const last = useRef<number | null>(null);
+  /** How far each card is between side (0) and centre (1), before easing. */
+  const focus = useRef<number[]>(covers.map((_, i) => (i === 0 ? 1 : 0)));
 
   const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1, 48, 1), []);
   const materials = useMemo(
@@ -145,8 +113,7 @@ function Cards({ covers, state, widthRef, onActive }: Omit<Parameters<typeof Ree
             fragmentShader,
             uniforms: {
               uMap: { value: null as THREE.Texture | null },
-              uTexel: { value: new THREE.Vector2(1 / 800, 1 / 450) },
-              uLive: { value: 0 },
+              uFocus: { value: 0 },
               uBend: { value: 0 },
               uAlpha: { value: 0 },
               uReady: { value: 0 },
@@ -190,10 +157,10 @@ function Cards({ covers, state, widthRef, onActive }: Omit<Parameters<typeof Ree
     const v = last.current === null ? 0 : (s.pos - last.current) / Math.max(dt, 1e-3);
     last.current = s.pos;
     s.velocity += (v - s.velocity) * (1 - Math.exp(-dt * 9));
-    const bend = THREE.MathUtils.clamp(s.velocity * 0.28, -1, 1);
+    const bend = THREE.MathUtils.clamp(s.velocity * 0.14, -0.5, 0.5);
 
     const nearest = ((Math.round(s.pos) % n) + n) % n;
-    let settledLive = false;
+    let settled = false;
     covers.forEach((_, i) => {
       const mesh = meshes.current[i];
       if (!mesh) return;
@@ -202,23 +169,24 @@ function Cards({ covers, state, widthRef, onActive }: Omit<Parameters<typeof Ree
       const a = offset * STEP;
       mesh.position.set(Math.sin(a) * RADIUS * w, 0, (Math.cos(a) - 1) * RADIUS * w);
       mesh.rotation.y = a;
-      mesh.scale.set(w, h, 1);
+      const f = THREE.MathUtils.clamp(focus.current[i] + (i === nearest ? dt : -dt) / EASE, 0, 1);
+      focus.current[i] = f;
+      const eased = THREE.MathUtils.smoothstep(f, 0, 1);
+      const scale = THREE.MathUtils.lerp(SIDE_SCALE, 1, eased);
+      mesh.scale.set(w * scale, h * scale, 1);
       const u = materials[i].uniforms;
+      u.uFocus.value = eased;
       u.uWidth.value = 1;
       u.uBend.value = bend;
-      u.uTexel.value.set(1 / w, 1 / h);
       u.uAlpha.value = THREE.MathUtils.smoothstep(n / 2 - Math.abs(offset), 0.02, 0.5);
       mesh.renderOrder = 10 - Math.abs(offset);
 
-      const centred = i === nearest && Math.abs(offset) < 0.05 && Math.abs(s.velocity) < 0.25 && !s.dragging && u.uReady.value > 0;
-      const live = u.uLive.value;
-      u.uLive.value = centred ? Math.min(1, live + dt * 1.25) : Math.max(0, live - dt * 3.5);
-      if (i === nearest) settledLive = u.uLive.value >= 1;
+      if (i === nearest) settled = f >= 1 && Math.abs(offset) < 0.05 && !s.dragging;
     });
 
-    if (reported.current.index !== nearest || reported.current.live !== settledLive) {
-      reported.current = { index: nearest, live: settledLive };
-      onActive(nearest, settledLive);
+    if (reported.current.index !== nearest || reported.current.live !== settled) {
+      reported.current = { index: nearest, live: settled };
+      onActive(nearest, settled);
     }
   });
 

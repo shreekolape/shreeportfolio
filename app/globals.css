@@ -663,6 +663,20 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   right: 1rem;
   transition: opacity 0.35s;
 }
+/* On the swipe strip, too, the neighbours are tinted into the paper. */
+@media (scripting: enabled) {
+  .reel-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--paper-deep);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .reel-slide[data-side] .reel-cover::after {
+    opacity: 0.45;
+  }
+}
 /* The swipe strip: each slide is a whole number of columns, centred on them. */
 .reel-strip {
   --span: 4;
@@ -1169,6 +1183,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .lab {
   --flood-bg: var(--lab);
   --flood-text: #f4f7ff;
+  --flood-accent: #5cf2ff;
+  --neon: var(--flood-accent);
   --ink: var(--flood-text);
   --muted: color-mix(in srgb, var(--flood-text) 78%, transparent);
   --line: color-mix(in srgb, var(--flood-text) 35%, transparent);
@@ -1186,21 +1202,24 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 
 .lab-cover {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
   border: 1px solid var(--line);
-  container-type: inline-size;
 }
-.lab-cover-name {
+/* A 16:9 video loop. A hair wider than its frame, so the recording's scrollbar is cropped. */
+.loop-video {
   position: relative;
-  width: 100%;
-  padding: 1.25rem;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--lab);
 }
-.lab-cover-name .fit-text {
-  line-height: 0.9;
+.loop-video video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 101.5%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ---- The Dial ---- */
@@ -1208,19 +1227,19 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   width: min(100% - 2 * var(--pad), var(--content-max));
   margin-inline: auto;
   --card: calc((min(100vw - 2 * var(--pad), var(--content-max)) + var(--gutter)) / 12 * 4 - var(--gutter));
-  --card-h: 30rem;
+  --card-h: 29rem;
   --r: calc(var(--card) * 3.9);
   --top: 2rem;
   position: relative;
-  height: 50rem;
+  height: 40rem;
   /* clip, not hidden: focusing a far card must not scroll the dial sideways. */
   overflow: clip;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(#000 80%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(#000 78%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   mask-composite: intersect;
 }
 .dial:active {
@@ -1235,20 +1254,40 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   left: calc(50% - var(--card) / 2);
   width: var(--card);
   height: var(--card-h);
-  padding: 1.25rem;
-  border: 1px solid var(--line-strong);
-  background: transparent;
   transform: rotate(var(--a, 0deg));
   transform-origin: 50% calc(50% + var(--r));
+  transition: opacity 0.3s;
+}
+.dial .dial-card[data-on] {
+  z-index: 1;
+}
+/* Side cards: three quarters of the size, and dimmed. */
+.dial .dial-face {
+  position: relative;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--line-strong);
+  opacity: 0.5;
+  scale: 0.75;
   transition:
+    scale 0.45s var(--ease-out),
     background-color 0.3s,
     border-color 0.3s,
     opacity 0.3s;
 }
-.dial .dial-card[data-on] {
+.dial .dial-card[data-on] .dial-face {
   border-color: var(--neon);
   background: var(--paper-deep);
-  z-index: 1;
+  opacity: 1;
+  scale: 1;
+}
+.dial .dial-card:not([data-on]) .dial-title,
+.dial .dial-card:not([data-on]) .dial-button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .dial .dial-card[data-far] {
   opacity: 0;
@@ -1317,7 +1356,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 /* The protractor, concentric with the cards and turning with them. */
 .dial-disc {
-  --rp: calc(var(--r) - var(--card-h) / 2 - 3.25rem);
+  --rp: calc(var(--r) - var(--card-h) / 2 - 3rem);
   position: absolute;
   left: 50%;
   top: calc(var(--top) + var(--card-h) / 2 + var(--r));
@@ -1327,26 +1366,37 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   transform: rotate(var(--a, 0deg));
   pointer-events: none;
 }
-.dial-readout {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--top) + var(--card-h) + 9.75rem);
-  text-align: center;
-  color: var(--neon);
-  font-size: var(--t-lead);
-  pointer-events: none;
-}
 .dial-pointer {
   position: absolute;
   left: 50%;
-  top: -8.85rem;
+  top: calc(var(--top) + var(--card-h) + 0.75rem);
   width: 1px;
   height: 2.25rem;
   background: var(--neon);
+  pointer-events: none;
 }
-.dial-flat {
-  padding-bottom: 6rem;
+/* The control bar, centred under the dial. */
+.dial-bar {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-inline: var(--pad);
+}
+.dial-progress {
+  width: 14rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+.dial-progress span {
+  display: block;
+  height: 100%;
+  background: var(--neon);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+.dial-hint {
+  transition: opacity 0.6s;
 }
 .dial-flat .dial-list {
   display: grid;
@@ -1368,7 +1418,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    padding: 0.5rem calc((100vw - var(--slide)) / 2) 3rem;
+    padding: 0.5rem calc((100vw - var(--slide)) / 2) 2rem;
   }
   .dial-flat .dial-card {
     flex: none;
@@ -1997,6 +2047,28 @@ div.brief-row {
   overflow: hidden;
 }
 
+/* Footer: quiet mono text links, and the one-row title block. */
+.quiet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: var(--t-mono-tr);
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.quiet-link:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--ink);
+}
+.title-cell {
+  display: flex;
+  gap: 0.6em;
+}
+.title-cell:not(:last-child)::after {
+  content: "·";
+  margin-left: 0.4em;
+}
 /* A handwritten markup note, like a reviewer's pen on the drawing, and its measured arrow. */
 .markup {
   position: relative;

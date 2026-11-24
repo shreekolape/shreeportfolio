@@ -35,9 +35,7 @@ domain automatically.
 
 **Where:** `content/lab.ts`.
 
-- **TannaBanna palette** (not confirmed): currently `#1E2A78`, `#C9A227` and `#8E1F2F`.
-- **Demo links and covers:** each demo has `href: null` and `cover: null`. Set `href` and its
-  "Demo launching soon" chip becomes a "Live demo" link; set `cover` to replace its drawn cover.
+- **Live demo links:** none of the three demos is online yet.
 
 ## 5. About: photo and signature
 
