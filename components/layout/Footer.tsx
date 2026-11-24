@@ -66,7 +66,7 @@ export function Footer() {
           </ul>
           <nav aria-label={footer.navLabel}>
             <ul className="flex flex-wrap items-center gap-x-7 gap-y-2">
-              {footer.nav.map((item) => (
+              {site.nav.map((item) => (
                 <li key={item.href}>
                   <SmartLink href={item.href} data-sound="" aria-current={pathname === item.href ? "page" : undefined} className="quiet-link">
                     {item.label}

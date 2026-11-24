@@ -14,6 +14,10 @@ const MEASURED: Record<string, number> = {
   MITTINAV: 7.945,
   WORK: 5.509,
   ABOUT: 5.919,
+  LAB: 3.183,
+  KOVA: 4.47,
+  TVACHA: 6.861,
+  TANNABANNA: 11.73,
   "THE LAB": 6.933,
   "SHREE KOLAPE": 12.763,
 };
@@ -32,6 +36,14 @@ const SERIF: Record<string, number> = {
 
 /** Never quite 100%: a sub-pixel of room, so a fitted line can't overflow. */
 const SAFETY = 1.004;
+
+/**
+ * The empty space (in em) before a straight-stemmed first letter. Fitted
+ * titles pull it out, so their ink starts on the column like everything else.
+ */
+export function leftBearing(text: string): number {
+  return /^[BDEFHIKLMNPRU]/i.test(text) ? 0.07 : 0;
+}
 
 export function fitEm(text: string): number {
   const known = MEASURED[text.toUpperCase()];

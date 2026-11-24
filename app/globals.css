@@ -630,6 +630,16 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
     display: block;
   }
 }
+/* The end of a long name, under its giant first word. */
+.title-rest {
+  display: block;
+  margin-top: 0.5em;
+  font-size: var(--t-h2);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--t-h2-tr);
+  text-transform: none;
+}
 .frame-mark {
   translate: -50% -50%;
 }
@@ -1201,6 +1211,42 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
     border-color 0.5s var(--ease-out);
 }
 
+/* The index page sits on the blueprint until a card floods it. */
+.lab-index {
+  --flood-bg: transparent;
+}
+/* Concept pages: the demo's accent, on dots and lines only. */
+.concept .chip {
+  --neon: var(--concept);
+}
+.concept-idea {
+  text-decoration: underline 2px var(--concept);
+  text-underline-offset: 0.35em;
+}
+.concept-row {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--line-strong);
+  transition: border-color 0.25s;
+}
+.concept-next-title {
+  font-size: min(var(--t-display), 9.5vw);
+  line-height: 1.1;
+  letter-spacing: var(--t-display-tr);
+  white-space: nowrap;
+}
+.concept-next-line {
+  background: linear-gradient(var(--concept), var(--concept)) 0 100% / 0 3px no-repeat;
+  padding-bottom: 0.08em;
+  transition: background-size 0.5s var(--ease-out);
+}
+.concept-next:is(:hover, :focus-visible) .concept-next-line {
+  background-size: 100% 3px;
+}
+@media (hover: hover) {
+  .concept-row:hover {
+    border-color: var(--concept);
+  }
+}
 .lab-cover {
   border: 1px solid var(--line);
 }

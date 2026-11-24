@@ -15,6 +15,7 @@ export const site = {
   home: { label: "Home", href: "/" } satisfies NavItem,
   nav: [
     { label: "Work", href: "/work" },
+    { label: "Lab", href: "/lab" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
@@ -61,12 +62,6 @@ export const site = {
     heading: "Let's build it *live*.",
     cta: { label: "Start a brief", href: "/contact" },
     navLabel: "Footer",
-    nav: [
-      { label: "Work", href: "/work" },
-      { label: "Lab", href: "/lab" },
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-    ] satisfies NavItem[],
     /** The footer never prints the address itself — just the word "Email" plus a copy button. */
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",

@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useHeroCue } from "@/hooks/useHeroCue";
-import { fitEm } from "@/lib/fitText";
+import { fitEm, leftBearing } from "@/lib/fitText";
 import { prefersReducedMotion, stripAccents } from "@/lib/typography";
 import { Annotation } from "./Annotation";
 import { AccentText } from "./AccentText";
@@ -11,17 +11,31 @@ import { AccentText } from "./AccentText";
 /**
  * Every page's opening: a mono sheet label, then the giant title set edge to
  * edge across the content width on one line. "\n" in the title is a space on
- * desktop and a line break on small screens, where the longest line fits the
- * width. The title rises out of a mask only while the page curtain (or the
+ * desktop (or `join`) and a line break on small screens, where the longest
+ * line fits the width. `rest` is the end of a long name, set small under it. The title rises out of a mask only while the page curtain (or the
  * preloader) covered it, so a fresh load never flashes it away.
  */
-export function PageTitle({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+export function PageTitle({
+  label,
+  title,
+  join = " ",
+  rest,
+  children,
+}: {
+  label: string;
+  title: string;
+  /** What stands between the title's lines when they share one. */
+  join?: string;
+  rest?: string;
+  children?: ReactNode;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   const { ready, covered } = useHeroCue();
   const lines = title.split("\n");
+  const bearing = lines.length === 1 ? leftBearing(title) : 0;
   const style = {
-    "--fit-em": fitEm(lines.join(" ")),
-    "--fit-em-sm": Math.max(...lines.map(fitEm)),
+    "--fit-em": fitEm(lines.join(join)) - bearing,
+    "--fit-em-sm": Math.max(...lines.map(fitEm)) - bearing,
   } as CSSProperties;
 
   useGSAP(
@@ -51,10 +65,10 @@ export function PageTitle({ label, title, children }: { label: string; title: st
         {children}
       </div>
       <div className="fit-box mt-6">
-        <h1 ref={ref} aria-label={stripAccents(lines.join(" "))} className="fit-text fit-title" style={style}>
+        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className="fit-text fit-title" style={style}>
           {lines.map((line, i) => (
-            <span key={line} aria-hidden="true" className="fit-line">
-              {i > 0 && <span className="max-md:hidden">{" "}</span>}
+            <span key={line} aria-hidden="true" className="fit-line" style={bearing ? { marginLeft: `${-bearing}em` } : undefined}>
+              {i > 0 && join && <span className="max-md:hidden">{join}</span>}
               <span className="line-mask !inline-block align-top">
                 <span data-line="" className="inline-block">
                   <AccentText text={line} />
@@ -62,6 +76,11 @@ export function PageTitle({ label, title, children }: { label: string; title: st
               </span>
             </span>
           ))}
+          {rest && (
+            <span aria-hidden="true" className="title-rest">
+              {rest}
+            </span>
+          )}
         </h1>
       </div>
     </header>

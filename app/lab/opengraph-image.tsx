@@ -1,0 +1,11 @@
+import { lab } from "@/content/lab";
+import { site } from "@/content/site";
+import { ogSize, renderOgImage } from "@/lib/ogImage";
+
+export const alt = `${lab.heading}: ${lab.line}`;
+export const size = ogSize;
+export const contentType = "image/png";
+
+export default function Image() {
+  return renderOgImage({ kicker: site.name, title: lab.heading, subtitle: lab.line });
+}

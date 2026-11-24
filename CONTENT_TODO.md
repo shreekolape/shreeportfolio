@@ -31,11 +31,12 @@ Once you have one, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://yourdomain.com`) on
 redeploy. Until then canonical links, Open Graph tags and the sitemap use Vercel's production
 domain automatically.
 
-## 4. The Lab
+## 4. The Lab: live demo links
 
 **Where:** `content/lab.ts`.
 
-- **Live demo links:** none of the three demos is online yet.
+KOVA, TVACHA and TannaBanna each have `liveUrl: null`, so their pages show "Live demo launching
+soon". Set `liveUrl` and that chip becomes "Open live demo ↗" (it opens in a new tab).
 
 ## 5. About: photo and signature
 
