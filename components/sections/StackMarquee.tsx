@@ -1,8 +1,11 @@
+import { home } from "@/content/home";
 import { stackStrip } from "@/content/skills";
+import { GhostWord } from "@/components/type/GhostWord";
 
 /**
- * Infinite CSS marquee (list rendered twice, track slides -50%). Pauses on
- * hover. Under reduced motion it stops and wraps as a static list.
+ * Infinite CSS marquee in mono between two hairlines (list rendered twice,
+ * track slides -50%). Pauses on hover. Under reduced motion it stops and
+ * wraps as a static list.
  */
 export function StackMarquee() {
   const row = (hidden: boolean) => (
@@ -14,10 +17,7 @@ export function StackMarquee() {
       ].join(" ")}
     >
       {stackStrip.map((item) => (
-        <li
-          key={item}
-          className="whitespace-nowrap text-2xl font-medium tracking-tight text-muted transition-colors hover:text-accent sm:text-4xl"
-        >
+        <li key={item} className="t-mono whitespace-nowrap text-ink">
           {item}
         </li>
       ))}
@@ -25,14 +25,13 @@ export function StackMarquee() {
   );
 
   return (
-    <section
-      data-scene="stack"
-      aria-label="Stack"
-      className="marquee overflow-hidden border-y border-line py-10 sm:py-14"
-    >
-      <div className="marquee-track flex w-max motion-reduce:w-full motion-reduce:animate-none motion-reduce:justify-center">
-        {row(false)}
-        {row(true)}
+    <section aria-label="Stack" className="relative flex min-h-[26vw] flex-col justify-center overflow-hidden py-16 sm:py-24">
+      <GhostWord text={home.ghost.tools} em={5.64} className="top-1/2 -translate-y-1/2" />
+      <div className="marquee relative overflow-hidden border-y border-line py-6">
+        <div className="marquee-track flex w-max motion-reduce:w-full motion-reduce:animate-none motion-reduce:justify-center">
+          {row(false)}
+          {row(true)}
+        </div>
       </div>
     </section>
   );

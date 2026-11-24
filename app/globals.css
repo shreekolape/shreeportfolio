@@ -24,9 +24,16 @@
   --holo-glow: drop-shadow(0 0 18px rgb(125 249 255 / 0.35));
   --markup: #ff7a59;
 
-  /* Blueprint grid: quiet 32px minor lines, 160px major lines at twice the opacity. */
+  /* The sheet: 4 columns on mobile, 8 on tablet, 12 on desktop (set below).
+     Every element aligns to these columns, and the blueprint's major lines
+     are their edges. */
+  --cols: 4;
+  --gutter: 16px;
+  --pad: 16px;
+  --content-max: 1440px;
+
+  /* Blueprint grid: quiet 32px minor lines; major lines (the column edges) at twice the opacity. */
   --grid-minor: 32px;
-  --grid-major: 160px;
   --grid-minor-line: rgb(244 247 255 / 0.05);
   --grid-major-line: rgb(244 247 255 / 0.1);
 
@@ -78,6 +85,19 @@
   --accent-soft: rgb(92 242 255 / 0.14);
 }
 
+@media (width >= 48rem) {
+  :root {
+    --cols: 8;
+    --gutter: 24px;
+    --pad: 32px;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --cols: 12;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
@@ -122,9 +142,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Blueprint grid. Drifts about 2px with the cursor (GridDrift sets
-   --grid-x / --grid-y); the 4px overscan hides the edges while it moves.
-   The mask fades it to about 40% behind the main text column. */
+/* Blueprint grid, minor lines. Starts on the content's left edge and drifts
+   about 2px with the cursor (GridDrift sets --grid-x / --grid-y); the 4px
+   overscan hides the edges while it moves. The mask fades it to about 40%
+   behind the main text column. */
 body::before {
   content: "";
   position: fixed;
@@ -132,20 +153,67 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, var(--grid-major-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-major-line) 1px, transparent 1px),
     linear-gradient(to right, var(--grid-minor-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-minor-line) 1px, transparent 1px);
-  background-size:
-    var(--grid-major) var(--grid-major),
-    var(--grid-major) var(--grid-major),
-    var(--grid-minor) var(--grid-minor),
-    var(--grid-minor) var(--grid-minor);
-  background-position: 4px 4px;
-  --grid-mask: radial-gradient(ellipse 46% 62% at 50% 50%, rgb(0 0 0 / 0.4) 40%, #000 100%);
+  background-size: var(--grid-minor) var(--grid-minor);
+  background-position: calc(max(var(--pad), (100vw - var(--content-max)) / 2) + 4px) 4px;
   -webkit-mask-image: var(--grid-mask);
   mask-image: var(--grid-mask);
   transform: translate3d(var(--grid-x, 0px), var(--grid-y, 0px), 0);
+}
+:root {
+  --grid-mask: radial-gradient(ellipse 46% 62% at 50% 50%, rgb(0 0 0 / 0.4) 40%, #000 100%);
+}
+
+/* Blueprint grid, major lines: the real columns (see <GridColumns>). They
+   never drift, so content always sits exactly on them. */
+.grid-columns {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: var(--grid-mask);
+  mask-image: var(--grid-mask);
+}
+.grid-columns span {
+  border-inline: 1px solid var(--grid-major-line);
+}
+.cols-only > :nth-child(n + 5) {
+  display: none;
+}
+@media (width >= 48rem) {
+  .cols-only > :nth-child(n + 5) {
+    display: block;
+  }
+  .cols-only > :nth-child(n + 9) {
+    display: none;
+  }
+}
+@media (width >= 64rem) {
+  .cols-only > :nth-child(n + 9) {
+    display: block;
+  }
+}
+/* Development only: ?grid=1 highlights the columns over the page. */
+html[data-grid] .grid-columns {
+  z-index: 200;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-grid] .grid-columns span {
+  background: rgb(92 242 255 / 0.12);
+  border-color: rgb(92 242 255 / 0.7);
+}
+
+/* Registration marks: a small + where major lines meet a section boundary. */
+.reg-mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  translate: -4px -5px;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 9px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 9px no-repeat;
 }
 
 /* Paper grain, so the blue doesn't read as flat. */
@@ -211,9 +279,20 @@ html[data-preloaded] .preloader {
 html.is-preloading {
   overflow: hidden;
 }
-/* The preloader's grid lines are drawn in by JavaScript (static under reduced motion). */
-.preloader-line {
-  opacity: 0;
+/* Shutters: one panel per column, the outer two reaching the screen edges. */
+.preloader-shutters {
+  --sheet: min(100% - 2 * var(--pad), var(--content-max));
+  --step: calc((var(--sheet) + var(--gutter)) / var(--cols));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: calc((100% - var(--sheet)) / 2 + var(--step)) repeat(calc(var(--cols) - 2), var(--step)) 1fr;
+}
+.preloader-shutters > span {
+  background: var(--paper);
+  border-left: 1px solid var(--grid-major-line);
+  /* Covers the hairline a fractional column width could leave. */
+  box-shadow: 1px 0 0 var(--paper);
 }
 /* Greeting first: the counter waits for it (reduced motion skips the greeting). */
 .preloader-count {
@@ -230,9 +309,6 @@ html.is-preloading {
   }
   .preloader-greeting {
     display: none;
-  }
-  .preloader-line {
-    opacity: 1;
   }
 }
 
@@ -275,10 +351,10 @@ html.is-preloading {
 }
 
 /* The Slab's footprint in the hero. Small screens: the still image below the
-   name. From 768px: floating over the name (the 3D slab is fitted to this box). */
+   name. From 768px: over the name, on the columns (the 3D slab is fitted to it). */
 .slab-box {
   position: relative;
-  width: 100%;
+  grid-column: 1 / -1;
   aspect-ratio: 16 / 10;
   margin-top: 3.5rem;
 }
@@ -295,7 +371,7 @@ html.is-preloading {
   margin-top: 1rem;
 }
 /* The still shows on small screens, on desktops without the live slab
-   ([data-slab="still"]), and without JavaScript (see the hero's <noscript>). */
+   (html[data-slab="still"]), and without JavaScript (see the hero's <noscript>). */
 .slab-still {
   display: none;
   position: absolute;
@@ -306,34 +382,159 @@ html.is-preloading {
     display: block;
   }
 }
-[data-slab="still"] .slab-still {
+html[data-slab="still"] .slab-still {
   display: block;
 }
 @media (width >= 48rem) {
+  .hero-stage > * {
+    grid-row: 1;
+  }
   .slab-box {
-    position: absolute;
+    align-self: center;
     margin: 0;
-    /* Sized from the hero type, so the slab keeps the same proportion to the
-       name at every width (about the height of its two lines). */
-    width: calc(var(--t-hero) * 2.8);
-    left: 47%;
-    top: 50%;
-    translate: -50% -50%;
+    grid-column: 3 / span 4;
+  }
+}
+@media (width >= 64rem) {
+  .slab-box {
+    grid-column: 4 / span 5;
   }
 }
 
-/* Footer wordmark: sized from its container's width so "SHREE KOLAPE" spans
-   it edge to edge on one line. --wordmark-em is the name's measured width in
-   em (Syne 800, uppercase, at this tracking). */
-.wordmark-box {
+/* Type fitted edge to edge: the size comes from the container's width, so the
+   line always spans it exactly. --fit-em is the text's measured width in em
+   (Syne 800, uppercase, at this tracking). */
+.fit-box {
   container-type: inline-size;
 }
-.wordmark {
-  --wordmark-em: 12.8;
-  font-size: calc(100cqw / var(--wordmark-em));
+.fit-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: calc(100cqw / var(--fit-em));
   line-height: 0.8;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+.ghost-word {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  user-select: none;
+  color: rgb(244 247 255 / 0.06);
+}
+
+@layer components {
+  /* ---- Chip: every small button, tag, status and label link ---- */
+  .chip {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    gap: 0.55rem;
+    max-width: 100%;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: var(--t-mono-tr);
+    text-align: left;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s;
+  }
+  .chip-tag {
+    color: var(--muted);
+  }
+  /* Interactive chips keep a 44px tap target without looking bigger. */
+  :is(a, button).chip::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+  :is(a, button).chip:hover,
+  :is(a, button).chip:focus-visible,
+  .group:hover .chip-link,
+  .group:focus-visible .chip-link {
+    border-color: var(--neon);
+  }
+  .chip-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--neon);
+  }
+  .chip-dot-off {
+    background: var(--muted);
+  }
+  .chip-dot.chrome-ice {
+    background: var(--holo);
+    background-size: var(--holo-size);
+  }
+  :is(a, button).chip:hover .chip-dot,
+  .group:hover .chip-link .chip-dot,
+  .cta:hover .chip-dot {
+    animation: chip-pulse 0.9s ease-out infinite;
+  }
+  @keyframes chip-pulse {
+    from {
+      box-shadow: 0 0 0 0 rgb(92 242 255 / 0.6);
+    }
+    to {
+      box-shadow: 0 0 0 7px rgb(92 242 255 / 0);
+    }
+  }
+
+  /* Primary call to action: larger, same dot and type as the chips; chrome ice on hover. */
+  .cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 4rem;
+    padding-inline: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--t-small);
+    font-weight: 500;
+    letter-spacing: var(--t-mono-tr);
+    text-transform: uppercase;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .cta:hover,
+  .cta:focus-visible {
+    border-color: transparent;
+    color: var(--paper-deep);
+  }
+  .cta-fill {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .cta:hover .cta-fill,
+  .cta:focus-visible .cta-fill {
+    opacity: 1;
+  }
+  .cta .chip-dot,
+  .cta-label {
+    position: relative;
+  }
+  .cta:hover .chip-dot {
+    background: var(--paper-deep);
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -494,15 +695,18 @@ html.is-preloading {
   margin-right: 1em;
 }
 
-/* Page container: matches header/footer width and gutters. */
+/* Page container: the sheet's content width, shared by header, pages and footer. */
 @utility wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 80rem;
-  padding-inline: 1rem;
-  @media (width >= 40rem) {
-    padding-inline: 2rem;
-  }
+  max-width: calc(var(--content-max) + 2 * var(--pad));
+  padding-inline: var(--pad);
+}
+/* The columns themselves. */
+@utility sheet {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
 }
 
 /* Infinite marquee: content is rendered twice, track moves by -50%. */

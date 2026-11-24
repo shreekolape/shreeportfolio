@@ -4,24 +4,33 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, MeshTransmissionMaterial, RoundedBox } from "@react-three/drei";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { gsap } from "@/lib/gsap";
-import { drawNameBuffer } from "./nameBuffer";
+import { buildScroll, setShowing } from "@/lib/slabStore";
+import type { Slot } from "../SlabStage";
+import { drawRefractBuffer } from "./refractBuffer";
 import {
   circlePoints,
   createAsciiMaterial,
+  createBarMaterial,
   createGlyphAtlas,
   createLabelTexture,
+  createScreenMaterial,
   createSheenMaterial,
   roundedRectPoints,
 } from "./materials";
 
 // React Three Fiber 9 still creates a THREE.Clock for every canvas, which three r183+
-// reports as deprecated. That notice concerns the library, not this code: drop only
-// it, and pass every other three.js message through unchanged.
+// reports as deprecated; and Direct3D logs harmless rounding notes (X4122) for drei's
+// glass shader. Neither is about this code: drop only those two, and pass every other
+// three.js message through unchanged.
 THREE.setConsoleFunction((type, message, ...params) => {
-  if (type === "warn" && message.startsWith("THREE.Clock: This module has been deprecated")) return;
+  if (type === "warn") {
+    if (message.startsWith("THREE.Clock: This module has been deprecated")) return;
+    const notes = [message, ...params].join(" ").match(/(warning|error) X\d+/g);
+    if (message.includes("Program Info Log") && notes?.every((n) => n === "warning X4122")) return;
+  }
   console[type](message, ...params);
 });
 
@@ -34,22 +43,28 @@ const FOV = 30;
 const CAMERA_Z = 10;
 const MAX_TILT = THREE.MathUtils.degToRad(8);
 const DPR_CAP = 1.5;
+const BAR_INSET = 0.98;
+/** The slab's face shows plain glass first, then each featured project in turn. */
+const FIRST_SCREEN_MS = 2500;
+const SCREEN_MS = 3500;
 
 export type SlabCanvasProps = {
-  boxRef: RefObject<HTMLElement | null>;
-  nameRef: RefObject<HTMLElement | null>;
+  /** Where the slab is: the hero, or The Build's stage. */
+  slot: Slot;
   url: string;
+  /** Featured project covers, shown on the face in turn while the hero is idle. */
+  screens: readonly string[];
   /** Start the ASCII → wireframe → glass sequence. */
   cued: boolean;
   /** Show the final glass frame as a still: no sequence, tilt or moving sheen. */
   still: boolean;
-  /** Render only while the hero is on screen. */
-  inView: boolean;
+  /** Render only while the slab is on screen. */
+  visible: boolean;
   /** First frame is compiled and drawn (or something failed): the preloader can stop waiting. */
   onReady: () => void;
 };
 
-/** The Slab's canvas: transparent, over the hero, never catching the pointer. */
+/** The Slab's canvas: transparent, never catching the pointer. */
 export default function SlabCanvas(props: SlabCanvasProps) {
   return (
     <Canvas
@@ -58,7 +73,7 @@ export default function SlabCanvas(props: SlabCanvasProps) {
       dpr={[1, DPR_CAP]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       camera={{ fov: FOV, position: [0, 0, CAMERA_Z], near: 0.1, far: 50 }}
-      frameloop={props.still ? "demand" : props.inView ? "always" : "never"}
+      frameloop={props.still ? "demand" : props.visible ? "always" : "never"}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
         // Shader error checks read back driver info logs (slow, and some drivers log
@@ -75,15 +90,13 @@ export default function SlabCanvas(props: SlabCanvasProps) {
 
 type Layout = { w: number; h: number; d: number; r: number; x: number; y: number; bar: number };
 
-/** Where the slab sits: the hero's `.slab-box`, converted from CSS pixels to world units. */
-function useSlabLayout(boxRef: RefObject<HTMLElement | null>): Layout | null {
+/** Where the slab sits: the slot's `[data-slab-box]`, converted from CSS pixels to world units. */
+function useSlabLayout(box: HTMLElement): Layout | null {
   const { gl, invalidate } = useThree();
   const [layout, setLayout] = useState<Layout | null>(null);
 
   useLayoutEffect(() => {
-    const box = boxRef.current;
     const canvas = gl.domElement;
-    if (!box) return;
     const measure = () => {
       const area = canvas.getBoundingClientRect();
       const b = box.getBoundingClientRect();
@@ -107,15 +120,16 @@ function useSlabLayout(boxRef: RefObject<HTMLElement | null>): Layout | null {
     ro.observe(canvas);
     ro.observe(box);
     return () => ro.disconnect();
-  }, [boxRef, gl, invalidate]);
+  }, [box, gl, invalidate]);
 
   return layout;
 }
 
-function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) {
+function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
   const { gl, scene, camera, invalidate } = useThree();
-  const layout = useSlabLayout(boxRef);
+  const layout = useSlabLayout(slot.box);
   const group = useRef<THREE.Group>(null);
+  const inHero = slot.name === "hero";
 
   // Everything the sequence animates; useFrame copies it into uniforms.
   const seq = useRef({ ...SEQ_START });
@@ -125,7 +139,7 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
     return { mono: root.getPropertyValue("--font-jetbrains-mono").trim() || "monospace" };
   }, []);
 
-  // Behind the glass: the paper and the real hero name (screen-space buffer).
+  // Behind the glass: the paper and the word the slab floats over (screen-space buffer).
   const buffer = useMemo(() => {
     const texture = new THREE.CanvasTexture(document.createElement("canvas"));
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -135,24 +149,35 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
   }, []);
 
   useEffect(() => {
-    const name = nameRef.current;
-    if (!name) return;
     const draw = () => {
-      drawNameBuffer(buffer.image as HTMLCanvasElement, gl.domElement, name, Math.min(window.devicePixelRatio, DPR_CAP));
+      drawRefractBuffer(
+        buffer.image as HTMLCanvasElement,
+        gl.domElement,
+        slot.refract,
+        Math.min(window.devicePixelRatio, DPR_CAP),
+      );
+      // The canvas changes size between slots, so let three allocate it afresh.
+      buffer.dispose();
       buffer.needsUpdate = true;
       invalidate();
     };
     draw();
-    document.fonts?.ready.then(draw);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && draw());
     const ro = new ResizeObserver(draw);
     ro.observe(gl.domElement);
-    ro.observe(name);
-    return () => ro.disconnect();
-  }, [buffer, gl, invalidate, nameRef]);
+    if (slot.refract) ro.observe(slot.refract);
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
+  }, [buffer, gl, invalidate, slot]);
 
   const atlas = useMemo(() => createGlyphAtlas(fonts.mono), [fonts.mono]);
   const asciiMaterial = useMemo(() => createAsciiMaterial(atlas.texture, atlas.count), [atlas]);
   const sheenMaterial = useMemo(() => createSheenMaterial(), []);
+  const screenMaterial = useMemo(() => createScreenMaterial(), []);
+  const barMaterial = useMemo(() => createBarMaterial(), []);
   const label = useMemo(() => createLabelTexture(url, fonts.mono, "rgba(244,247,255,0.85)"), [url, fonts.mono]);
   const clip = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
   const inkMaterial = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f4f7ff", transparent: true, opacity: 0 }), []);
@@ -168,10 +193,12 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
       label.texture.dispose();
       asciiMaterial.dispose();
       sheenMaterial.dispose();
+      screenMaterial.dispose();
+      barMaterial.dispose();
       inkMaterial.dispose();
       labelMaterial.dispose();
     },
-    [buffer, atlas, label, asciiMaterial, sheenMaterial, inkMaterial, labelMaterial],
+    [buffer, atlas, label, asciiMaterial, sheenMaterial, screenMaterial, barMaterial, inkMaterial, labelMaterial],
   );
 
   // The wireframe: front and back outlines, the browser-bar rule and the three dots.
@@ -209,41 +236,48 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
   // Size the face overlays and the ASCII grid to the slab.
   useEffect(() => {
     if (!layout) return;
-    const { w, h, r } = layout;
-    for (const m of [asciiMaterial, sheenMaterial]) {
+    const { w, h, r, bar } = layout;
+    for (const m of [asciiMaterial, sheenMaterial, barMaterial]) {
       m.uniforms.uSize.value.set(w, h);
       m.uniforms.uRadius.value = r;
     }
+    // The strip is inset by the glass rim, and still ends exactly on the bar's rule.
+    barMaterial.uniforms.uBar.value = 0.5 - (0.5 - bar / h) / BAR_INSET;
+    screenMaterial.uniforms.uSlab.value.set(w, h);
+    screenMaterial.uniforms.uPlane.value.set(w, h - bar);
+    screenMaterial.uniforms.uOffsetY.value = -bar / 2;
+    screenMaterial.uniforms.uRadius.value = r;
     const cols = 56;
     // Mono cells are about 0.6 as wide as they are tall.
     asciiMaterial.uniforms.uGrid.value.set(cols, Math.max(8, Math.round((h / (w / cols)) * 0.6)));
-  }, [layout, asciiMaterial, sheenMaterial]);
+  }, [layout, asciiMaterial, sheenMaterial, screenMaterial, barMaterial]);
 
-  // Compile everything once the slab exists, draw a frame, then report ready.
-  // The sequence waits for this too, so it never plays out while shaders compile.
+  // Compile off the main thread where the driver allows it, draw a frame, then
+  // report ready. The sequence waits for this, so it never plays out unseen,
+  // and the page never freezes while shaders compile.
   const [compiled, setCompiled] = useState(false);
+  const hasLayout = layout !== null;
   useEffect(() => {
-    if (!layout || compiled) return;
-    try {
-      gl.compile(scene, camera);
-    } catch {
-      // A failed compile still shouldn't hold the preloader.
-    }
-    invalidate();
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => {
+    if (!hasLayout || compiled) return;
+    let alive = true;
+    const finish = () => {
+      if (!alive) return;
+      invalidate();
+      requestAnimationFrame(() => {
+        if (!alive) return;
         setCompiled(true);
         onReady();
       });
-    });
-    return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
     };
-  }, [layout, compiled, gl, scene, camera, invalidate, onReady]);
+    gl.compileAsync(scene, camera).then(finish, finish);
+    return () => {
+      alive = false;
+    };
+  }, [hasLayout, compiled, gl, scene, camera, invalidate, onReady]);
 
-  // The load sequence (about 2 s), or the final state straight away for the still.
+  // The load sequence (about 2s), or the final state straight away for the still.
+  const [liveNow, setLiveNow] = useState(false);
+  const started = useRef(false);
   useEffect(() => {
     const s = seq.current;
     if (still) {
@@ -251,11 +285,15 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
       invalidate();
       return;
     }
-    // Start from nothing (also if reduced motion was just switched off).
+    if (started.current || !cued || !compiled) return;
     Object.assign(s, SEQ_START);
-    if (!cued || !compiled) return;
     const tl = gsap
-      .timeline()
+      .timeline({
+        onComplete: () => {
+          started.current = true;
+          setLiveNow(true);
+        },
+      })
       .to(s, { ascii: 1, duration: 0.55, ease: "power2.out" })
       .to(s, { wire: 1, duration: 0.75, ease: "power2.inOut" }, 0.45)
       .to(s, { asciiFade: 0, duration: 0.5, ease: "power1.in" }, 0.8)
@@ -271,7 +309,93 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
     };
   }, [cued, still, compiled, invalidate]);
 
-  // Gentle tilt toward the cursor (max about 8°).
+  // Idle cycling: while the hero is untouched, the face shows each featured
+  // project in turn. The first scroll hands the glass back.
+  useEffect(() => {
+    if (!liveNow || still || !inHero || !screens.length) return;
+    const u = screenMaterial.uniforms;
+    const loader = new THREE.TextureLoader();
+    const textures: THREE.Texture[] = [];
+    const face = { mix: 0, alpha: 0 };
+    let index = -1;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let tween: gsap.core.Tween | undefined;
+    const apply = () => {
+      u.uMix.value = face.mix;
+      u.uAlpha.value = face.alpha;
+    };
+
+    const load = (i: number) =>
+      new Promise<THREE.Texture>((resolve, reject) => {
+        if (textures[i]) return resolve(textures[i]);
+        loader.load(
+          screens[i],
+          (t) => {
+            t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = 4;
+            textures[i] = t;
+            resolve(t);
+          },
+          undefined,
+          reject,
+        );
+      });
+
+    const idle = () => window.scrollY < 8 && !document.hidden;
+    const next = async () => {
+      if (!alive || !idle()) return;
+      const i = (index + 1) % screens.length;
+      try {
+        const texture = await load(i);
+        if (!alive || !idle()) return;
+        // The scanline wipes from what's showing (glass, or the last project) to the next one.
+        u.uFrom.value = index < 0 ? null : textures[index];
+        u.uFromGlass.value = index < 0 ? 1 : 0;
+        u.uTo.value = texture;
+        face.mix = 0;
+        face.alpha = 1;
+        index = i;
+        setShowing(i);
+        tween = gsap.to(face, { mix: 1, duration: 0.8, ease: "power2.inOut", onUpdate: apply });
+        timer = setTimeout(next, SCREEN_MS);
+      } catch {
+        // A cover failed to load: leave the glass as it is.
+      }
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      tween?.kill();
+      index = -1;
+      setShowing(null);
+      tween = gsap.to(face, { alpha: 0, duration: 0.35, ease: "power1.out", onUpdate: apply });
+    };
+
+    let running = true;
+    const onState = () => {
+      if (idle() === running) return;
+      running = idle();
+      if (running) timer = setTimeout(next, FIRST_SCREEN_MS);
+      else stop();
+    };
+    running = idle();
+    if (running) timer = setTimeout(next, FIRST_SCREEN_MS);
+    window.addEventListener("scroll", onState, { passive: true });
+    document.addEventListener("visibilitychange", onState);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      tween?.kill();
+      window.removeEventListener("scroll", onState);
+      document.removeEventListener("visibilitychange", onState);
+      setShowing(null);
+      face.alpha = 0;
+      apply();
+      textures.forEach((t) => t?.dispose());
+    };
+  }, [liveNow, still, inHero, screens, screenMaterial]);
+
+  // Gentle tilt toward the cursor (max about 8°), in the hero only.
   const pointer = useRef({ x: 0, y: 0 });
   useEffect(() => {
     if (still) return;
@@ -289,16 +413,28 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
     const s = seq.current;
     const t = state.clock.elapsedTime;
 
-    if (!still) {
+    if (still) {
+      g.rotation.set(0, 0, 0);
+      g.scale.setScalar(1);
+      g.position.set(layout.x, layout.y, 0);
+    } else if (inHero) {
       const ease = 1 - Math.exp(-delta * 3.5);
       g.rotation.y += (pointer.current.x * MAX_TILT - g.rotation.y) * ease;
       g.rotation.x += (pointer.current.y * MAX_TILT * 0.75 - g.rotation.x) * ease;
-      g.position.y = layout.y + Math.sin(t * 0.8) * layout.h * 0.012;
+      g.scale.setScalar(1);
+      g.position.set(layout.x, layout.y + Math.sin(t * 0.8) * layout.h * 0.012, 0);
+    } else {
+      // The Build: the slab swings in with the scroll and settles flat, so the stage drawn on its face lines up.
+      const away = 1 - buildScroll.arrive;
+      g.rotation.set(away * 0.35, away * -0.7, 0);
+      g.scale.setScalar(1 - away * 0.12);
+      g.position.set(layout.x, layout.y, 0);
     }
 
     asciiMaterial.uniforms.uTime.value = t;
     asciiMaterial.uniforms.uProgress.value = s.ascii;
     asciiMaterial.uniforms.uFade.value = s.asciiFade;
+    screenMaterial.uniforms.uTime.value = t;
 
     for (const { material, length } of wire) {
       material.dashSize = Math.max(1e-4, s.wire * length);
@@ -307,12 +443,13 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
     }
 
     // The glass fills from the top down: keep only what's above the moving plane.
-    const top = layout.y + layout.h / 2 + layout.d;
-    const reach = layout.h + layout.d * 2;
+    const reach = layout.h * 1.3 + layout.d * 2;
+    const top = layout.y + reach / 2;
     clip.constant = -(top - s.glass * reach);
 
     inkMaterial.opacity = s.live * 0.9;
     labelMaterial.opacity = s.live;
+    barMaterial.uniforms.uOpacity.value = s.live * 0.85;
 
     // Idle sheen follows the tilt; the one-off sweep rides on top of it.
     const idlePos = 0.5 + g.rotation.y * 2.2 + Math.sin(t * 0.3) * 0.15;
@@ -356,7 +493,10 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
           />
         </RoundedBox>
 
-        {/* Browser bar: three dots and the mono URL, on the front face. */}
+        {/* Browser bar: a deep-paper strip, three dots and the mono URL, on the front face. */}
+        <mesh position={[0, 0, front + 0.002]} material={barMaterial} scale={[BAR_INSET, BAR_INSET, 1]}>
+          <planeGeometry args={[w, h]} />
+        </mesh>
         {[0, 1, 2].map((i) => (
           <mesh key={i} position={[-w / 2 + bar * 0.6 + i * bar * 0.16 * 3.2, h / 2 - bar / 2, front + 0.003]} material={inkMaterial}>
             <circleGeometry args={[bar * 0.12, 20]} />
@@ -366,7 +506,10 @@ function Scene({ boxRef, nameRef, url, cued, still, onReady }: SlabCanvasProps) 
           <planeGeometry args={[bar * 0.42 * label.aspect, bar * 0.42]} />
         </mesh>
 
-        {/* ASCII stage and sheen sit just in front of the glass. */}
+        {/* The face: project covers, then the ASCII stage and the sheen just in front. */}
+        <mesh position={[0, -bar / 2, front + 0.003]} material={screenMaterial} renderOrder={1}>
+          <planeGeometry args={[w, h - bar]} />
+        </mesh>
         <mesh position={[0, 0, front + 0.004]} material={asciiMaterial} renderOrder={2}>
           <planeGeometry args={[w, h]} />
         </mesh>

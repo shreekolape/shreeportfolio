@@ -27,6 +27,8 @@ export const home = {
       width: "W 1440",
       /** Mono URL in the slab's browser bar (decorative). */
       url: "shree.dev/live",
+      /** Caption under the slab while it cycles through the featured projects: "{nowShowing} — VIVIN". */
+      nowShowing: "Now showing",
       /** Still image (small screens, low-power devices, no WebGL). */
       still: {
         src: "/hero/slab.webp",
@@ -47,7 +49,11 @@ export const home = {
     { label: "Based in", value: "Pune, India" },
   ],
 
+  /** Giant faint words behind sections (at most three on the page). */
+  ghost: { build: "Build", tools: "Tools" },
+
   intro: {
+    annotation: "Sheet 01 / About",
     text: "I'm Shree. I help businesses get a website that does its job: easy for customers to use, simple for the team to manage, and reliable long after launch. I start with how your business works, build around it, and stay around to keep improving it.",
     link: { label: "More about me →", href: "/about" },
   },
@@ -59,6 +65,7 @@ export const home = {
 
   whatIDo: {
     heading: "Things I can build for you",
+    comingSoon: "Coming soon",
     rows: [
       {
         title: "Cafés & Restaurants",

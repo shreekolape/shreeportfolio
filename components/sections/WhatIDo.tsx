@@ -1,55 +1,53 @@
 import { home } from "@/content/home";
-import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { MediaFrame } from "@/components/ui/MediaFrame";
-import { Tag } from "@/components/ui/Tag";
 import { site } from "@/content/site";
+import { SectionRule } from "@/components/grid/SectionRule";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { BlurReveal } from "@/components/type/BlurReveal";
+import { Chip } from "@/components/ui/Chip";
+import { MediaFrame } from "@/components/ui/MediaFrame";
 
 /**
- * Numbered rows, same list pattern as Selected Work, each with its concept
- * thumbnail. Row 10 (AI Agents) is a "Coming soon" preview: dimmed, not
- * clickable, no proof link, no cursor label.
+ * Numbered rows on the columns (The Dial replaces this in Phase 6). Row 10
+ * (AI Agents) is a "Coming soon" preview: dimmed, not clickable.
  */
 export function WhatIDo() {
-  const { heading, rows } = home.whatIDo;
+  const { heading, comingSoon, rows } = home.whatIDo;
 
   return (
-    <section data-scene="services" aria-labelledby="what-i-do-heading" className="py-20 sm:py-32">
-      <div className="wrap">
-        <h2 id="what-i-do-heading" data-reveal="" className="font-mono text-xs uppercase tracking-widest text-muted">
-          {heading}
-        </h2>
+    <section aria-labelledby="what-i-do-heading">
+      <SectionRule />
+      <div className="wrap py-24 sm:py-36">
+        <BlurReveal id="what-i-do-heading" as="h2" text={heading} className="t-display font-display font-bold uppercase" />
 
-        <ul className="mt-8 border-t border-line">
+        <ul className="mt-14 border-t border-line">
           {rows.map((row, i) => {
+            const rowClass = "group sheet items-start gap-y-5 py-8";
             const content = (
               <>
-                <span aria-hidden="true" className="hidden pt-2 font-mono text-xs text-subtle tabular-nums md:block">
+                <span aria-hidden="true" className="t-mono hidden pt-2 text-muted lg:col-span-1 lg:block">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-
-                <div className="flex gap-4">
-                  <MediaFrame media={row.mockup} aspect="16 / 9" sizes="112px" className="w-28 shrink-0 rounded-lg" />
-                  <div>
-                    <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{row.title}</h3>
-                    {row.comingSoon && <Tag className="mt-2 border-accent text-accent">Coming soon</Tag>}
-                  </div>
+                <MediaFrame
+                  media={row.mockup}
+                  aspect="16 / 9"
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 25vw, 50vw"
+                  className="col-span-2"
+                />
+                <div className="col-span-full md:col-span-6 lg:col-span-4">
+                  <h3 className="t-h3 font-display font-bold">{row.title}</h3>
+                  {row.comingSoon && <Chip variant="status" label={comingSoon} className="mt-3" />}
                 </div>
-
-                <div>
-                  <p className="leading-relaxed text-muted">{row.body}</p>
-                  {row.proof && (
-                    <span className="link-underline mt-3 inline-block font-mono text-sm text-accent">{row.proof.label}</span>
-                  )}
+                <div className="col-span-full lg:col-span-5">
+                  <p className="t-small text-muted">{row.body}</p>
+                  {row.proof && <Chip variant="link" label={row.proof.label} className="mt-4" />}
                 </div>
               </>
             );
 
-            const rowClass = "grid gap-4 py-7 sm:py-9 md:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1.4fr)] md:gap-8";
-
             return (
               <li key={row.title} data-reveal="" className="border-b border-line">
                 {row.proof && !row.comingSoon ? (
-                  <TransitionLink href={row.proof.href} data-cursor={site.cursor.view} className={`group ${rowClass}`}>
+                  <TransitionLink href={row.proof.href} data-cursor={site.cursor.view} className={rowClass}>
                     {content}
                   </TransitionLink>
                 ) : (

@@ -6,10 +6,6 @@ export type MarkupArrow = "down" | "left" | "right";
 export type MarkupNoteData = { text: string; arrow?: MarkupArrow };
 
 export const notes = {
-  /** Home, Selected Work heading. The text carries its own arrow. */
-  selectedWork: { text: "real client work ↓" },
-  /** The Lens, pointing at the lens at rest. */
-  lens: { text: "hover me", arrow: "down" },
   /** The Build, final (LIVE) stage. */
   buildLive: { text: "this one's live", arrow: "left" },
   /** Footer CTA, beside the "Start a brief" button and pointing back at it. */

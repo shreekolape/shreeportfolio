@@ -11,6 +11,9 @@ import { AccentText } from "@/components/type/AccentText";
 import { AnnotatedStatement } from "@/components/type/AnnotatedStatement";
 import { Annotation } from "@/components/type/Annotation";
 import { AssembleText } from "@/components/type/AssembleText";
+import { BlurReveal } from "@/components/type/BlurReveal";
+import { Chip } from "@/components/ui/Chip";
+import { CtaLink } from "@/components/ui/CtaLink";
 import { DimensionLine } from "@/components/type/DimensionLine";
 import { LineReveal } from "@/components/type/LineReveal";
 import { MarkupNote } from "@/components/type/MarkupNote";
@@ -105,13 +108,8 @@ export function TypeSpecimen() {
         <div className="mt-12 flex flex-wrap items-center gap-8">
           <Annotation text="LIVE LAYER PREVIEWS" scramble={false} />
           <span className="chrome-ice t-mono rotate-[-4deg] rounded-sm px-3 py-1.5 font-medium text-paper-deep">Live</span>
-          <button
-            type="button"
-            className="group relative inline-flex min-h-11 items-center overflow-hidden rounded-full border border-line-strong px-6 font-medium text-ink transition-colors duration-300 hover:border-transparent hover:text-paper-deep"
-          >
-            <span aria-hidden="true" className="chrome-ice absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <span className="relative">{typeset(site.footer.cta.label)} (hover)</span>
-          </button>
+          <Chip variant="status" live label="Live" />
+          <CtaLink href="/contact" label={site.footer.cta.label} />
         </div>
       </Sheet>
 
@@ -218,7 +216,7 @@ export function TypeSpecimen() {
 
       <Sheet index="06" title="Markup notes">
         <p className="t-small measure mb-8 text-muted">At most one per section. Arrows draw themselves when they enter the viewport.</p>
-        <Replay label="SELECTED WORK · THE LENS · THE BUILD (LIVE) · FOOTER CTA">
+        <Replay label="THE BUILD (LIVE) · FOOTER CTA">
           {(k) => (
             <div key={k} className="grid gap-12 sm:grid-cols-2">
               {Object.entries(notes).map(([where, note]) => (
@@ -269,6 +267,9 @@ export function TypeSpecimen() {
             </TrackingBreath>
           )}
         </Replay>
+        <Replay label="06 · BLUR TO SHARP (PARAGRAPHS, HEADINGS): SCROLL IN">
+          {(k) => <BlurReveal key={k} text={home.intro.text} className="t-lead max-w-3xl" />}
+        </Replay>
         <Replay label="05 · SCRAMBLE (ANNOTATIONS)">
           {(k) => (
             <div key={k} className="grid gap-3">
@@ -280,7 +281,18 @@ export function TypeSpecimen() {
         </Replay>
       </Sheet>
 
-      <Sheet index="09" title="Details">
+      <Sheet index="09" title="Chips">
+        <div className="flex flex-wrap items-center gap-4">
+          <Chip variant="link" href="/work/vivin" label="View case" />
+          <Chip variant="link" href="/contact" label={site.footer.cta.label} />
+          <Chip variant="status" live label="Live" />
+          <Chip variant="status" label={home.whatIDo.comingSoon} />
+          <Chip variant="status" off label="Off" />
+          <Chip label="TypeScript" />
+        </div>
+      </Sheet>
+
+      <Sheet index="10" title="Details">
         <dl className="grid gap-6 sm:grid-cols-2">
           {[
             ["Quotes and apostrophes", typeset(site.preloader.line)],

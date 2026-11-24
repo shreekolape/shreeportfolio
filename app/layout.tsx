@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
 import { Preloader } from "@/components/preloader/Preloader";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
+import { GridColumns } from "@/components/grid/GridColumns";
 import { GridDrift } from "@/components/ui/GridDrift";
 import { preloadedHeadScript } from "@/lib/preloader";
 import { siteUrl } from "@/lib/siteUrl";
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="flex min-h-dvh flex-col">
         <Providers>
           <Preloader />
+          <GridColumns />
           <GridDrift />
           <a
             href="#main"

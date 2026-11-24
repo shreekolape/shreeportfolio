@@ -158,6 +158,99 @@ export function createSheenMaterial() {
   });
 }
 
+/** The browser bar's deep-paper strip, so its dots and URL read over anything the glass refracts. */
+export function createBarMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uOpacity: { value: 0 },
+      uBar: { value: 0.1 },
+      uColor: { value: new THREE.Color("#061a5c") },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uRadius: { value: 0.05 },
+    },
+    vertexShader: vertex,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      uniform float uBar;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      ${roundedMask}
+      void main() {
+        if (vUv.y < 1.0 - uBar) discard;
+        gl_FragColor = vec4(uColor, uOpacity * roundedMask(vUv));
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+/**
+ * The slab's face as a screen: wipes from one project cover (or the bare
+ * glass) to the next with a neon scanline, top to bottom. Clipped to the
+ * slab's rounded corners, with a thin rim of glass left around it.
+ */
+export function createScreenMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uFrom: { value: null as THREE.Texture | null },
+      uTo: { value: null as THREE.Texture | null },
+      uFromGlass: { value: 1 },
+      uMix: { value: 0 },
+      uAlpha: { value: 0 },
+      uTime: { value: 0 },
+      uSlab: { value: new THREE.Vector2(1, 1) },
+      uPlane: { value: new THREE.Vector2(1, 1) },
+      uOffsetY: { value: 0 },
+      uRadius: { value: 0.05 },
+    },
+    vertexShader: vertex,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uFrom;
+      uniform sampler2D uTo;
+      uniform float uFromGlass;
+      uniform float uMix;
+      uniform float uAlpha;
+      uniform float uTime;
+      uniform vec2 uSlab;
+      uniform vec2 uPlane;
+      uniform float uOffsetY;
+      uniform float uRadius;
+      varying vec2 vUv;
+      void main() {
+        if (uAlpha < 0.002) discard;
+        // Rounded like the slab, inset so the glass edge still shows.
+        float rim = uSlab.x * 0.012;
+        vec2 p = (vUv - 0.5) * uPlane + vec2(0.0, uOffsetY);
+        vec2 half_ = uSlab * 0.5 - rim;
+        float r = max(uRadius - rim, 0.0);
+        vec2 q = abs(p) - (half_ - r);
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        float mask = 1.0 - smoothstep(-0.003, 0.003, d);
+
+        float line = 1.0 - uMix * 1.06;
+        float shown = step(line, vUv.y);
+        vec4 next = texture2D(uTo, vUv);
+        vec4 last = texture2D(uFrom, vUv);
+        float a = mix(uFromGlass > 0.5 ? 0.0 : 1.0, 1.0, shown);
+        vec3 color = mix(last.rgb, next.rgb, shown);
+        // The scanline: a neon edge with a short trail of scan rows.
+        float running = step(0.001, uMix) * step(uMix, 0.999);
+        float edge = exp(-abs(vUv.y - line) * 120.0) * running;
+        float trail = smoothstep(0.14, 0.0, vUv.y - line) * shown * running;
+        float rows = 0.5 + 0.5 * sin(vUv.y * 420.0 + uTime * 30.0);
+        color = mix(color, vec3(0.107, 0.888, 1.0), clamp(edge + trail * rows * 0.35, 0.0, 1.0));
+        a = max(a, edge);
+        gl_FragColor = vec4(color, a * mask * uAlpha);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
 /** Rounded-rectangle outline points (closed), in the slab's local XY plane. */
 export function roundedRectPoints(w: number, h: number, r: number, z: number, segments = 10): THREE.Vector3[] {
   const shape = new THREE.Shape();

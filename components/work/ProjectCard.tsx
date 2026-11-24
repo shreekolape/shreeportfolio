@@ -1,7 +1,7 @@
 import type { Project } from "@/content/types";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ProjectCover } from "@/components/ui/ProjectCover";
-import { Tag } from "@/components/ui/Tag";
+import { Chip } from "@/components/ui/Chip";
 import { site } from "@/content/site";
 
 export function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
@@ -24,7 +24,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
       <ul aria-label="Stack" className="mt-4 flex flex-wrap gap-1.5">
         {project.stack.map((item) => (
           <li key={item}>
-            <Tag>{item}</Tag>
+            <Chip label={item} />
           </li>
         ))}
       </ul>

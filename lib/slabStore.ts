@@ -1,6 +1,8 @@
-// Lets the preloader count the Slab's loading as part of "100".
-// "none": this page has no 3D slab (or it can't load), so there's nothing to wait for.
+import { useSyncExternalStore } from "react";
 
+// Shared state between the Slab's canvas and the rest of the page.
+
+/** "none": this page has no 3D slab (or it can't load), so there's nothing to wait for. */
 type SlabState = "none" | "loading" | "ready";
 
 let state: SlabState = "none";
@@ -23,3 +25,27 @@ export const slabStore = {
 
 /** 0–1 progress contribution for the preloader. */
 export const slabProgress = () => (state === "loading" ? 0 : 1);
+
+/** The Build's scroll, read by the canvas every frame: 0 = slab arriving, 1 = settled on the stage. */
+export const buildScroll = { arrive: 1 };
+
+// Which featured project the slab's face is showing (null: plain glass).
+let showing: number | null = null;
+const listeners = new Set<() => void>();
+
+export function setShowing(next: number | null) {
+  if (next === showing) return;
+  showing = next;
+  listeners.forEach((l) => l());
+}
+
+export function useShowing(): number | null {
+  return useSyncExternalStore(
+    (onChange) => {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+    () => showing,
+    () => null,
+  );
+}

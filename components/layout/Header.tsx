@@ -8,6 +8,7 @@ import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
 import { usePageTransition } from "@/providers/TransitionProvider";
+import { Chip } from "@/components/ui/Chip";
 import { LocationPill } from "./LocationPill";
 import { SoundToggle } from "./SoundToggle";
 
@@ -47,15 +48,17 @@ export function Header() {
         scrolled ? "border-line bg-paper-deep/95" : "border-transparent bg-transparent",
       ].join(" ")}
     >
-      <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-8">
-        <div className="flex min-w-0 items-center gap-5">
-          <TransitionLink href={site.home.href} data-sound="" className="font-display text-base font-bold tracking-tight text-ink">
-            {site.name}
-          </TransitionLink>
-          <LocationPill className="max-lg:hidden" />
-        </div>
+      <div className="wrap sheet h-full items-center">
+        <TransitionLink
+          href={site.home.href}
+          data-sound=""
+          className="col-span-2 whitespace-nowrap font-display text-base font-bold tracking-tight text-ink"
+        >
+          {site.name}
+        </TransitionLink>
+        <LocationPill className="col-span-4 justify-self-start max-lg:hidden" />
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="col-span-6 hidden items-center gap-6 justify-self-end md:flex">
           <nav aria-label="Main">
             <ol className="flex items-center gap-6">
               {site.nav.map((item, i) => {
@@ -92,15 +95,15 @@ export function Header() {
           <SoundToggle />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          className="t-mono min-h-11 rounded-full border border-line-strong px-4 text-ink md:hidden"
-        >
-          {site.header.menuLabel}
-        </button>
+        <div className="col-span-2 justify-self-end md:hidden">
+          <Chip
+            variant="status"
+            onClick={() => setMenuOpen(true)}
+            label={site.header.menuLabel}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          />
+        </div>
       </div>
 
       {menuOpen && <MobileMenu pathname={pathname} onClose={closeMenu} />}
@@ -161,15 +164,13 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       role="dialog"
       aria-modal="true"
       aria-label={site.header.menuLabel}
-      className="fixed inset-0 z-[60] flex flex-col bg-paper-deep px-4 pb-8 sm:px-8 md:hidden"
+      className="fixed inset-0 z-[60] flex flex-col bg-paper-deep px-[var(--pad)] pb-8 md:hidden"
     >
       <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
         <TransitionLink href={site.home.href} onClick={onClose} className="font-display text-base font-bold tracking-tight text-ink">
           {site.name}
         </TransitionLink>
-        <button type="button" onClick={onClose} className="t-mono min-h-11 rounded-full border border-line-strong px-4 text-ink">
-          {site.header.closeLabel}
-        </button>
+        <Chip variant="status" onClick={onClose} label={site.header.closeLabel} />
       </div>
 
       <nav aria-label="Main" className="flex flex-1 flex-col justify-center">

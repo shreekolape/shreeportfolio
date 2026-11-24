@@ -4,7 +4,8 @@ import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { education, experience } from "@/content/experience";
 import { skillTiers } from "@/content/skills";
-import { Tag } from "@/components/ui/Tag";
+import { BlurReveal } from "@/components/type/BlurReveal";
+import { Chip } from "@/components/ui/Chip";
 
 export const metadata = pageMetadata({ title: about.heading, description: site.pitch, path: "/about" });
 
@@ -32,9 +33,7 @@ export default function AboutPage() {
         <h1 className="text-6xl font-semibold tracking-[-0.04em] sm:text-8xl">{about.heading}</h1>
         <div className="mt-8 grid max-w-2xl gap-5 text-lg leading-relaxed text-muted sm:text-xl">
           {intro.paragraphs.map((p, i) => (
-            <p key={i} className={i === 0 ? "text-fg" : undefined}>
-              {p}
-            </p>
+            <BlurReveal key={i} text={p} className={i === 0 ? "text-ink" : undefined} />
           ))}
         </div>
       </div>
@@ -78,7 +77,7 @@ export default function AboutPage() {
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {tier.items.map((item) => (
                     <li key={item}>
-                      <Tag className="px-3 py-1.5 text-xs text-fg/85">{item}</Tag>
+                      <Chip label={item} />
                     </li>
                   ))}
                 </ul>
@@ -91,7 +90,7 @@ export default function AboutPage() {
                       <ul className="mt-2 flex flex-wrap gap-2">
                         {group.items.map((item) => (
                           <li key={item}>
-                            <Tag className="px-3 py-1.5 text-xs text-fg/85">{item}</Tag>
+                            <Chip label={item} />
                           </li>
                         ))}
                       </ul>

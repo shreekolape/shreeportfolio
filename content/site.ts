@@ -65,14 +65,13 @@ export const site = {
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",
     copiedLabel: "Copied",
-    /** Architectural title block, bottom right. Sheet number comes from the page; rev is the build date. */
+    /** Architectural title block, bottom right. The sheet comes from the drawing set (lib/sheets.ts); rev is the build date. */
     titleBlock: {
       ariaLabel: "Title block",
       drawnBy: "Drawn by",
       location: "Location",
       locationValue: "Pune, IN",
       sheet: "Sheet",
-      of: "of",
       rev: "Rev",
       status: "Status",
       statusValue: "Live",

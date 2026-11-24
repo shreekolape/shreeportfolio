@@ -1,28 +1,21 @@
 import { home } from "@/content/home";
-import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { SectionRule } from "@/components/grid/SectionRule";
+import { Annotation } from "@/components/type/Annotation";
+import { BlurReveal } from "@/components/type/BlurReveal";
+import { Chip } from "@/components/ui/Chip";
 
-/** 3D state: wakes up and stretches. */
+/** Home: the short intro, blur to sharp, with a link to About. */
 export function Intro() {
-  const { text, link } = home.intro;
+  const { annotation, text, link } = home.intro;
 
   return (
-    <section data-scene="intro" aria-label="Intro" className="py-28 sm:py-40">
-      <div className="wrap">
-        <div>
-          <p
-            data-reveal=""
-            className="max-w-4xl text-2xl font-medium leading-snug tracking-tight sm:text-4xl sm:leading-[1.2]"
-          >
-            {text}
-          </p>
-          <div data-reveal="" className="mt-10">
-            <TransitionLink
-              href={link.href}
-              className="link-underline inline-block font-mono text-sm text-accent"
-            >
-              {link.label}
-            </TransitionLink>
-          </div>
+    <section aria-label="Intro">
+      <SectionRule />
+      <div className="wrap sheet gap-y-8 py-24 sm:py-36">
+        <Annotation text={annotation} className="col-span-full lg:col-span-3" />
+        <div className="col-span-full md:col-span-7 lg:col-span-7 lg:col-start-4">
+          <BlurReveal text={text} className="t-lead" />
+          <Chip variant="link" href={link.href} label={link.label} className="mt-10" />
         </div>
       </div>
     </section>

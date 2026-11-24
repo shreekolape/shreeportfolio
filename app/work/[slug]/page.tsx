@@ -7,10 +7,13 @@ import type { WorkStatus } from "@/content/types";
 import { pageMetadata } from "@/lib/metadata";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { ProjectCover } from "@/components/ui/ProjectCover";
-import { SmartLink } from "@/components/ui/SmartLink";
-import { Tag } from "@/components/ui/Tag";
+import { Chip } from "@/components/ui/Chip";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { site } from "@/content/site";
+
+// Every case study is prerendered, and the page curtain covers the navigation:
+// a streamed placeholder would never be seen.
+export const instant = false;
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -33,7 +36,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function StatusBadge({ status }: { status: WorkStatus }) {
   return (
-    <Tag className={status === "Shipped" ? "border-accent text-accent" : undefined}>{status}</Tag>
+    <Chip variant="status" off={status !== "Shipped"} label={status} />
   );
 }
 
@@ -81,22 +84,12 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             </li>
             {project.liveUrl !== null && (
               <li>
-                <SmartLink
-                  href={project.liveUrl}
-                  className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent"
-                >
-                  {L.liveSite} ↗
-                </SmartLink>
+                <Chip variant="link" href={project.liveUrl} label={`${L.liveSite} ↗`} />
               </li>
             )}
             {showRepo && (
               <li>
-                <SmartLink
-                  href={project.repoUrl}
-                  className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent"
-                >
-                  {L.repo} ↗
-                </SmartLink>
+                <Chip variant="link" href={project.repoUrl} label={`${L.repo} ↗`} />
               </li>
             )}
             {project.sourcePrivate && <li className="text-sm text-muted">{L.privateSource}</li>}

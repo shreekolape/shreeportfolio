@@ -2,6 +2,7 @@ import { contact } from "@/content/contact";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { Chip } from "@/components/ui/Chip";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { StatusLine } from "@/components/ui/StatusLine";
 
@@ -38,13 +39,7 @@ export default function ContactPage() {
               </li>
             ))}
             <li className="mt-4">
-              <SmartLink
-                href={contact.resume.href}
-                download
-                className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent"
-              >
-                {contact.resume.label} ↓
-              </SmartLink>
+              <Chip variant="link" href={contact.resume.href} download label={`${contact.resume.label} ↓`} />
             </li>
           </ul>
         </aside>

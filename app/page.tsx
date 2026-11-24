@@ -7,8 +7,14 @@ import { Statement } from "@/components/sections/Statement";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { WhatIDo } from "@/components/sections/WhatIDo";
 import { StackMarquee } from "@/components/sections/StackMarquee";
+import { SlabStage } from "@/components/hero/SlabStage";
+import { home } from "@/content/home";
+import { featuredProjects } from "@/content/projects";
 
 export const metadata: Metadata = pageMetadata({ description: site.pitch, path: "/" });
+
+// The slab's face cycles through these while the hero is idle.
+const covers = featuredProjects.map((p) => p.cover.src).filter((src) => src !== null);
 
 export default function Home() {
   return (
@@ -19,6 +25,7 @@ export default function Home() {
       <SelectedWork />
       <WhatIDo />
       <StackMarquee />
+      <SlabStage url={home.hero.slab.url} screens={covers} />
     </>
   );
 }

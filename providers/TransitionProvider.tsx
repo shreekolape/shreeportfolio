@@ -30,8 +30,8 @@ const LINES_DURATION = 0.2; // neon grid lines draw across
 const COVER_DURATION = 0.22; // then the panel wipes up over them
 const REVEAL_DURATION = 0.45;
 const QUICK_REVEAL_DURATION = 0.22; // untracked navigations: the curtain was only ever a snap-cover, so lift it fast
-const CURTAIN_COLUMNS = 13; // enough 160px major lines for a 1920px-wide screen
-const CURTAIN_ROWS = 8;
+const CURTAIN_COLUMNS = 12; // the sheet's columns (fewer show on small screens)
+const CURTAIN_ROWS = 6;
 const MOUNT_FALLBACK_MS = 3000;
 
 /** Fired the instant the curtain starts lifting, for content (e.g. the hero) timed to it. */
@@ -63,6 +63,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const curtainRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
+  /** The destination's sheet number and name, e.g. "02 WORK". */
+  const setLabel = useCallback((path: string) => {
+    const { name, sheet } = pageInfo(path);
+    if (labelRef.current) labelRef.current.textContent = [sheet, name].filter(Boolean).join(" ");
+  }, []);
   const statusRef = useRef<Status>("idle");
   const fallbackTimer = useRef<number | null>(null);
   const prevPathname = useRef(pathname);
@@ -119,7 +124,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const curtain = curtainRef.current;
       const panel = panelRef.current;
       const lines = curtain.querySelectorAll("[data-curtain-line]");
-      if (labelRef.current) labelRef.current.textContent = pageInfo(targetPath).name;
+      setLabel(targetPath);
       gsap.killTweensOf([curtain, panel, lines]);
       gsap.set(curtain, { autoAlpha: 1, pointerEvents: "auto" });
       gsap.set(panel, { yPercent: 100 });
@@ -144,7 +149,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         .to(lines, { scaleX: 1, scaleY: 1, duration: LINES_DURATION, ease: "power2.out", stagger: 0.003 })
         .to(panel, { yPercent: 0, duration: COVER_DURATION, ease: ease.inOut });
     },
-    [pathname, reducedMotion, router, clearFallback, reveal],
+    [pathname, reducedMotion, router, clearFallback, reveal, setLabel],
   );
 
   // The new route's pathname has shown up here. One more rAF so the new tree
@@ -172,12 +177,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     // flash of the new page with no transition at all.
     if (reducedMotion || !curtainRef.current || !panelRef.current) return;
     gsap.killTweensOf([curtainRef.current, panelRef.current]);
-    if (labelRef.current) labelRef.current.textContent = pageInfo(pathname).name;
+    setLabel(pathname);
     gsap.set(curtainRef.current, { autoAlpha: 1, pointerEvents: "auto" });
     gsap.set(panelRef.current, { yPercent: 0 });
     const id = requestAnimationFrame(() => reveal(true));
     return () => cancelAnimationFrame(id);
-  }, [pathname, reducedMotion, reveal, resetScrollInstant]);
+  }, [pathname, reducedMotion, reveal, resetScrollInstant, setLabel]);
 
   // Prefetch the nav and every featured case study once, so navigation is instant.
   useEffect(() => {
@@ -190,31 +195,30 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={value}>
       {children}
-      {/* Cover: neon grid lines (on the page's 160px major grid) draw across, then
-          a deep-paper panel wipes up over them with the destination's name. */}
+      {/* Cover: neon lines on the sheet's columns draw across, then a deep-paper
+          panel wipes up over them with the destination's sheet number and name. */}
       <div
         ref={curtainRef}
         aria-hidden="true"
         className="invisible pointer-events-none fixed inset-0 z-[90] overflow-hidden opacity-0"
       >
-        {Array.from({ length: CURTAIN_COLUMNS }, (_, i) => (
-          <span
-            key={`c${i}`}
-            data-curtain-line="v"
-            className="absolute inset-y-0 w-px origin-top bg-neon"
-            style={{ left: `calc(${i + 1} * var(--grid-major))` }}
-          />
-        ))}
+        <div className="wrap h-full">
+          <div className="sheet cols-only h-full">
+            {Array.from({ length: CURTAIN_COLUMNS }, (_, i) => (
+              <span key={`c${i}`} data-curtain-line="v" className="h-full w-px origin-top bg-neon" />
+            ))}
+          </div>
+        </div>
         {Array.from({ length: CURTAIN_ROWS }, (_, i) => (
           <span
             key={`r${i}`}
             data-curtain-line="h"
             className="absolute inset-x-0 h-px origin-left bg-neon"
-            style={{ top: `calc(${i + 1} * var(--grid-major))` }}
+            style={{ top: `${((i + 1) * 100) / (CURTAIN_ROWS + 1)}%` }}
           />
         ))}
         <div ref={panelRef} className="absolute inset-0 flex translate-y-full items-center justify-center bg-paper-deep px-4">
-          <p ref={labelRef} className="t-display text-center font-display font-bold uppercase text-ink" />
+          <p ref={labelRef} className="t-display text-center font-display font-bold uppercase tabular-nums text-ink" />
         </div>
       </div>
     </TransitionContext.Provider>
