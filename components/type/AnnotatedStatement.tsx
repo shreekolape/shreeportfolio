@@ -8,8 +8,8 @@ import { AccentText } from "./AccentText";
 export type StatementItem = { label: string; value: string };
 
 /**
- * One giant typographic block (Syne 700 at --t-display, uppercase) with
- * small mono labels inline, each sitting on the cap line of the words after
+ * One typographic block (Syne 700 at --t-h2, mixed case) with small mono
+ * labels inline, each sitting on the cap line of the words after
  * it. The final text is server-rendered; on scroll, each visual line rises
  * out of its mask together (the masked line reveal, grouped by measured
  * line so it works at any width).
@@ -61,7 +61,7 @@ export function AnnotatedStatement({ items, className = "" }: { items: readonly 
   );
 
   return (
-    <p ref={ref} className={`t-statement font-display font-bold uppercase ${className}`}>
+    <p ref={ref} className={`t-statement font-display font-bold ${className}`}>
       {items.map(({ label, value }, i) => {
         const [first, ...rest] = value.split(" ");
         return (

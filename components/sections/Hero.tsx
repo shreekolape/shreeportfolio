@@ -45,7 +45,7 @@ export function Hero() {
 
           <div className="sheet mt-16 md:mt-28">
             <p data-hero-fade="" className="t-lead col-span-full text-ink md:col-span-5">
-              <AccentText text={line} />
+              <AccentText text={line} live />
             </p>
           </div>
           <p data-hero-fade="" aria-hidden="true" className="t-mono mt-12 text-muted">

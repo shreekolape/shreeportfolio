@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { home } from "@/content/home";
 import { lab, type LabDemo } from "@/content/lab";
 import { site } from "@/content/site";
 import { fitEm } from "@/lib/fitText";
-import { BlurReveal } from "@/components/type/BlurReveal";
-import { GhostWord } from "@/components/type/GhostWord";
+import { SectionHead } from "@/components/type/SectionHead";
+import { countLabel } from "@/lib/countLabel";
 import { Chip } from "@/components/ui/Chip";
 
 /**
@@ -22,13 +21,12 @@ export function Lab() {
 
   return (
     <section aria-labelledby="lab-heading" className="lab relative overflow-hidden" style={flood}>
-      <GhostWord text={home.ghost.lab} em={fitEm(home.ghost.lab)} className="lab-ghost top-10" />
-      <div className="wrap relative py-24 sm:py-36">
-        <BlurReveal id="lab-heading" as="h2" text={lab.heading} className="t-display font-display font-bold uppercase" />
+      <div className="wrap section-y relative">
+        <SectionHead id="lab-heading" label={countLabel(lab.label, lab.demos.length, lab.countWord)} title={lab.heading} />
         <div className="sheet mt-6">
           <p className="t-lead col-span-full md:col-span-6 lg:col-span-6">{lab.line}</p>
         </div>
-        <ul className="sheet mt-14 gap-y-12" onPointerLeave={() => setActive(null)}>
+        <ul className="sheet mt-16 gap-y-16" onPointerLeave={() => setActive(null)}>
           {lab.demos.map((demo) => (
             <li
               key={demo.slug}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { about } from "@/content/about";
 import { contact } from "@/content/contact";
 import { home } from "@/content/home";
@@ -28,7 +28,7 @@ const colours: Array<{ name: string; value: string; note: string }> = [
   { name: "--paper-deep", value: "#061A5C", note: "Edges, footer, deep panels" },
   { name: "--ink", value: "#F4F7FF", note: "Text, primary lines" },
   { name: "--muted", value: "#A9B8F0", note: "Secondary text, annotations" },
-  { name: "--line", value: "rgba(244,247,255,0.12)", note: "Hairlines and dividers (grid: 0.05 minor, 0.10 major)" },
+  { name: "--line", value: "rgba(244,247,255,0.12)", note: "Hairlines and dividers (grid: 0.035 minor, 0.07 major)" },
   { name: "--line-strong", value: "rgba(244,247,255,0.55)", note: "Wireframes, dimension lines" },
   { name: "--neon", value: "#5CF2FF", note: "Being drawn right now" },
   { name: "--lab", value: "#07080F", note: "The Lab only" },
@@ -77,6 +77,28 @@ function Replay({ label, children }: { label: string; children: (key: number) =>
   );
 }
 
+function NoteSamples() {
+  const a = useRef<HTMLDivElement>(null);
+  const b = useRef<HTMLDivElement>(null);
+  const c = useRef<HTMLDivElement>(null);
+  return (
+    <div className="sheet gap-y-24">
+      <div className="col-span-full flex items-center gap-28 lg:col-span-6">
+        <div ref={a} className="border border-line-strong p-6 t-mono">Target</div>
+        <MarkupNote note={notes.footerCta} targetRef={a} />
+      </div>
+      <div className="col-span-full flex flex-col items-center gap-16 lg:col-span-3">
+        <div ref={b} className="border border-line-strong p-6 t-mono">Target</div>
+        <MarkupNote note={notes.thatsMe} targetRef={b} />
+      </div>
+      <div className="col-span-full flex flex-col items-start gap-16 lg:col-span-3">
+        <div ref={c} className="w-full border border-line-strong p-10 t-mono">Target</div>
+        <MarkupNote note={notes.reel} targetRef={c} className="self-end" />
+      </div>
+    </div>
+  );
+}
+
 export function TypeSpecimen() {
   return (
     <main className="wrap py-16 sm:py-24">
@@ -102,12 +124,11 @@ export function TypeSpecimen() {
             <span className="chrome-ice block h-16 rounded" />
             <span className="t-mono mt-3 block text-ink normal-case">--holo · chrome ice</span>
             <span className="t-mono block text-muted normal-case">100deg · #F4F7FF #BFF7FF #7DF9FF #E1D6FF #F4F7FF · 220% · 7s sheen</span>
-            <span className="t-small mt-1 block text-muted">The “live” layer only: accent words, LIVE stamps, the Slab’s sheen, button hovers, the Lens ring.</span>
+            <span className="t-small mt-1 block text-muted">Only the hero’s accent words, the footer’s “live”, LIVE status chips and the Lens ring.</span>
           </li>
         </ul>
         <div className="mt-12 flex flex-wrap items-center gap-8">
           <Annotation text="LIVE LAYER PREVIEWS" scramble={false} />
-          <span className="chrome-ice t-mono rotate-[-4deg] rounded-sm px-3 py-1.5 font-medium text-paper-deep">Live</span>
           <Chip variant="status" live label="Live" />
           <CtaLink href="/contact" label={site.footer.cta.label} />
         </div>
@@ -147,7 +168,7 @@ export function TypeSpecimen() {
           <div className="border-t border-line pt-6 lg:col-span-2">
             <Annotation text="MARKUP · KALAM 300 / 400 · LATIN + DEVANAGARI" scramble={false} />
             <div className="mt-6 flex flex-wrap items-end gap-x-16 gap-y-8">
-              <MarkupNote note={{ text: notes.footerCta.text }} />
+              <span className="markup-note">{notes.footerCta.text}</span>
               <p className="flex gap-8 font-hand text-ink" style={{ fontSize: "var(--t-h2)", lineHeight: 1.5 }}>
                 {site.preloader.greetings.map((g) => (
                   <span key={g} className="font-light">
@@ -215,19 +236,8 @@ export function TypeSpecimen() {
       </Sheet>
 
       <Sheet index="06" title="Markup notes">
-        <p className="t-small measure mb-8 text-muted">At most one per section. Arrows draw themselves when they enter the viewport.</p>
-        <Replay label="THE BUILD (LIVE) · FOOTER CTA">
-          {(k) => (
-            <div key={k} className="grid gap-12 sm:grid-cols-2">
-              {Object.entries(notes).map(([where, note]) => (
-                <div key={where} className="grid content-start gap-3">
-                  <Annotation text={where.replace(/([A-Z])/g, " $1")} scramble={false} />
-                  <MarkupNote note={note} />
-                </div>
-              ))}
-            </div>
-          )}
-        </Replay>
+        <p className="t-small measure mb-8 text-muted">Three on the whole site. Arrows are measured to their target&rsquo;s nearest edge, and again on resize.</p>
+        <NoteSamples />
       </Sheet>
 
       <Sheet index="07" title="Annotations and dimension lines">

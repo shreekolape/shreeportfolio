@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { workPage } from "@/content/labels";
-import { notes } from "@/content/notes";
 import { projectFilters } from "@/content/projects";
 import { site } from "@/content/site";
 import type { Project, ProjectFilter } from "@/content/types";
@@ -12,7 +11,6 @@ import { isLive, statusWord } from "@/lib/projectStatus";
 import { projectSheet } from "@/lib/sheets";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { MarkupNote } from "@/components/type/MarkupNote";
 import { Chip } from "@/components/ui/Chip";
 import { TypographicCover } from "@/components/ui/TypographicCover";
 import { LayersPanel } from "./LayersPanel";
@@ -92,7 +90,7 @@ export function Register({ projects }: { projects: readonly Project[] }) {
           ))}
         </div>
         <ul className="border-t border-line-strong">
-          {projects.map((p, i) => (
+          {projects.map((p) => (
             <li key={p.slug} data-off={isOn(p) ? undefined : ""} inert={!isOn(p)} className="register-item">
               <div className="register-clip">
                 <article
@@ -116,7 +114,6 @@ export function Register({ projects }: { projects: readonly Project[] }) {
                         {p.title}
                       </TransitionLink>
                     </h2>
-                    {i === 0 && <MarkupNote note={notes.startHere} className="register-note" />}
                   </div>
                   <p className="t-mono register-category text-muted">
                     {p.category}

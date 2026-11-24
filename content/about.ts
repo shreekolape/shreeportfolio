@@ -8,11 +8,11 @@ const [thavare, beingRelevant] = experience;
 export const about = {
   heading: "About",
 
-  /** Annotated statement under the title (shown in uppercase). */
+  /** Annotated statement under the title. */
   statement: [
     { label: "Name", value: "Shree Kolape" },
     { label: "Studying", value: "Computer Engineering, SPPU" },
-    { label: "Working on", value: "live client websites" },
+    { label: "Working on", value: "Live client websites" },
     { label: "Based in", value: "Pune, India" },
   ],
 
@@ -68,6 +68,8 @@ export const about = {
     skills: "Skills",
     howIWork: "How I work",
   },
+  /** Mono labels above those headings; the counts come from the data. */
+  labels: { journey: ["Journey", "points"], howIWork: ["Method", "steps"], skills: ["Legend", "symbols"] },
 
   /** Numbered list, same visual style as Home's Selected Work rows. */
   howIWork: [

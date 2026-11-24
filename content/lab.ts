@@ -15,6 +15,9 @@ export type LabDemo = {
 };
 
 export const lab = {
+  /** Followed by the count: "Concepts · 03 sites". */
+  label: "Concepts",
+  countWord: "sites",
   heading: "The Lab",
   line: "Concept sites I design and build to show what's possible for different industries.",
   comingSoon: "Demo launching soon",

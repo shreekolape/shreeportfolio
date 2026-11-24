@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { home } from "@/content/home";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SectionRule } from "@/components/grid/SectionRule";
-import { GhostWord } from "@/components/type/GhostWord";
 import { BuildPinned } from "./BuildPinned";
 import { BuildStatic } from "./BuildStatic";
 
@@ -31,10 +29,7 @@ export function TheBuild() {
       {pinned ? (
         <BuildPinned />
       ) : (
-        <div className="relative overflow-hidden">
-          <GhostWord text={home.ghost.build} em={5.03} className="top-10" />
-          <BuildStatic />
-        </div>
+        <BuildStatic />
       )}
     </section>
   );

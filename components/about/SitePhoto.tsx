@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useRef } from "react";
 import { about } from "@/content/about";
 import { notes } from "@/content/notes";
 import { MarkupNote } from "@/components/type/MarkupNote";
@@ -10,24 +13,27 @@ import { Chip } from "@/components/ui/Chip";
  */
 export function SitePhoto() {
   const { photo } = about;
+  const frameRef = useRef<HTMLDivElement>(null);
   return (
     <figure className="col-span-full md:col-span-4 lg:col-span-4">
-      <div className="site-photo">
-        <span aria-hidden="true" className="tape tape-a" />
-        <span aria-hidden="true" className="tape tape-b" />
-        <div className="relative aspect-[4/5] overflow-hidden bg-paper-deep">
-          {photo.src ? (
-            <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 33vw, 90vw" className="object-cover" />
-          ) : (
-            <>
-              <Silhouette alt={photo.placeholderAlt} />
-              <Chip variant="status" off label={photo.comingSoon} className="!absolute bottom-4 left-4" />
-            </>
-          )}
+      <div className="site-photo-fit">
+        <div ref={frameRef} className="site-photo">
+          <span aria-hidden="true" className="tape tape-a" />
+          <span aria-hidden="true" className="tape tape-b" />
+          <div className="relative aspect-[4/5] overflow-hidden bg-paper-deep">
+            {photo.src ? (
+              <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 33vw, 90vw" className="object-cover" />
+            ) : (
+              <>
+                <Silhouette alt={photo.placeholderAlt} />
+                <Chip variant="status" off label={photo.comingSoon} className="!absolute bottom-4 left-4" />
+              </>
+            )}
+          </div>
         </div>
       </div>
-      <figcaption className="mt-8 pl-4">
-        <MarkupNote note={notes.thatsMe} as="span" className="site-photo-note" />
+      <figcaption className="mt-16 flex justify-center">
+        <MarkupNote note={notes.thatsMe} targetRef={frameRef} />
       </figcaption>
     </figure>
   );

@@ -19,7 +19,7 @@ export function BlankSheet({ code, dimensions }: { code: string; dimensions: str
         <div aria-hidden="true" onPointerMove={onMove} className="blank-sheet">
           <div className="blank-code">
             <div className="fit-box w-full">
-              <p className="fit-text chrome-ice-text text-center" style={{ "--fit-em": fitEm(code) * 1.25 } as CSSProperties}>
+              <p className="fit-text text-center" style={{ "--fit-em": fitEm(code) * 1.25 } as CSSProperties}>
                 {code}
               </p>
             </div>

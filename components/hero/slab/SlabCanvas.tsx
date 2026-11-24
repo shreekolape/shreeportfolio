@@ -291,7 +291,7 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
       .to(s, { live: 1, duration: 0.4, ease: "power1.out" }, 1.55)
       .to(s, { wireOpacity: 0.22, duration: 0.6, ease: "power1.out" }, 1.6)
       // The sheen sweeps across once as it goes live.
-      .to(s, { sweepStrength: 0.6, duration: 0.25, ease: "power1.out" }, 1.7)
+      .to(s, { sweepStrength: 0.45, duration: 0.25, ease: "power1.out" }, 1.7)
       .to(s, { sweep: 1.6, duration: 1.0, ease: "power2.inOut" }, 1.7)
       .to(s, { sweepStrength: 0, duration: 0.35, ease: "power1.in" }, 2.35);
     return () => {
@@ -445,7 +445,7 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
 
     // Idle sheen follows the tilt; the one-off sweep rides on top of it.
     const idlePos = 0.5 + g.rotation.y * 2.2 + Math.sin(t * 0.3) * 0.15;
-    const idle = still ? 0.22 : 0.22 * s.live;
+    const idle = still ? 0.14 : 0.14 * s.live;
     const sweeping = s.sweepStrength > 0.001;
     sheenMaterial.uniforms.uPos.value = sweeping ? s.sweep : idlePos;
     sheenMaterial.uniforms.uStrength.value = sweeping ? Math.max(s.sweepStrength, idle) : idle;

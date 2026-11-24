@@ -11,8 +11,11 @@ if (!vivin) throw new Error("content/build.ts: the VIVIN project is missing");
  * are VIVIN's real needs, from its case study.
  */
 export const build = {
-  heading: "The Build",
-  figure: "Fig. 02 — From brief to live",
+  /** Followed by the count: "The Build · 04 stages". */
+  label: "The Build",
+  countWord: "stages",
+  heading: "From brief to live",
+  figure: "Fig. 02 — The Build",
   stages: [
     { label: "Brief", ...understand },
     { label: "Wireframe", ...choose },

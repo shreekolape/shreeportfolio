@@ -97,9 +97,9 @@ export function CustomCursor() {
       {/* Crosshair: hairlines fade out toward their ends and leave a gap for the ring. */}
       <div ref={crossRef} className="invisible absolute left-0 top-0 opacity-0">
         <div className={`transition-opacity duration-200 ${label ? "opacity-0" : "opacity-100"}`}>
-          <span className="cursor-hair absolute -left-[160px] top-0 h-px w-[320px]" />
-          <span className="cursor-hair cursor-hair-v absolute -top-[160px] left-0 h-[320px] w-px" />
-          <span ref={coordsRef} className="t-mono absolute left-4 top-4 whitespace-nowrap text-muted" />
+          <span className="cursor-hair absolute -left-[112px] top-0 h-px w-[224px]" />
+          <span className="cursor-hair cursor-hair-v absolute -top-[112px] left-0 h-[224px] w-px" />
+          <span ref={coordsRef} className="cursor-text absolute left-[11px] top-[11px] whitespace-nowrap text-muted" />
         </div>
       </div>
 
@@ -108,13 +108,13 @@ export function CustomCursor() {
           className={[
             "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,padding,border-color] duration-300 ease-[var(--ease-out)]",
             label
-              ? "chrome-ice h-8 border-transparent px-3"
+              ? "chrome-ice h-[22px] border-transparent px-2"
               : hovering
-                ? "h-7 w-7 border-neon"
-                : "h-3.5 w-3.5 border-ink/70",
+                ? "h-5 w-5 border-neon"
+                : "h-2.5 w-2.5 border-ink/70",
           ].join(" ")}
         >
-          {label && <span className="t-mono whitespace-nowrap font-medium text-paper-deep">{label}</span>}
+          {label && <span className="cursor-text whitespace-nowrap font-medium text-paper-deep">{label}</span>}
         </div>
       </div>
     </div>

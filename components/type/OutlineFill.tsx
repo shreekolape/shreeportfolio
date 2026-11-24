@@ -15,8 +15,11 @@ export function OutlineFill({
   as: Tag = "p",
   className,
   id,
+  live,
 }: {
   text: string;
+  /** Chrome ice on its accent words (the footer call to action). */
+  live?: boolean;
   as?: TextTag;
   className?: string;
   id?: string;
@@ -53,10 +56,10 @@ export function OutlineFill({
   return (
     <Tag ref={bindRef(ref)} id={id} className={["relative", className].filter(Boolean).join(" ")}>
       <span aria-hidden="true" className="outline-text pointer-events-none absolute inset-0">
-        <AccentText text={text} />
+        <AccentText text={text} live={live} />
       </span>
       <span data-fill="" className="relative block">
-        <AccentText text={text} />
+        <AccentText text={text} live={live} />
       </span>
     </Tag>
   );

@@ -120,10 +120,7 @@ export function createAsciiMaterial(atlas: THREE.Texture, count: number) {
   });
 }
 
-/**
- * The chrome-ice sheen: a soft diagonal band in the --holo colours (ice
- * white, cyan, lavender), added over the glass. `uPos` slides it across.
- */
+/** The glass highlight: a soft, plain white diagonal band over the glass. `uPos` slides it across. */
 export function createSheenMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true,
@@ -146,10 +143,7 @@ export function createSheenMaterial() {
         float x = vUv.x * 0.82 + (1.0 - vUv.y) * 0.18;
         float d = x - uPos;
         float band = exp(-d * d * 22.0);
-        vec3 ice = vec3(0.75, 0.97, 1.0);
-        vec3 cyan = vec3(0.49, 0.98, 1.0);
-        vec3 lavender = vec3(0.88, 0.84, 1.0);
-        vec3 color = mix(mix(ice, cyan, smoothstep(-0.25, 0.0, d)), lavender, smoothstep(0.0, 0.25, d));
+        vec3 color = vec3(0.93, 0.96, 1.0);
         float a = band * uStrength * roundedMask(vUv);
         gl_FragColor = vec4(color * a, a);
         #include <colorspace_fragment>

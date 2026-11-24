@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { notes } from "@/content/notes";
 import { site } from "@/content/site";
 import { pageInfo } from "@/lib/sheets";
@@ -20,23 +20,23 @@ const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
 export function Footer() {
   const { footer, contact } = site;
   const pathname = usePathname();
+  const ctaRef = useRef<HTMLDivElement>(null);
   if (pathname.startsWith("/dev")) return null;
   const { sheet } = pageInfo(pathname);
 
   return (
     <footer className="relative">
       <SectionRule />
-      <div className="wrap pb-8 pt-24 sm:pt-32">
+      <div className="wrap section-y !pb-8">
         <section aria-labelledby="footer-cta-heading">
-          <OutlineFill id="footer-cta-heading" as="h2" text={footer.heading} className="t-display font-display font-bold" />
+          <OutlineFill id="footer-cta-heading" as="h2" live text={footer.heading} className="t-display font-display font-bold" />
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-6">
-            {/* Reveal wraps Magnetic so the two never fight over the same transform. */}
-            <div data-reveal="">
+          <div className="mt-10 flex flex-wrap items-center gap-x-28 gap-y-16">
+            {/* The note measures this box, so it never moves. */}
+            <div ref={ctaRef}>
               <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} />
             </div>
-            {/* When the note wraps under the button (narrow screens), its arrow turns to point up at it. */}
-            <MarkupNote note={notes.footerCta} className="max-sm:[&_svg]:rotate-[55deg]" />
+            <MarkupNote note={notes.footerCta} targetRef={ctaRef} />
           </div>
 
           <div data-reveal="" className="mt-10">
@@ -100,7 +100,7 @@ function TitleBlock({ sheet }: { sheet: string | null }) {
       </div>
       <div className={cell}>
         <dt className={label}>{t.status}</dt>
-        <dd className={`${value} chrome-ice-text font-medium`}>{t.statusValue}</dd>
+        <dd className={`${value} font-medium`}>{t.statusValue}</dd>
       </div>
     </dl>
   );

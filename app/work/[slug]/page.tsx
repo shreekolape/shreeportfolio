@@ -43,7 +43,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <SectionRule />
-      <div className="wrap sheet gap-y-6 py-14 sm:py-20">
+      <div className="wrap sheet section-y gap-y-6">
         <h2 className="t-mono col-span-full text-muted lg:col-span-3">{title}</h2>
         <div className="col-span-full min-w-0 lg:col-span-9">{children}</div>
       </div>
@@ -196,11 +196,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           {project.gallery.length > 0 && (
             <section aria-labelledby="gallery-heading">
               <SectionRule />
-              <div className="wrap py-14 sm:py-20">
+              <div className="wrap section-y">
                 <h2 id="gallery-heading" className="t-mono text-muted">
                   {L.gallery}
                 </h2>
-                <ul className="mt-10 grid gap-16">
+                <ul className="mt-14 grid gap-24">
                   {project.gallery.map((media, i) => (
                     <li key={media.src ?? media.label}>
                       <figure>
@@ -232,11 +232,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       <nav aria-label={L.nextNav}>
         <SectionRule />
         <TransitionLink href={`/work/${next.slug}`} data-cursor={site.cursor.view} className="next-sheet group">
-          <span className="wrap block pt-16 sm:pt-24">
+          <span className="wrap section-y !pb-0 block">
             <span className="t-mono block text-muted">
               {next.title} · {next.category}
             </span>
-            <span className="t-display mt-4 block font-display font-bold uppercase">
+            <span className="t-h2 mt-5 block font-display font-bold">
               {L.continueTo} {projectSheet(next.slug)} →
             </span>
           </span>

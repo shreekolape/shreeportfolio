@@ -3,14 +3,12 @@
 import { useEffect, useRef } from "react";
 import { build } from "@/content/build";
 import { home } from "@/content/home";
-import { notes } from "@/content/notes";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { buildScroll, slotsChanged } from "@/lib/slabStore";
 import { Chip } from "@/components/ui/Chip";
 import { Stamp } from "@/components/ui/Stamp";
 import { Annotation } from "@/components/type/Annotation";
-import { GhostWord } from "@/components/type/GhostWord";
-import { MarkupNote } from "@/components/type/MarkupNote";
+import { countLabel } from "@/lib/countLabel";
 import { BlocksFace, CodeTicker, Frame, LiveFace, NotesFace, WireFace } from "./faces";
 
 /** Each stage is a quarter of the scroll; the timeline runs 0–100. */
@@ -23,7 +21,7 @@ const STAGE = 25;
  * with CSS `sticky`; the canvas moves in through `data-slab-slot`.
  */
 export function BuildPinned() {
-  const { heading, figure, stages, stamp, cover, link, code } = build;
+  const { label, countWord, heading, figure, stages, stamp, cover, link, code } = build;
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Tell the Slab a stage exists (and when it goes away again).
@@ -135,12 +133,12 @@ export function BuildPinned() {
   return (
     <div ref={trackRef} className="build-track">
       <div className="build-stage">
-        <GhostWord text={home.ghost.build} em={5.03} refract className="top-1/2 -translate-y-1/2" />
         <div data-slab-slot="build" aria-hidden="true" className="pointer-events-none absolute inset-0" />
 
         <div className="wrap sheet relative h-full items-center">
           <div className="col-span-4">
-            <h2 id="build-heading" className="t-h2 font-display font-bold uppercase">
+            <Annotation as="p" text={countLabel(label, stages.length, countWord)} />
+            <h2 id="build-heading" className="t-h2 mt-5 font-display font-bold">
               {heading}
             </h2>
             <div className="build-rail mt-10">
@@ -181,7 +179,6 @@ export function BuildPinned() {
             <Stamp label={stamp} className="build-stamp" />
             <div data-outro="" className="build-outro">
               <Chip variant="link" href={link.href} label={link.label} />
-              <MarkupNote note={notes.buildLive} />
             </div>
           </figure>
         </div>

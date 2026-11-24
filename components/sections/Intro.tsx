@@ -11,7 +11,7 @@ export function Intro() {
   return (
     <section aria-label="Intro">
       <SectionRule />
-      <div className="wrap sheet gap-y-8 py-24 sm:py-36">
+      <div className="wrap sheet gap-y-8 section-y">
         <Annotation text={annotation} className="col-span-full lg:col-span-3" />
         <div className="col-span-full md:col-span-7 lg:col-span-7 lg:col-start-4">
           <BlurReveal text={text} className="t-lead" />

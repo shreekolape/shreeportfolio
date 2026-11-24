@@ -30,7 +30,7 @@ export default function ContactPage() {
 
       <section aria-label={contact.details}>
         <SectionRule />
-        <div className="wrap sheet items-center gap-y-12 py-20 sm:py-24">
+        <div className="wrap sheet items-center section-y gap-y-12">
           <div className="col-span-full grid gap-8 md:col-span-5 lg:col-span-7">
             <StatusLine />
             <ul className="flex flex-wrap items-center gap-x-3 gap-y-4">

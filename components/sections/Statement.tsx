@@ -7,7 +7,7 @@ export function Statement() {
   return (
     <section>
       <SectionRule />
-      <div className="wrap py-24 sm:py-36">
+      <div className="wrap section-y">
         <AnnotatedStatement items={home.statement} />
       </div>
     </section>

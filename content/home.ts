@@ -38,9 +38,8 @@ export const home = {
   },
 
   /**
-   * Annotated statement, directly after the hero: one giant block where each
-   * mono label sits on the cap line of the words after it. Values are shown
-   * in uppercase; `*word*` = accent word.
+   * Annotated statement, directly after the hero: one block where each mono
+   * label sits on the cap line of the words after it. `*word*` = accent word.
    */
   statement: [
     { label: "Role", value: "Web developer" },
@@ -49,9 +48,6 @@ export const home = {
     { label: "Based in", value: "Pune, India" },
   ],
 
-  /** Giant faint words behind sections (at most three on the page). */
-  ghost: { build: "Build", lab: "The Lab", tools: "Tools" },
-
   intro: {
     annotation: "Sheet 01 / About",
     text: "I'm Shree. I help businesses get a website that does its job: easy for customers to use, simple for the team to manage, and reliable long after launch. I start with how your business works, build around it, and stay around to keep improving it.",
@@ -59,11 +55,16 @@ export const home = {
   },
 
   selectedWork: {
-    heading: "Selected Work",
+    /** Followed by the project count: "Selected work · 04 projects". */
+    label: "Selected work",
+    countWord: "projects",
+    heading: "Client projects I've worked on",
     link: { label: "See all work →", href: "/work" },
   },
 
   whatIDo: {
+    label: "Services",
+    countWord: "kinds",
     heading: "Things I can build for you",
     comingSoon: "Coming soon",
     rows: [

@@ -240,7 +240,7 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
         {enhanced && (
           <>
             {near && <ReelCanvas covers={covers} state={state} widthRef={boxRef} visible={visible} onActive={onActive} />}
-            <div className="wrap sheet pointer-events-none absolute inset-0 content-center">
+            <div className="sheet pointer-events-none absolute inset-0 content-center">
               <div ref={boxRef} className="reel-box col-span-8 col-start-3">
                 <Chip
                   variant="status"
@@ -289,12 +289,15 @@ export function Reel({ projects, label }: { projects: readonly Project[]; label:
 
       <div className="wrap sheet mt-8 gap-y-6">
         <div className="col-span-full lg:col-span-8 lg:col-start-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
-            <p aria-live="polite" className="t-mono text-ink">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
+            <p aria-live="polite" className="t-mono mr-auto text-ink">
               {pad(active)} / {String(n).padStart(2, "0")} — {project.title} · {project.category}
             </p>
+            {/* Points at the centre card (or the swipe strip); on narrow screens it sits above the rest, clear of the text. */}
+            <div className="max-sm:-order-1 max-sm:basis-full">
+              <MarkupNote key={String(enhanced)} note={notes.reel} targetRef={enhanced ? boxRef : stripRef} />
+            </div>
             <div className="flex items-center gap-3">
-              <MarkupNote note={notes.reel} className="mr-3 max-sm:hidden" />
               <Chip variant="link" onClick={() => go(-1)} label={reel.prev} aria-label={reel.prevLabel} />
               <Chip variant="link" onClick={() => go(1)} label={reel.next} aria-label={reel.nextLabel} />
             </div>
