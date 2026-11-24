@@ -4,9 +4,9 @@ import { skillTiers } from "@/content/skills";
 import { workPage } from "@/content/labels";
 import { pageMetadata } from "@/lib/metadata";
 import { pageInfo } from "@/lib/sheets";
-import { JourneyLine } from "@/components/about/JourneyLine";
+import { HowRows } from "@/components/about/HowRows";
+import { Journey } from "@/components/about/Journey";
 import { Legend } from "@/components/about/Legend";
-import { MethodDiagram } from "@/components/about/MethodDiagram";
 import { SignOff } from "@/components/about/SignOff";
 import { SitePhoto } from "@/components/about/SitePhoto";
 import { SectionRule } from "@/components/grid/SectionRule";
@@ -50,19 +50,24 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="journey-heading" className="overflow-x-clip">
+      <section aria-labelledby="journey-heading">
         <SectionRule />
-        <div className="wrap section-y">
-          <SectionHead id="journey-heading" label={countLabel(about.labels.journey[0], about.journey.entries.length, about.labels.journey[1])} title={sections.journey} />
-          <JourneyLine />
-        </div>
+        <Journey
+          heading={
+            <SectionHead
+              id="journey-heading"
+              label={countLabel(about.labels.journey[0], about.journey.entries.length, about.labels.journey[1])}
+              title={sections.journey}
+            />
+          }
+        />
       </section>
 
       <section aria-labelledby="how-heading">
         <SectionRule />
         <div className="wrap section-y">
           <SectionHead id="how-heading" label={countLabel(about.labels.howIWork[0], howIWork.length, about.labels.howIWork[1])} title={sections.howIWork} />
-          <MethodDiagram steps={howIWork} />
+          <HowRows steps={howIWork} />
         </div>
       </section>
 

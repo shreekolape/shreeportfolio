@@ -36,6 +36,27 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, [reducedMotion]);
 
+  // Trigger positions go stale when the page's height changes (a web font swapping in, rows
+  // filtering out): measure again, once scrolling has stopped.
+  useEffect(() => {
+    let height = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ro = new ResizeObserver(([e]) => {
+      const next = Math.round(e.contentRect.height);
+      if (next === height) return;
+      const first = height === 0;
+      height = next;
+      if (first) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => ScrollTrigger.refresh(true), 150);
+    });
+    ro.observe(document.body);
+    return () => {
+      clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, []);
+
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }
 

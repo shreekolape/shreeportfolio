@@ -71,7 +71,7 @@ export const about = {
   /** Mono labels above those headings; the counts come from the data. */
   labels: { journey: ["Journey", "points"], howIWork: ["Method", "steps"], skills: ["Legend", "symbols"] },
 
-  /** Numbered list, same visual style as Home's Selected Work rows. */
+  /** Numbered editorial rows. */
   howIWork: [
     {
       title: "Understand the business first",

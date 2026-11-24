@@ -1461,30 +1461,10 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   right: -1.2rem;
   rotate: 32deg;
 }
-.journey {
+/* The vertical timeline: the default everywhere. */
+.journey-body {
   position: relative;
-  /* The dashed tail ends at the content edge. */
-  overflow-x: clip;
-}
-.journey-drawing {
-  display: none;
-  width: 100%;
-  overflow: visible;
-}
-.journey-rail {
-  position: absolute;
-  inset-block: 0.5rem 7rem;
-  left: 0;
-  width: 2px;
-  background: var(--neon);
-}
-.journey::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 7rem;
-  border-left: 2px dashed var(--neon);
+  margin-top: 4rem;
 }
 .journey-list {
   display: grid;
@@ -1498,12 +1478,26 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   content: "";
   position: absolute;
   top: 0.15rem;
-  left: -5px;
+  left: 0;
   width: 12px;
   height: 12px;
   border: 2px solid var(--neon);
   border-radius: 99px;
   background: var(--paper);
+  z-index: 1;
+}
+/* The line from one point down to the next; after the last, dashed. */
+.journey-entry::after {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: -3.5rem;
+  left: 5px;
+  border-left: 2px solid var(--neon);
+}
+.journey-learning::after {
+  bottom: -2rem;
+  border-left-style: dashed;
 }
 .journey-learning::before {
   background: var(--neon);
@@ -1512,6 +1506,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   display: grid;
   gap: 0.5rem;
   margin-top: 0.9rem;
+  max-width: 40rem;
   color: var(--muted);
   font-size: var(--t-small);
   line-height: 1.5;
@@ -1520,102 +1515,116 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   padding-left: 0.9rem;
   border-left: 1px solid var(--line-strong);
 }
-@media (width >= 64rem) {
-  .journey-drawing {
-    display: block;
-  }
-  .journey-rail,
-  .journey::after,
-  .journey-entry::before {
-    display: none;
-  }
-  .journey-list {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 var(--gutter);
-    min-height: 19rem;
-    padding-top: 1rem;
-  }
-  .journey-entry {
-    padding: 0.5rem 0 0;
-    border-radius: 2px;
-  }
-  .journey-entry:nth-child(1) {
-    grid-column: 1 / span 3;
-  }
-  .journey-entry:nth-child(2) {
-    grid-column: 4 / span 3;
-  }
-  .journey-entry:nth-child(3) {
-    grid-column: 7 / span 2;
-  }
-  .journey-entry:nth-child(4) {
-    grid-column: 9 / span 2;
-  }
-  .journey-entry:nth-child(5) {
-    grid-column: 11 / span 2;
-  }
+/* Pinned (roomy desktop windows): the horizontal drawing, with each entry under its node. */
+.journey-pinned {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--header-h) + 1rem) 1.5rem;
+}
+.journey-pinned .journey-body {
+  margin-top: clamp(1rem, 4svh, 3.5rem);
+}
+.journey-drawing {
+  display: block;
+  width: 100%;
+}
+.journey-pinned .journey-entry::before,
+.journey-pinned .journey-entry::after {
+  display: none;
+}
+.journey-pinned .journey-list {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 var(--gutter);
+  min-height: 19rem;
+  padding-top: 1rem;
+}
+.journey-pinned .journey-entry {
+  padding: 0.5rem 0 0;
+  border-radius: 2px;
+}
+.journey-pinned .journey-entry:nth-child(1) {
+  grid-column: 1 / span 3;
+}
+.journey-pinned .journey-entry:nth-child(2) {
+  grid-column: 4 / span 3;
+}
+.journey-pinned .journey-entry:nth-child(3) {
+  grid-column: 7 / span 2;
+}
+.journey-pinned .journey-entry:nth-child(4) {
+  grid-column: 9 / span 2;
+}
+.journey-pinned .journey-entry:nth-child(5) {
+  grid-column: 11 / span 2;
+}
+/* Faint until the line reaches it. */
+.journey-pinned [data-point] {
+  opacity: 0.15;
+  transition: opacity 0.5s var(--ease-out);
+}
+.journey-pinned [data-point]:is([data-reached], :focus-visible) {
+  opacity: 1;
 }
 /* With a mouse: details on hover or focus. Touch screens always show them. */
-@media (width >= 64rem) and (hover: hover) {
-  .journey-points {
+@media (hover: hover) {
+  .journey-pinned .journey-points {
     opacity: 0;
     translate: 0 6px;
     transition:
       opacity 0.25s,
       translate 0.25s var(--ease-out);
   }
-  .journey-entry:hover .journey-points,
-  .journey-entry:focus-visible .journey-points {
+  .journey-pinned .journey-entry[data-reached]:hover .journey-points,
+  .journey-pinned .journey-entry:focus-visible .journey-points {
     opacity: 1;
     translate: 0 0;
   }
-  .journey-entry:has(.journey-points) h3 {
+  .journey-pinned .journey-entry:has(.journey-points) h3 {
     text-decoration: underline dotted 1px var(--line-strong);
     text-underline-offset: 0.3em;
   }
 }
-.method-step {
+/* How I work: editorial rows. */
+.how-row {
   position: relative;
-  padding: 1.5rem;
-  border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
 }
-.method-arrow {
+.how-line {
   position: absolute;
-  width: 24px;
-  height: 12px;
-  overflow: visible;
-  fill: none;
-  stroke: var(--neon);
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  left: 50%;
-  top: calc(100% + 1.25rem - 6px);
-  translate: -50% 0;
-  rotate: 90deg;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+  transition:
+    scale 0.9s var(--ease-out),
+    background-color 0.25s;
 }
-@media (width >= 48rem) and (max-width: 63.98rem) {
-  .method-step:nth-child(odd) .method-arrow {
-    left: 100%;
-    top: 50%;
-    translate: 0 -50%;
-    rotate: none;
-  }
-  .method-step:nth-child(even) .method-arrow {
-    left: 0;
-    top: calc(100% + 1.25rem - 6px);
-    translate: calc(-50% - 12px) 0;
-    rotate: 135deg;
-  }
+.how-number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-display);
+  line-height: 0.8;
+  letter-spacing: var(--t-display-tr);
+  color: var(--ink);
+  -webkit-text-stroke: 1px var(--line-strong);
+  transition: color 0.6s var(--ease-out);
 }
-@media (width >= 64rem) {
-  .method-arrow {
-    left: 100%;
-    top: 50%;
-    translate: 0 -50%;
-    rotate: none;
+[data-armed] .how-row:not([data-in]) .how-line {
+  scale: 0 1;
+}
+[data-armed] .how-row:not([data-in]) .how-number {
+  color: transparent;
+}
+.how-text {
+  transition: translate 0.35s var(--ease-out);
+}
+@media (hover: hover) {
+  .how-row:hover .how-line {
+    background: var(--neon);
+  }
+  .how-row:hover .how-text {
+    translate: 8px 0;
   }
 }
 .legend {
