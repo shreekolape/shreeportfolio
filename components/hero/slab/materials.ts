@@ -193,6 +193,8 @@ export function createScreenMaterial() {
       uFrom: { value: null as THREE.Texture | null },
       uTo: { value: null as THREE.Texture | null },
       uFromGlass: { value: 1 },
+      uFromFit: { value: new THREE.Vector2(1, 1) },
+      uToFit: { value: new THREE.Vector2(1, 1) },
       uMix: { value: 0 },
       uAlpha: { value: 0 },
       uTime: { value: 0 },
@@ -206,6 +208,8 @@ export function createScreenMaterial() {
       uniform sampler2D uFrom;
       uniform sampler2D uTo;
       uniform float uFromGlass;
+      uniform vec2 uFromFit;
+      uniform vec2 uToFit;
       uniform float uMix;
       uniform float uAlpha;
       uniform float uTime;
@@ -227,8 +231,9 @@ export function createScreenMaterial() {
 
         float line = 1.0 - uMix * 1.06;
         float shown = step(line, vUv.y);
-        vec4 next = texture2D(uTo, vUv);
-        vec4 last = texture2D(uFrom, vUv);
+        // Each image covers the face, centred across and aligned to its top.
+        vec4 next = texture2D(uTo, vec2(0.5 + (vUv.x - 0.5) * uToFit.x, 1.0 - (1.0 - vUv.y) * uToFit.y));
+        vec4 last = texture2D(uFrom, vec2(0.5 + (vUv.x - 0.5) * uFromFit.x, 1.0 - (1.0 - vUv.y) * uFromFit.y));
         float a = mix(uFromGlass > 0.5 ? 0.0 : 1.0, 1.0, shown);
         vec3 color = mix(last.rgb, next.rgb, shown);
         // The scanline: a neon edge with a short trail of scan rows.

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { home } from "@/content/home";
-import { featuredProjects } from "@/content/projects";
 import { AccentText } from "@/components/type/AccentText";
 import { Annotation } from "@/components/type/Annotation";
 import { DimensionLine } from "@/components/type/DimensionLine";
@@ -38,7 +37,7 @@ export function Hero() {
               </div>
               <div data-hero-fade="" className="slab-dimension">
                 <DimensionLine label={slab.width} />
-                <SlabNowShowing prefix={slab.nowShowing} titles={featuredProjects.map((p) => p.title)} />
+                <SlabNowShowing prefix={slab.nowShowing} titles={slab.cycle.map((s) => (s.concept ? `${s.title} · ${slab.concept}` : s.title))} />
               </div>
             </figure>
           </div>

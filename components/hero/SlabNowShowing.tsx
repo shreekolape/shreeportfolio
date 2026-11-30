@@ -3,7 +3,7 @@
 import { useShowing } from "@/lib/slabStore";
 
 /**
- * "NOW SHOWING — VIVIN": the project on the slab's face while it cycles.
+ * "NOW SHOWING — VIVIN" (or "— KOVA · CONCEPT"): what the slab's face shows while it cycles.
  * Decorative (the projects are listed further down); keeps its line height so
  * nothing moves when it appears.
  */

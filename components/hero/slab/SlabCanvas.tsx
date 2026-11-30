@@ -299,8 +299,8 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
     };
   }, [cued, still, compiled, invalidate]);
 
-  // Idle cycling: while the hero is untouched, the face shows each featured
-  // project in turn. The first scroll hands the glass back.
+  // Idle cycling: while the hero is untouched, the face shows each screen in
+  // turn (all of them preloaded). The first scroll hands the glass back.
   useEffect(() => {
     if (!liveNow || still || !inHero || !screens.length) return;
     const u = screenMaterial.uniforms;
@@ -311,6 +311,14 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let tween: gsap.core.Tween | undefined;
+    // Cover the face, top-aligned: the part of each image (0–1) that shows.
+    const fit = (t: THREE.Texture | null, out: THREE.Vector2) => {
+      const img = t?.image as { width?: number; height?: number } | undefined;
+      const plane = u.uPlane.value as THREE.Vector2;
+      if (!img?.width || !img.height || !plane.y) return out.set(1, 1);
+      const k = plane.x / plane.y / (img.width / img.height);
+      return k < 1 ? out.set(k, 1) : out.set(1, 1 / k);
+    };
     const apply = () => {
       u.uMix.value = face.mix;
       u.uAlpha.value = face.alpha;
@@ -343,6 +351,8 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
         u.uFrom.value = index < 0 ? null : textures[index];
         u.uFromGlass.value = index < 0 ? 1 : 0;
         u.uTo.value = texture;
+        fit(index < 0 ? null : textures[index], u.uFromFit.value);
+        fit(texture, u.uToFit.value);
         face.mix = 0;
         face.alpha = 1;
         index = i;
@@ -370,6 +380,7 @@ function Scene({ slot, url, screens, cued, still, onReady }: SlabCanvasProps) {
     };
     running = idle();
     if (running) timer = setTimeout(next, FIRST_SCREEN_MS);
+    screens.forEach((_, i) => load(i).catch(() => {}));
     window.addEventListener("scroll", onState, { passive: true });
     document.addEventListener("visibilitychange", onState);
     return () => {

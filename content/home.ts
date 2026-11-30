@@ -36,8 +36,20 @@ export const home = {
       width: "W 1440",
       /** Mono URL in the slab's browser bar (decorative). */
       url: "shree.dev/live",
-      /** Caption under the slab while it cycles through the featured projects: "{nowShowing} — VIVIN". */
+      /** Caption under the slab while it cycles: "{nowShowing} — VIVIN", or "… — KOVA · {concept}". */
       nowShowing: "Now showing",
+      concept: "Concept",
+      /** The idle cycle on the slab's face, in order: the Lab concepts, then the client projects. */
+      cycle: [
+        { title: "KOVA", src: "/lab/kova/gallery/01-hero.webp", concept: true },
+        { title: "TVACHA", src: "/lab/tvacha/gallery/01-hero.webp", concept: true },
+        { title: "TannaBanna", src: "/lab/tanna-banna/gallery/01-tanna-hero.webp", concept: true },
+        ...["vivin", "mittinav", "christ-tcea", "swamini-foods"].map((slug) => {
+          const p = projects.find((x) => x.slug === slug);
+          if (!p?.cover.src) throw new Error(`slab cycle: no cover for "${slug}"`);
+          return { title: p.title, src: p.cover.src, concept: false };
+        }),
+      ],
       /** Still image (small screens, low-power devices, no WebGL). */
       still: {
         src: "/hero/slab.webp",
