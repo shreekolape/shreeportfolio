@@ -15,6 +15,7 @@ import { site } from "@/content/site";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { appState, ease } from "@/lib/motion";
 import { pageInfo } from "@/lib/sheets";
+import { startSharedZoom } from "@/components/transitions/sharedZoom";
 import { useLenis } from "./SmoothScrollProvider";
 import { useMotionPrefs } from "./MotionPrefsProvider";
 
@@ -22,6 +23,11 @@ type TransitionContextValue = {
   pathname: string;
   /** Cover the screen, then navigate. The only way any internal link should change route. */
   navigate: (href: string) => void;
+  /**
+   * The shared-element variant: `source` (an image's box) zooms into the new
+   * page's `[data-shared-hero]` instead of the curtain. Falls back to navigate().
+   */
+  navigateShared: (href: string, source: HTMLElement, src: string) => void;
 };
 
 const TransitionContext = createContext<TransitionContextValue | null>(null);
@@ -37,7 +43,7 @@ const MOUNT_FALLBACK_MS = 3000;
 /** Fired the instant the curtain starts lifting, for content (e.g. the hero) timed to it. */
 export const TRANSITION_REVEAL_EVENT = "sk:transition-reveal";
 
-type Status = "idle" | "covering" | "waiting";
+type Status = "idle" | "covering" | "waiting" | "shared";
 
 /**
  * Curtain page transitions, in a fixed order: Cover (animate in) → Navigate
@@ -71,6 +77,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const statusRef = useRef<Status>("idle");
   const fallbackTimer = useRef<number | null>(null);
   const prevPathname = useRef(pathname);
+  const shared = useRef<ReturnType<typeof startSharedZoom> | null>(null);
 
   const resetScrollInstant = useCallback(() => {
     lenis?.scrollTo(0, { immediate: true, force: true });
@@ -152,6 +159,47 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     [pathname, reducedMotion, router, clearFallback, reveal, setLabel],
   );
 
+  const endShared = useCallback(() => {
+    clearFallback();
+    shared.current = null;
+    statusRef.current = "idle";
+    appState.sharedHero = null;
+    lenis?.start();
+  }, [clearFallback, lenis]);
+
+  const navigateShared = useCallback(
+    (href: string, source: HTMLElement, src: string) => {
+      const targetPath = href.split(/[?#]/)[0] || "/";
+      if (statusRef.current !== "idle" || targetPath === pathname) return;
+      if (reducedMotion) return navigate(href);
+      try {
+        statusRef.current = "shared";
+        appState.navigated = true;
+        appState.sharedHero = targetPath;
+        lenis?.stop();
+        shared.current = startSharedZoom(source, src, {
+          duration: window.innerWidth < 768 ? 0.6 : 0.9,
+          cover: () => {
+            router.push(href, { scroll: false });
+            clearFallback();
+            fallbackTimer.current = window.setTimeout(() => {
+              if (statusRef.current !== "shared") return;
+              shared.current?.abort();
+              endShared();
+              window.dispatchEvent(new Event(TRANSITION_REVEAL_EVENT));
+            }, MOUNT_FALLBACK_MS);
+          },
+        });
+      } catch {
+        // Anything unexpected: the normal transition.
+        shared.current?.abort();
+        endShared();
+        navigate(href);
+      }
+    },
+    [pathname, reducedMotion, navigate, router, lenis, clearFallback, endShared],
+  );
+
   // The new route's pathname has shown up here. One more rAF so the new tree
   // has actually painted, then reset scroll and reveal.
   useEffect(() => {
@@ -164,6 +212,17 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
     resetScrollInstant();
     ScrollTrigger.refresh();
+
+    if (statusRef.current === "shared" && shared.current) {
+      // The zoom: settle onto the new page's hero (the visible one: hidden pages are kept too).
+      const zoom = shared.current;
+      const id = requestAnimationFrame(() => {
+        const hero = [...document.querySelectorAll<HTMLElement>("[data-shared-hero]")].find((el) => el.offsetParent) ?? null;
+        window.dispatchEvent(new Event(TRANSITION_REVEAL_EVENT));
+        zoom.land(hero, endShared);
+      });
+      return () => cancelAnimationFrame(id);
+    }
 
     if (statusRef.current === "waiting") {
       // Driven by navigate(): the curtain is already fully covering.
@@ -182,7 +241,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     gsap.set(panelRef.current, { yPercent: 0 });
     const id = requestAnimationFrame(() => reveal(true));
     return () => cancelAnimationFrame(id);
-  }, [pathname, reducedMotion, reveal, resetScrollInstant, setLabel]);
+  }, [pathname, reducedMotion, reveal, resetScrollInstant, setLabel, endShared]);
 
   // Prefetch the nav and every featured case study once, so navigation is instant.
   useEffect(() => {
@@ -190,7 +249,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     for (const p of featuredProjects) router.prefetch(`/work/${p.slug}`);
   }, [router]);
 
-  const value = useMemo(() => ({ pathname, navigate }), [pathname, navigate]);
+  const value = useMemo(() => ({ pathname, navigate, navigateShared }), [pathname, navigate, navigateShared]);
 
   return (
     <TransitionContext.Provider value={value}>

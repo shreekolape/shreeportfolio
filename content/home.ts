@@ -70,6 +70,9 @@ export const home = {
     countWord: "projects",
     heading: "Client projects I've worked on",
     link: { label: "See all work →", href: "/work" },
+    /** On each sheet: "Sheet 02.1", and its link chip. */
+    sheetWord: "Sheet",
+    viewCase: "View case",
   },
 
   whatIDo: {

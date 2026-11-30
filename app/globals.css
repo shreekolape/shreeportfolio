@@ -644,95 +644,148 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   translate: -50% -50%;
 }
 
-/* ---- The Reel ---- */
-.reel-stage {
-  position: relative;
-  /* Held inside the content width. */
-  width: min(100% - 2 * var(--pad), var(--content-max));
-  margin-inline: auto;
-  overflow: clip;
-  height: clamp(24rem, 44vw, 42rem);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
+/* ---- Selected Work: the Sheet Stack ---- */
+.sheet-stack {
+  --stack-top: calc(var(--header-h) + 24px);
+  --stack-step: 14px;
+  display: grid;
+  margin-top: 4rem;
 }
-.reel-stage:active {
-  cursor: grabbing;
-}
-.reel-stage:has(a:focus-visible) .reel-box {
-  outline: 2px solid var(--neon);
-  outline-offset: 6px;
-}
-.reel-box {
-  position: relative;
-  aspect-ratio: 16 / 9;
-}
-.reel-chip {
-  position: absolute !important;
-  top: 1rem;
-  right: 1rem;
-  transition: opacity 0.35s;
-}
-/* On the swipe strip, too, the neighbours are tinted into the paper. */
-@media (scripting: enabled) {
-  .reel-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--paper-deep);
-    opacity: 0;
-    transition: opacity 0.5s;
-  }
-  .reel-slide[data-side] .reel-cover::after {
-    opacity: 0.45;
-  }
-}
-/* The swipe strip: each slide is a whole number of columns, centred on them. */
-.reel-strip {
-  --span: 4;
-  --sheet: min(100vw - 2 * var(--pad), var(--content-max));
-  --slide: calc((var(--sheet) + var(--gutter)) / var(--cols) * var(--span) - var(--gutter));
+.stack-sheet {
+  --dim: 0;
+  position: sticky;
+  top: calc(var(--stack-top) + var(--i) * var(--stack-step));
   display: flex;
-  gap: var(--gutter);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 0.5rem calc((100vw - var(--slide)) / 2) 1rem;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  align-items: center;
+  min-height: min(78vh, 760px);
+  margin-bottom: 12vh;
+  padding: clamp(1rem, 2.2vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-deep);
+  will-change: transform;
 }
-.reel-slide {
-  flex: none;
-  width: var(--slide);
-  scroll-snap-align: center;
+.stack-sheet:last-child,
+.sheet-stack > li:last-child .stack-sheet {
+  margin-bottom: 0;
+}
+.stack-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: #000;
+  opacity: calc(var(--dim) * 0.45);
+  pointer-events: none;
+}
+.stack-grid {
+  display: grid;
+  width: 100%;
+  gap: 2rem var(--gutter);
+}
+.stack-text {
+  display: flex;
+  flex-direction: column;
+}
+.stack-numeral {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-display);
+  line-height: 0.8;
+  letter-spacing: var(--t-display-tr);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+}
+.stack-sheet:is(:hover, :focus-visible) .stack-cta {
+  border-color: var(--neon);
+}
+.stack-sheet:focus-visible {
+  outline-offset: 4px;
 }
 @media (width >= 48rem) {
-  .reel-strip {
-    --span: 6;
+  .stack-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+  }
+  .stack-frame {
+    grid-column: 1 / span 7;
+  }
+  .stack-text {
+    grid-column: 8 / span 5;
+    justify-content: space-between;
+    align-self: stretch;
+    padding-block: 0.25rem;
   }
 }
-@media (width >= 64rem) {
-  .reel-strip {
-    --span: 8;
+@media (max-width: 47.98rem) {
+  .sheet-stack {
+    --stack-top: calc(var(--header-h) + 12px);
+  }
+  .stack-sheet {
+    min-height: 0;
+  }
+  .stack-numeral {
+    font-size: var(--t-h2);
   }
 }
-.reel-ticks {
+/* Without motion the sheets are simply listed. */
+@media (prefers-reduced-motion: reduce) {
+  .stack-sheet {
+    position: relative;
+    top: auto;
+    margin-bottom: 3rem;
+  }
+}
+/* A screenshot in a thin browser frame. */
+.browser-frame {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.browser-bar {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 14px;
+  align-items: center;
+  gap: 1rem;
+  height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-bottom: 1px solid var(--line);
 }
-.reel-ticks i {
-  width: 1px;
-  height: 6px;
-  background: var(--line-strong);
-  transition: background-color 0.3s;
+.browser-dots {
+  display: flex;
+  gap: 5px;
 }
-.reel-ticks i[data-major] {
-  height: 14px;
+.browser-dots i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
 }
-.reel-ticks i[data-on] {
-  height: 14px;
-  background: var(--neon);
+.browser-body {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+/* The zoom from a screenshot into a case study. */
+.shared-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+}
+.shared-clone {
+  position: fixed;
+  z-index: 95;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shared-clone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 /* ---- Work: the drawing register ---- */

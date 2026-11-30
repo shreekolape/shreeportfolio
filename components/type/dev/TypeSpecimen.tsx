@@ -80,7 +80,6 @@ function Replay({ label, children }: { label: string; children: (key: number) =>
 function NoteSamples() {
   const a = useRef<HTMLDivElement>(null);
   const b = useRef<HTMLDivElement>(null);
-  const c = useRef<HTMLDivElement>(null);
   return (
     <div className="sheet gap-y-24">
       <div className="col-span-full flex items-center gap-28 lg:col-span-6">
@@ -90,10 +89,6 @@ function NoteSamples() {
       <div className="col-span-full flex flex-col items-center gap-16 lg:col-span-3">
         <div ref={b} className="border border-line-strong p-6 t-mono">Target</div>
         <MarkupNote note={notes.thatsMe} targetRef={b} />
-      </div>
-      <div className="col-span-full flex flex-col items-start gap-16 lg:col-span-3">
-        <div ref={c} className="w-full border border-line-strong p-10 t-mono">Target</div>
-        <MarkupNote note={notes.reel} targetRef={c} className="self-end" />
       </div>
     </div>
   );
@@ -236,7 +231,7 @@ export function TypeSpecimen() {
       </Sheet>
 
       <Sheet index="06" title="Markup notes">
-        <p className="t-small measure mb-8 text-muted">Three on the whole site. Arrows are measured to their target&rsquo;s nearest edge, and again on resize.</p>
+        <p className="t-small measure mb-8 text-muted">Two on the whole site. Arrows are measured to their target&rsquo;s nearest edge, and again on resize.</p>
         <NoteSamples />
       </Sheet>
 

@@ -61,7 +61,7 @@ export type Project = {
   title: string;
   category: string;
   oneLiner: string;
-  /** Plain-language text for the home Reel only: a bold lead-in, then the rest. */
+  /** Plain-language text for the home Selected Work only: a bold lead-in, then the rest. */
   homeBlurb?: { lead: string; body: string };
   tags: ProjectFilter[];
   stack: string[];

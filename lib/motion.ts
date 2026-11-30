@@ -28,5 +28,11 @@ export const stagger = {
  * new page mounts), so a page can tell "arrived by navigation, behind the
  * curtain" from "loaded fresh". Unlike `mounted`, it can't be flipped by
  * React's development double effects.
+ * `sharedHero`: the path a screenshot is zooming into; that page's hero shows
+ * live straight away instead of playing its wireframe wipe.
  */
-export const appState = { mounted: false, navigated: false };
+export const appState: { mounted: boolean; navigated: boolean; sharedHero: string | null } = {
+  mounted: false,
+  navigated: false,
+  sharedHero: null,
+};

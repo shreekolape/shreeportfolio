@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { Project } from "@/content/types";
+import { appState } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/typography";
 
 /**
@@ -29,6 +30,8 @@ export function WireLive({
     () => {
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;
+      // Arrived by zooming this very screenshot in: it is already live.
+      if (trigger === "view" && appState.sharedHero === window.location.pathname) return;
       const live = el.querySelector("[data-live]");
       const scan = el.querySelector("[data-scan]");
       const tl = gsap

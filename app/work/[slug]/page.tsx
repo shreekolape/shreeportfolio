@@ -92,7 +92,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             {project.cover.src && project.wire ? (
               <>
                 <DimensionLine label={L.heroDimensions} className="mb-4" />
-                <DrawingFrame>
+                <DrawingFrame shared>
                   <WireLive project={project} sizes="(min-width: 1504px) 1440px, 100vw" priority />
                   {cs.challenges && <Callouts challenges={cs.challenges} />}
                 </DrawingFrame>
