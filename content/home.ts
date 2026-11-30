@@ -1,6 +1,6 @@
 import { projects } from "./projects";
 import { site } from "./site";
-import { getDemo, lab } from "./lab";
+import { getDemo } from "./lab";
 import type { Media, WhatIDoRow } from "./types";
 
 // Invented concept screen (1600×900, no real brands), labelled "Concept" in the image itself.
@@ -88,70 +88,94 @@ export const home = {
   },
 
   whatIDo: {
-    label: "Services",
-    countWord: "kinds",
-    heading: "Things I can build for you",
+    /** "Things I can build · 10 types": the count comes from the rows. */
+    label: "Things I can build",
+    countWord: "types",
+    /** `*word*` = accent word. */
+    heading: "Things I can build for *you*",
     comingSoon: "Coming soon",
-    /** Tag on cards whose proof is a Lab concept, so it is never mistaken for client work. */
-    conceptDemo: lab.concept,
-    controls: { previous: "Previous", next: "Next", hint: "Drag or use ← →" },
+    /** What backs a row: a Lab concept or client work. */
+    tags: { concept: "Concept", client: "Client" },
     rows: [
       {
         title: "Cafés & Restaurants",
+        accent: "Restaurants",
+        tag: "concept",
+        source: "KOVA (concept)",
         body: "Menus that make people hungry, with table bookings and orders straight to WhatsApp.",
         proof: { label: "See KOVA concept →", href: "/lab/kova" },
         mockup: demoShot("kova", "01-hero"),
-        conceptDemo: true,
       },
       {
         title: "Magazines & Blogs",
+        accent: "Blogs",
+        source: "concept mockup",
         body: "Editorial sites with bold layouts, categories and an easy CMS so you can publish without me.",
         mockup: concept("magazine", "Concept magazine homepage with a cover story and categories"),
       },
       {
         title: "Online Stores & D2C Brands",
+        accent: "D2C Brands",
+        tag: "concept",
+        source: "TannaBanna (concept)",
         body: "Product pages, carts, payments and shipping, built around how your customers actually shop.",
         proof: { label: "See TannaBanna concept →", href: "/lab/tanna-banna" },
         mockup: demoShot("tanna-banna", "01-tanna-hero"),
-        conceptDemo: true,
       },
       {
         title: "Startup & Product Launches",
+        accent: "Product Launches",
+        source: "concept mockup",
         body: "Landing pages that explain your idea in one scroll and collect sign-ups.",
         mockup: concept("startup", "Concept startup landing page with a waitlist sign-up"),
       },
       {
         title: "Clinics & Local Businesses",
+        accent: "Local Businesses",
+        tag: "concept",
+        source: "TVACHA (concept)",
         body: "Services, timings, location and booking enquiries, simple and trustworthy.",
         proof: { label: "See TVACHA concept →", href: "/lab/tvacha" },
         mockup: demoShot("tvacha", "01-hero"),
-        conceptDemo: true,
       },
       {
         title: "Business Dashboards",
+        accent: "Dashboards",
+        tag: "client",
+        source: "VIVIN",
         body: "Custom admin panels for products, orders, imports and reports.",
         proof: { label: "See VIVIN →", href: "/work/vivin" },
         mockup: projectCover("vivin"),
       },
       {
         title: "B2B & Wholesale Catalogues",
+        accent: "Wholesale",
+        tag: "client",
+        source: "VIVIN",
         body: "Large product catalogues with categories, bulk pricing, quantity rules and downloadable PDF catalogues.",
         proof: { label: "See VIVIN →", href: "/work/vivin" },
         mockup: projectCover("vivin"),
       },
       {
         title: "NGOs & Impact Projects",
+        accent: "Impact",
+        tag: "client",
+        source: "MittiNav",
         body: "Sites that explain your mission, show your work on the ground and make it easy for people to get involved.",
         proof: { label: "See MittiNav →", href: "/work/mittinav" },
         mockup: projectCover("mittinav"),
       },
       {
         title: "Real Estate & Property Listings",
+        accent: "Property Listings",
+        source: "concept mockup",
         body: "Filterable property listings with photo galleries and an enquiry form for every property.",
         mockup: concept("realestate", "Concept property listings page with filters"),
       },
       {
         title: "AI Agents for Business",
+        accent: "Business",
+        source: "coming soon",
         body: "Assistants that answer customer questions from your own content, qualify leads and handle routine tasks, so your team can focus on the work that matters.",
         mockup: concept("assistant", "Concept AI assistant chatting with a customer on a business website"),
         comingSoon: true,

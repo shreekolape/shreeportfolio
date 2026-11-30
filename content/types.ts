@@ -108,12 +108,16 @@ export type SkillTier = {
 
 export type WhatIDoRow = {
   title: string;
+  /** The word (or words) of the title set in Instrument Serif Italic while the row is active. */
+  accent: string;
   body: string;
+  /** Tag chip for rows backed by a Lab concept or client work. */
+  tag?: "concept" | "client";
+  /** End of the preview caption: "KOVA (concept)", "VIVIN", "concept mockup" or "coming soon". */
+  source: string;
   /** Link for the rows backed by a case study or a Lab concept. */
   proof?: { label: string; href: string };
-  /** Shown on the 3D monitor (desktop) or inline (mobile) on hover/focus. */
+  /** The preview image (desktop) or the opened row's image (smaller screens). */
   mockup: Media;
-  /** The proof is a Lab concept, not client work: tagged as one. */
-  conceptDemo?: boolean;
   comingSoon?: boolean;
 };

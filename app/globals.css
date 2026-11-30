@@ -1321,225 +1321,149 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   object-fit: cover;
 }
 
-/* ---- The Dial ---- */
-.dial {
-  width: min(100% - 2 * var(--pad), var(--content-max));
-  margin-inline: auto;
-  --card: calc((min(100vw - 2 * var(--pad), var(--content-max)) + var(--gutter)) / 12 * 4 - var(--gutter));
-  --card-h: 32rem;
-  --r: calc(var(--card) * 3.9);
-  --top: 2rem;
+/* ---- Things I can build: the editorial index ---- */
+.service-index {
+  display: grid;
+  gap: 2rem var(--gutter);
+  margin-top: 4rem;
+}
+.index-list {
+  border-bottom: 1px solid var(--line);
+}
+.index-row {
   position: relative;
-  height: 43rem;
-  /* clip, not hidden: focusing a far card must not scroll the dial sideways. */
-  overflow: clip;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(#000 80%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(#000 80%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  mask-composite: intersect;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.2s;
 }
-.dial:active {
-  cursor: grabbing;
+.index-row[data-on],
+.index-row[data-on] + .index-row {
+  border-top-color: var(--line-strong);
 }
-.dial:focus-visible {
-  outline-offset: -4px;
+.index-list:has(> .index-row:last-child[data-on]) {
+  border-bottom-color: var(--line-strong);
 }
-.dial .dial-card {
-  position: absolute;
-  top: var(--top);
-  left: calc(50% - var(--card) / 2);
-  width: var(--card);
-  height: var(--card-h);
-  transform: rotate(var(--a, 0deg));
-  transform-origin: 50% calc(50% + var(--r));
-  transition: opacity 0.3s;
-}
-.dial .dial-card[data-on] {
-  z-index: 1;
-}
-/* Side cards: three quarters of the size, and dimmed. */
-.dial .dial-face {
-  position: relative;
-  height: 100%;
-  padding: 1.25rem;
-  border: 1px solid var(--line-strong);
-  opacity: 0.5;
-  scale: 0.75;
-  transition:
-    scale 0.45s var(--ease-out),
-    background-color 0.3s,
-    border-color 0.3s,
-    opacity 0.3s;
-}
-.dial .dial-card[data-on] .dial-face {
-  border-color: var(--neon);
-  background: var(--paper-deep);
-  opacity: 1;
-  scale: 1;
-}
-.dial .dial-card:not([data-on]) .dial-title,
-.dial .dial-card:not([data-on]) .dial-button {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dial .dial-card[data-far] {
-  opacity: 0;
-  pointer-events: none;
-}
-.dial-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 1.875rem;
-  margin-bottom: 0.5rem;
-}
-.dial-number {
-  color: var(--muted);
-}
-.dial .dial-tag {
-  transition: opacity 0.3s;
-}
-.dial .dial-card:not([data-on]) .dial-tag {
-  opacity: 0;
-}
-.dial-media {
-  position: relative;
-}
-.dial-cross {
-  display: none;
-}
-.dial .dial-media > :first-child {
-  transition: opacity 0.35s;
-}
-.dial .dial-card:not([data-on]) .dial-media > :first-child {
-  opacity: 0;
-}
-.dial .dial-cross {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 1px solid var(--line-strong);
-  fill: none;
-  stroke: var(--line-strong);
-  transition: opacity 0.35s;
-}
-.dial .dial-card[data-on] .dial-cross {
-  opacity: 0;
-}
-.dial .dial-copy {
-  transition: opacity 0.3s;
-}
-.dial .dial-card:not([data-on]) .dial-copy {
-  opacity: 0;
-}
-.dial .dial-card:not([data-on]) .dial-copy a {
-  visibility: hidden;
-}
-.dial-card[data-soon] .dial-media,
-.dial-card[data-soon] h3,
-.dial-card[data-soon] .dial-copy > p {
-  opacity: 0.65;
-}
-.dial-button {
-  text-align: left;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: inherit;
-}
-.dial-button::after {
+/* The neon tick on the active row's left edge. */
+.index-row::before {
   content: "";
   position: absolute;
-  inset: 0;
-}
-.dial-button:focus-visible {
-  outline: none;
-}
-.dial-button:focus-visible::after {
-  outline: 2px solid var(--neon);
-}
-/* The protractor, concentric with the cards and turning with them. */
-.dial-disc {
-  --rp: calc(var(--r) - var(--card-h) / 2 - 3rem);
-  position: absolute;
-  left: 50%;
-  top: calc(var(--top) + var(--card-h) / 2 + var(--r));
-  width: calc(var(--rp) * 2);
-  height: calc(var(--rp) * 2);
-  margin: calc(var(--rp) * -1) 0 0 calc(var(--rp) * -1);
-  transform: rotate(var(--a, 0deg));
-  pointer-events: none;
-}
-.dial-pointer {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--top) + var(--card-h) + 0.75rem);
-  width: 1px;
-  height: 2.25rem;
+  inset-block: -1px;
+  left: 0;
+  width: 2px;
   background: var(--neon);
-  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
-/* The control bar, centred under the dial. */
-.dial-bar {
+.index-row[data-on]::before {
+  opacity: 1;
+}
+.index-head {
   display: grid;
-  justify-items: center;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  padding-inline: var(--pad);
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1rem;
+  width: 100%;
+  padding: 28px 0 0 1rem;
+  text-align: left;
+  cursor: default;
 }
-.dial-progress {
-  width: 14rem;
-  height: 1px;
-  background: var(--line-strong);
+.index-number {
+  color: var(--muted);
+  transition: color 0.2s;
 }
-.dial-progress span {
-  display: block;
-  height: 100%;
-  background: var(--neon);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease-out);
+.index-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--t-h3);
+  line-height: var(--t-h3-lh);
+  letter-spacing: var(--t-h3-tr);
+  transition: translate 0.2s var(--ease-out);
 }
-.dial-hint {
-  transition: opacity 0.6s;
+.index-row[data-on] .index-number {
+  color: var(--ink);
 }
-.dial-flat .dial-list {
+.index-row[data-on] .index-title {
+  translate: 8px 0;
+}
+.index-row[data-on] .index-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.index-row[data-soon] :is(.index-title, .index-number, .index-body > p) {
+  opacity: 0.7;
+}
+.index-body {
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 3.5rem var(--gutter);
-  max-width: calc(var(--content-max) + 2 * var(--pad));
-  margin-inline: auto;
-  padding-inline: var(--pad);
+  justify-items: start;
+  gap: 1rem;
+  padding: 0.5rem 0 28px calc(4rem + 1rem);
 }
-.dial-flat .dial-card {
-  grid-column: span 4;
+.index-shot {
+  display: none;
 }
-@media (max-width: 63.98rem) and (prefers-reduced-motion: no-preference) {
-  .dial-flat .dial-list {
-    --slide: calc((100vw - 2 * var(--pad) + var(--gutter)) / var(--cols) * 4 - var(--gutter));
-    display: flex;
-    gap: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    padding: 0.5rem calc((100vw - var(--slide)) / 2) 2rem;
+.index-preview {
+  display: none;
+}
+/* Desktop: the list in columns 1–7, the sticky preview in 8–12. */
+@media (width >= 64rem) {
+  .service-index {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
   }
-  .dial-flat .dial-card {
-    flex: none;
-    width: var(--slide);
-    padding: 1.25rem;
-    border: 1px solid var(--line-strong);
-    background: var(--paper-deep);
-    scroll-snap-align: center;
-    transform-origin: 50% 100%;
+  .index-list {
+    grid-column: 1 / span 7;
+  }
+  .index-preview {
+    grid-column: 8 / span 5;
+    position: sticky;
+    top: var(--header-h);
+    display: flex;
+    align-items: center;
+    height: calc(100svh - var(--header-h));
+  }
+  .index-figure {
+    width: 100%;
+  }
+  /* The proof link keeps its place, and fades in on the active row. */
+  .index-proof {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+  .index-row[data-on] .index-proof {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s;
+  }
+}
+.index-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.index-image[data-on] {
+  opacity: 1;
+}
+/* Smaller screens: an accordion (only once JavaScript can open it). */
+@media (max-width: 63.98rem) {
+  .index-head {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    padding: 1.25rem 0 1.25rem 0.75rem;
+    cursor: pointer;
+  }
+  .index-body {
+    padding: 0 0 1.75rem 0.75rem;
+  }
+  .index-shot {
+    display: block;
+    width: 100%;
+  }
+  [data-ready] .index-row:not([data-on]) .index-body {
+    display: none;
   }
 }
 
