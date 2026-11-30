@@ -64,7 +64,7 @@ export const site = {
 
   footer: {
     /** `*word*` = accent word. */
-    heading: "Let's build it *live*.",
+    heading: "Let's build it *sharp*.",
     cta: { label: "Start a brief", href: "/contact" },
     /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */
     madeBy: "Designed & built by",
@@ -84,8 +84,8 @@ export const site = {
       resume: "Résumé",
       resumeValue: "Download PDF ↓",
     },
-    /** Base row: "© 2026 · SHEET 01 · REV 2026-11-30 · LIVE". The sheet comes from lib/sheets.ts; rev is the build date. */
-    base: { sheet: "Sheet", rev: "Rev", live: "Live" },
+    /** Base row: "© 2026 · Pune, IN". */
+    base: { place: "Pune, IN" },
     backToTop: "Back to top ↑",
   },
 

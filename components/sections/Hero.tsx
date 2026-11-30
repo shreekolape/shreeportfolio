@@ -1,58 +1,50 @@
-import Image from "next/image";
 import { home } from "@/content/home";
 import { AccentText } from "@/components/type/AccentText";
-import { Annotation } from "@/components/type/Annotation";
-import { DimensionLine } from "@/components/type/DimensionLine";
 import { HeroName } from "@/components/hero/HeroName";
-import { SlabNowShowing } from "@/components/hero/SlabNowShowing";
+import { Slab } from "@/components/hero/Slab";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { HeroReveal } from "./HeroReveal";
 
 /**
- * Home hero, "The Slab": the giant name with a floating glass browser window
- * over it (the name refracts through the glass), the positioning line, and
- * blueprint annotations. Every word is server-rendered; the slab is extra
- * (see SlabStage, which mounts it into `data-slab-slot`).
+ * Home hero: the giant name with the Slab floating over it, then the role
+ * line, a plain availability sentence and the two buttons. Every word is
+ * server-rendered, and the Slab's first screen paints with the page.
  */
 export function Hero() {
-  const { name, line, scrollHint, slab } = home.hero;
+  const { name, line, availability, primary, secondary, slab } = home.hero;
+  const screens = slab.cycle.map((s) => ({ src: s.src, alt: s.alt, host: s.host, caption: s.concept ? `${s.title} · ${slab.concept}` : s.title }));
 
   return (
-    <section aria-labelledby="hero-heading" className="hero relative isolate overflow-hidden">
-      <div className="wrap relative z-0 flex min-h-[100svh] flex-col justify-end pb-10 pt-[calc(var(--header-h)+3rem)] sm:pb-14">
+    <section aria-labelledby="hero-heading" className="hero relative isolate">
+      <div className="wrap relative flex min-h-[100svh] flex-col justify-center pb-12 pt-[calc(var(--header-h)+2rem)]">
         <HeroReveal>
           <div className="hero-stage sheet">
             <HeroName name={name} />
-
-            {/* The slab's footprint, on the columns: the 3D slab is fitted to it, the still image fills it. */}
-            <figure data-slab-box="" className="slab-box">
-              <figcaption data-hero-fade="" className="slab-caption">
-                <Annotation text={slab.figure} />
-              </figcaption>
-              <div className="slab-still">
-                <Image src={slab.still.src} alt={slab.still.alt} fill priority sizes="(min-width: 768px) 40vw, 100vw" className="object-contain" />
-              </div>
-              <div data-hero-fade="" className="slab-dimension">
-                <DimensionLine label={slab.width} />
-                <SlabNowShowing prefix={slab.nowShowing} titles={slab.cycle.map((s) => (s.concept ? `${s.title} · ${slab.concept}` : s.title))} />
-              </div>
-            </figure>
+            <div className="slab-box">
+              <Slab screens={screens} nowShowing={slab.nowShowing} sheet={slab.sheet} />
+            </div>
           </div>
 
-          <div className="sheet mt-16 md:mt-28">
-            <p data-hero-fade="" className="t-lead col-span-full text-ink md:col-span-5">
-              <AccentText text={line} />
-            </p>
+          <div className="sheet hero-copy">
+            <div className="col-span-full md:col-span-6 lg:col-span-5">
+              <p data-hero-fade="" className="hero-line">
+                <AccentText text={line} />
+              </p>
+              <p data-hero-fade="" className="mt-4 text-ink-2">
+                {availability}
+              </p>
+              <div data-hero-fade="" className="mt-8 flex flex-wrap gap-3">
+                <TransitionLink href={primary.href} data-sound="" className="cta">
+                  <span className="cta-label">{primary.label}</span>
+                </TransitionLink>
+                <a href={secondary.href} className="btn-line">
+                  {secondary.label}
+                </a>
+              </div>
+            </div>
           </div>
-          <p data-hero-fade="" aria-hidden="true" className="t-mono mt-12 text-muted">
-            <span className="inline-block [animation:hint-bob_2.4s_ease-in-out_infinite]">{scrollHint}</span>
-          </p>
         </HeroReveal>
       </div>
-
-      <div data-slab-slot="hero" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" />
-      <noscript>
-        <style>{".slab-still{display:block}"}</style>
-      </noscript>
     </section>
   );
 }

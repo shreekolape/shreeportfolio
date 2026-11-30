@@ -1,35 +1,32 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { contact as contactPage } from "@/content/contact";
 import { site } from "@/content/site";
-import { pageInfo } from "@/lib/sheets";
-import { formatPuneClock } from "@/lib/time";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
+import { BladeEdge } from "@/components/blade/BladeEdge";
+import { TextRise } from "@/components/type/TextRise";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { StatusLine } from "@/components/ui/StatusLine";
-import { OutlineFill } from "@/components/type/OutlineFill";
 import { Wordmark } from "./Wordmark";
-import { BladeEdge } from "@/components/blade/BladeEdge";
 
-/** Build date, set in next.config.ts: the drawing's revision. */
+/** Build date, set in next.config.ts. */
 const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
 const YEAR = REV.slice(0, 4) || String(new Date().getFullYear());
 
 /**
- * Shared footer, on every page, laid out like a drawing's title block: the
- * call to action beside a ruled info table, the wordmark, and a base row.
+ * Shared footer, on every page: an ink band under a blade edge, laid out like
+ * a drawing's title block: the call to action beside a ruled contact table,
+ * the wordmark, and a base row.
  */
 export function Footer() {
   const { footer } = site;
   const pathname = usePathname();
   const lenis = useLenis();
   if (pathname.startsWith("/dev")) return null;
-  const { sheet } = pageInfo(pathname);
 
   const toTop = () => {
     const instant = prefersReducedMotion();
@@ -40,26 +37,23 @@ export function Footer() {
   return (
     <footer data-band="ink" className="site-footer band-guides">
       <BladeEdge />
-      <FooterGrid />
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
           <div className="col-span-full lg:col-span-7">
-            <OutlineFill id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading font-medium" />
-            <div className="mt-10">
-              <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} className="cta-std" />
+            <TextRise id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading" />
+            <div className="mt-8">
+              <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} />
             </div>
-            <div data-reveal="" className="mt-8">
-              <StatusLine className="[&_time]:text-muted" />
-            </div>
+            <StatusLine className="footer-status mt-6" />
           </div>
-          <InfoTable />
+          <ContactTable />
         </section>
 
         <Wordmark />
 
-        <div className="footer-base">
-          <p className="t-mono text-muted">
-            © {YEAR} · {footer.base.sheet} {sheet ?? "—"} · {footer.base.rev} {REV} · {footer.base.live}
+        <div className="footer-base t-mono">
+          <p>
+            © {YEAR} · {footer.base.place}
           </p>
           <button type="button" onClick={toTop} data-sound="" className="footer-top t-mono">
             {footer.backToTop}
@@ -70,13 +64,12 @@ export function Footer() {
   );
 }
 
-/** The ruled info table, like a title block's cells: label left, value right. */
-function InfoTable() {
+/** The ruled contact table, like a title block's cells: label left, value right. */
+function ContactTable() {
   const { footer, contact } = site;
   const t = footer.info;
-  const time = usePuneTime();
   return (
-    <div className="info-table col-span-full lg:col-span-4 lg:col-start-9">
+    <div className="info-table col-span-full lg:col-span-5 lg:col-start-8">
       {[
         ["0%", "0%"],
         ["100%", "0%"],
@@ -93,16 +86,6 @@ function InfoTable() {
               {footer.emailLinkLabel}
             </SmartLink>
             <CopyEmailButton email={contact.email} ariaLabel={footer.copyEmailAriaLabel} copiedLabel={footer.copiedLabel} />
-          </dd>
-        </div>
-        <div className="info-row">
-          <dt>{t.availability}</dt>
-          <dd>{t.availabilityValue}</dd>
-        </div>
-        <div className="info-row">
-          <dt>{t.localTime}</dt>
-          <dd className="tabular-nums" suppressHydrationWarning>
-            {t.localTimePlace} · {time}
           </dd>
         </div>
         <div className="info-row">
@@ -127,36 +110,6 @@ function InfoTable() {
           </dd>
         </div>
       </dl>
-    </div>
-  );
-}
-
-/** "14:05" in Pune, kept live; "--:--" until the browser has the time. */
-function usePuneTime(): string {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    const first = requestAnimationFrame(tick);
-    const id = window.setInterval(tick, 10_000);
-    return () => {
-      cancelAnimationFrame(first);
-      window.clearInterval(id);
-    };
-  }, []);
-  return now ? formatPuneClock(now) : "--:--";
-}
-
-/** The blueprint grid inside the panel, at half its usual strength. */
-function FooterGrid() {
-  return (
-    <div aria-hidden="true" className="footer-grid">
-      <div className="wrap h-full">
-        <div className="sheet cols-only h-full">
-          {Array.from({ length: 12 }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

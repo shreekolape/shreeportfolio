@@ -2,29 +2,22 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { Hero } from "@/components/sections/Hero";
-import { Statement } from "@/components/sections/Statement";
-import { TheBuild } from "@/components/build/TheBuild";
+import { ProofStrip } from "@/components/sections/ProofStrip";
+import { CutZone } from "@/components/sections/CutZone";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Lab } from "@/components/sections/Lab";
 import { WhatIDo } from "@/components/sections/WhatIDo";
-import { SlabStage } from "@/components/hero/SlabStage";
-import { home } from "@/content/home";
 
 export const metadata: Metadata = pageMetadata({ description: site.pitch, path: "/" });
 
-// The slab's face cycles through these while the hero is idle.
-const screens = home.hero.slab.cycle.map((s) => s.src);
-
+/** Hero (paper) → proof strip → Selected Work (paper) → the Lab (ink, cutting over Work) → Services (paper) → footer (ink). */
 export default function Home() {
   return (
     <>
       <Hero />
-      <Statement />
-      <TheBuild />
-      <SelectedWork />
-      <Lab />
+      <ProofStrip />
+      <CutZone work={<SelectedWork />} lab={<Lab />} />
       <WhatIDo />
-      <SlabStage url={home.hero.slab.url} screens={screens} />
     </>
   );
 }

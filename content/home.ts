@@ -1,6 +1,6 @@
 import { projects } from "./projects";
 import { site } from "./site";
-import { getDemo } from "./lab";
+import { getDemo, lab } from "./lab";
 import type { Media, WhatIDoRow } from "./types";
 
 // Invented concept screen (1600×900, no real brands), labelled "Concept" in the image itself.
@@ -26,37 +26,43 @@ export const home = {
   hero: {
     name: site.name,
     pitch: site.pitch,
-    /** Live Blueprint positioning line (`*word*` = accent word). */
-    line: "I build websites, and the *systems* behind them, for *real* businesses.",
+    /** The role line under the name (`*word*` = the one serif italic word). */
+    line: "I build websites, and the *systems* behind them, for real businesses.",
+    /** A plain sentence, never a dot-and-label kicker. */
+    availability: "Available for freelance projects from Pune.",
+    primary: { label: "Start a brief →", href: "/contact" },
+    secondary: { label: "See the work", href: "#work" },
+    /** Used by the share image. */
     smallLine: "Computer Engineering · Savitribai Phule Pune University · 2027",
-    scrollHint: "Scroll to brief ↓",
-    /** The Slab: the hero's glass browser window. */
+    /** The Slab: an ink device floating over the name. */
     slab: {
-      figure: "FIG. 01 — THE SLAB",
-      width: "W 1440",
-      /** Mono URL in the slab's browser bar (decorative). */
-      url: "shree.dev/live",
-      /** Caption under the slab while it cycles: "{nowShowing} — VIVIN", or "… — KOVA · {concept}". */
+      /** Caption under the slab: "NOW SHOWING · KOVA · CONCEPT", with "SHEET 01" at the right. */
       nowShowing: "Now showing",
       concept: "Concept",
-      /** The idle cycle on the slab's face, in order: the Lab concepts, then the client projects. */
+      sheet: "Sheet 01",
+      /** The idle cycle on the slab's screen, in order: the Lab concepts, then the client projects. */
       cycle: [
-        { title: "KOVA", src: "/lab/kova/gallery/01-hero.webp", concept: true },
-        { title: "TVACHA", src: "/lab/tvacha/gallery/01-hero.webp", concept: true },
-        { title: "TannaBanna", src: "/lab/tanna-banna/gallery/01-tanna-hero.webp", concept: true },
+        ...(["kova", "tvacha", "tanna-banna"] as const).map((slug) => {
+          const d = getDemo(slug);
+          if (!d) throw new Error(`slab cycle: no concept "${slug}"`);
+          const file = slug === "tanna-banna" ? "01-tanna-hero" : "01-hero";
+          return { title: d.name.split(" ")[0], src: `/lab/${slug}/gallery/${file}.webp`, alt: `${d.name}, concept site`, host: lab.concept, concept: true };
+        }),
         ...["vivin", "mittinav", "christ-tcea", "swamini-foods"].map((slug) => {
           const p = projects.find((x) => x.slug === slug);
           if (!p?.cover.src) throw new Error(`slab cycle: no cover for "${slug}"`);
-          return { title: p.title, src: p.cover.src, concept: false };
+          return { title: p.title, src: p.cover.src, alt: p.cover.alt, host: p.liveUrl ? new URL(p.liveUrl).hostname.replace(/^www\./, "") : "", concept: false };
         }),
       ],
-      /** Still image (small screens, low-power devices, no WebGL). */
-      still: {
-        src: "/hero/slab.webp",
-        alt: "The Slab: a glass browser window floating on blueprint paper, with the name Shree Kolape refracted through it.",
-      },
     },
   },
+
+  /** The proof strip under the hero: numbers in ink, words muted. */
+  proof: [
+    { value: String(projects.filter((p) => p.featured).length), label: "client sites" },
+    { value: String(lab.demos.length), label: "concept demos" },
+    { value: "2,000+", label: "products on VIVIN" },
+  ],
 
   /**
    * Annotated statement, directly after the hero: one block where each mono

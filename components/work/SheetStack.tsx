@@ -13,12 +13,13 @@ import { usePageTransition } from "@/providers/TransitionProvider";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { BrowserFrame, hostname } from "@/components/ui/BrowserFrame";
 import { Chip } from "@/components/ui/Chip";
+import { CutReveal } from "@/components/blade/CutReveal";
 
 /**
- * Selected Work as a stack of drawing sheets. Each sheet is sticky a little
+ * Selected Work as a stack of sheets on paper. Each sheet is sticky a little
  * lower than the one before, so their top edges pile up; as the next one slides
- * over, the one under it shrinks and dims with the scroll. Clicking a sheet
- * zooms its screenshot into the case study. Without motion, and without
+ * over, the one under it shrinks and dims with the scroll. Screenshots are cut
+ * open as they arrive. Clicking a sheet zooms its screenshot into the case study. Without motion, and without
  * JavaScript, the sheets are simply listed.
  */
 export function SheetStack({ projects }: { projects: readonly Project[] }) {
@@ -88,46 +89,32 @@ export function SheetStack({ projects }: { projects: readonly Project[] }) {
               className="stack-sheet"
               style={{ "--i": i } as CSSProperties}
             >
-              {[
-                ["0%", "0%"],
-                ["100%", "0%"],
-                ["0%", "100%"],
-                ["100%", "100%"],
-              ].map(([left, top]) => (
-                <span key={left + top} aria-hidden="true" className="reg-mark frame-mark" style={{ left, top }} />
-              ))}
               <span aria-hidden="true" className="stack-dim" />
               <div className="stack-grid">
                 <BrowserFrame host={hostname(p.liveUrl)} className="stack-frame">
                   {p.cover.src && (
-                    <Image src={p.cover.src} alt={p.cover.alt} fill sizes="(min-width: 768px) 55vw, 90vw" className="object-cover object-top" />
+                    <CutReveal className="absolute inset-0">
+                      <Image src={p.cover.src} alt={p.cover.alt} fill sizes="(min-width: 768px) 55vw, 90vw" className="object-cover object-top" />
+                    </CutReveal>
                   )}
                 </BrowserFrame>
                 <div className="stack-text">
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="t-mono text-muted">
-                        {t.sheetWord} {projectSheet(p.slug)}
-                      </p>
-                      <span aria-hidden="true" className="stack-numeral">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3 className="t-h2 mt-4 font-medium">{p.title}</h3>
-                    <p className="t-mono mt-3 text-muted">{p.category}</p>
-                    <p className="mt-6 text-muted">
-                      {p.homeBlurb ? (
-                        <>
-                          <strong className="font-semibold text-ink">{p.homeBlurb.lead}</strong> {p.homeBlurb.body}
-                        </>
-                      ) : (
-                        p.oneLiner
-                      )}
-                    </p>
-                  </div>
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <p className="t-mono text-muted">
+                    {t.sheetWord} {projectSheet(p.slug)} · {p.category}
+                  </p>
+                  <h3 className="stack-title">{p.title}</h3>
+                  <p className="mt-4 text-ink-2">
+                    {p.homeBlurb ? (
+                      <>
+                        <strong className="font-medium text-ink">{p.homeBlurb.lead}</strong> {p.homeBlurb.body}
+                      </>
+                    ) : (
+                      p.oneLiner
+                    )}
+                  </p>
+                  <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                     <Chip variant="status" live={isLive(p)} label={statusWord(p)} />
-                    <Chip variant="status" label={t.viewCase} className="chip-link stack-cta" />
+                    <span className="text-link">{t.viewCase} →</span>
                   </div>
                 </div>
               </div>

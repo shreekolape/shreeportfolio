@@ -8,7 +8,7 @@ import { ServiceIndex } from "./ServiceIndex";
 export function WhatIDo() {
   const { label, countWord, heading, rows } = home.whatIDo;
   return (
-    <section aria-labelledby="what-i-do-heading">
+    <section aria-labelledby="what-i-do-heading" className="services">
       <SectionRule />
       <div className="wrap section-y">
         <SectionHead id="what-i-do-heading" index="03" label={label} title={heading} count={countLabel(rows.length, countWord)} />

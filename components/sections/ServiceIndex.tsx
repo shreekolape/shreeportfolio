@@ -8,21 +8,11 @@ import { caseStudyLabels as L } from "@/content/labels";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BrowserFrame } from "@/components/ui/BrowserFrame";
 import { Chip } from "@/components/ui/Chip";
+import { CutReveal } from "@/components/blade/CutReveal";
 
 const pad = (i: number) => String(i + 1).padStart(2, "0");
-
-/** The title with its one designated word set in Instrument Serif Italic while the row is active. */
-function Title({ row }: { row: WhatIDoRow }) {
-  const i = row.title.lastIndexOf(row.accent);
-  if (i < 0) return row.title;
-  return (
-    <>
-      {row.title.slice(0, i)}
-      <span className="index-accent">{row.accent}</span>
-      {row.title.slice(i + row.accent.length)}
-    </>
-  );
-}
+/** "03.1": the services are section 03 on the home page. */
+const num = (i: number) => `03.${i + 1}`;
 
 function Shot({ row, sizes }: { row: WhatIDoRow; sizes: string }) {
   return row.mockup.src ? <Image src={row.mockup.src} alt={row.mockup.alt} fill sizes={sizes} className="object-cover object-top" /> : null;
@@ -74,12 +64,13 @@ export function ServiceIndex() {
                   onClick={() => !desktop && setOpen((o) => (o === i ? null : i))}
                 >
                   <span aria-hidden="true" className="t-mono index-number">
-                    {pad(i)}
+                    {num(i)}
                   </span>
-                  <span className="index-title">
-                    <Title row={row} />
-                  </span>
+                  <span className="index-title">{row.title}</span>
                   {tag(row)}
+                  <span aria-hidden="true" className="index-arrow">
+                    →
+                  </span>
                 </button>
               </h3>
               <div id={`service-${i}`} className="index-body">
@@ -101,11 +92,15 @@ export function ServiceIndex() {
         <figure className="index-figure">
           <div className="relative">
             <BrowserFrame>
-              {rows.map((row, i) => (
-                <div key={row.title} className="index-image" data-on={i === active ? "" : undefined}>
-                  <Shot row={row} sizes="40vw" />
+              <CutReveal fast cue={active} className="absolute inset-0">
+                <div className="absolute inset-0">
+                  {rows.map((row, i) => (
+                    <div key={row.title} className="index-image" data-on={i === active ? "" : undefined}>
+                      <Shot row={row} sizes="40vw" />
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </CutReveal>
             </BrowserFrame>
             {[
               ["0%", "0%"],

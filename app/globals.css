@@ -381,10 +381,13 @@ a:focus-visible > .star {
   }
 }
 
-/* Image cut: a straight wipe from the left with a chrome line riding the edge. */
-.cut {
-  position: relative;
-  overflow: hidden;
+/* Image cut: a straight wipe from the left with a chrome line riding the edge.
+   (In a layer, so a caller's position utility, like "absolute inset-0", wins.) */
+@layer components {
+  .cut {
+    position: relative;
+    overflow: hidden;
+  }
 }
 .cut[data-armed] > :first-child {
   clip-path: inset(0 100% 0 0);
@@ -745,255 +748,205 @@ a:focus-visible > .star {
   text-transform: uppercase;
 }
 
-/* The Slab's footprint in the hero. Small screens: the still image below the
-   name. From 768px: over the name, on the columns (the 3D slab is fitted to it). */
-.slab-box {
+/* ---- Home hero: the name, with the Slab floating over it ---- */
+.hero {
+  overflow-x: clip;
+}
+.hero-stage > * {
+  grid-row: 1;
+}
+.hero-name {
   position: relative;
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 10;
-  margin-top: 3.5rem;
+  z-index: 0;
+  align-self: center;
 }
-.slab-caption {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 0.75rem;
-}
-.slab-dimension {
-  position: absolute;
-  top: 100%;
-  inset-inline: 0;
-  margin-top: 1rem;
-}
-/* The still shows on small screens, on desktops without the live slab
-   (html[data-slab="still"]), and without JavaScript (see the hero's <noscript>). */
-.slab-still {
-  display: none;
-  position: absolute;
-  inset: 0;
-}
-@media (max-width: 767.98px) {
-  .slab-still {
-    display: block;
-  }
-}
-html[data-slab="still"] .slab-still {
+.hero-name .line-mask {
   display: block;
 }
+.slab-box {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  grid-row: 2 !important;
+  margin-top: 2rem;
+}
 @media (width >= 48rem) {
-  .hero-stage > * {
-    grid-row: 1;
-  }
   .slab-box {
+    grid-row: 1 !important;
+    grid-column: 4 / span 5;
     align-self: center;
     margin: 0;
-    grid-column: 3 / span 4;
   }
 }
 @media (width >= 64rem) {
   .slab-box {
-    grid-column: 4 / span 5;
+    grid-column: 6 / span 6;
   }
 }
+.hero-copy {
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+}
+.hero-line {
+  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
 
-/* ---- The Build ---- */
-.build-track {
+/* The Slab: the frame both versions share, and the caption under it. */
+.slab {
   position: relative;
-  height: 480svh;
 }
-.build-stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  padding-top: var(--header-h);
+.slab-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+/* CSS Slab: an ink device in perspective. */
+.cslab {
+  position: relative;
+  padding: 1rem 0 2.75rem;
+  perspective: 1600px;
+  transition: opacity 0.5s;
+}
+.cslab[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.cslab-float {
+  animation: cslab-float 7s ease-in-out infinite;
+}
+@keyframes cslab-float {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.cslab-device {
+  position: relative;
+  padding: clamp(8px, 1vw, 12px);
+  border-radius: clamp(14px, 1.8vw, 24px);
+  background: linear-gradient(145deg, #2a2826, #121110 60%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.22),
+    inset -1px -1px 0 rgb(0 0 0 / 0.6);
+  transform: rotateX(var(--rx, 9deg)) rotateY(var(--ry, -17deg)) rotateZ(1.5deg);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-blade);
+}
+.cslab-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 9px;
+}
+.cslab-bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(243 240 234 / 0.22);
+}
+.cslab-bar span {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgb(243 240 234 / 0.6);
+}
+.cslab-screen {
+  position: relative;
+  aspect-ratio: 16 / 9.4;
   overflow: hidden;
+  border-radius: clamp(6px, 0.9vw, 12px);
+  background: #0f0e0d;
 }
-/* The slab's footprint: 16:10, like the hero's. */
-.build-slab {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  container-type: inline-size;
+.cslab-image {
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
-/* A plain browser window, when the WebGL slab isn't drawing one here. */
-.build-frame {
+.cslab-image[data-on] {
+  opacity: 1;
+}
+.cslab-glass {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 3.5cqw;
-  background: rgb(22 21 20 / 0.55);
+  background: var(--glint);
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: screen;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: glint-sweep 1s var(--ease-blade) forwards;
 }
-html[data-slab="live"] [data-slab-box] > .build-frame {
-  display: none;
-}
-.build-frame-bar {
-  position: relative;
-  display: flex;
-  height: 10%;
-  align-items: center;
-  gap: 0.9cqw;
-  padding-inline: 2.6cqw;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 3.5cqw 3.5cqw 0 0;
-  background: var(--card);
-}
-.build-frame-bar i {
-  width: 1.5cqw;
-  height: 1.5cqw;
-  border-radius: 99px;
-  background: var(--text);
-}
-.build-frame-bar > span {
+.cslab-shadow {
   position: absolute;
-  inset-inline: 0;
-  text-align: center;
+  inset: auto 12% 0.5rem;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(22 21 20 / 0.3), transparent);
+  filter: blur(6px);
+  animation: cslab-shadow 7s ease-in-out infinite;
+}
+@keyframes cslab-shadow {
+  50% {
+    transform: scaleX(0.9);
+    opacity: 0.7;
+  }
+}
+/* 3D Slab: the canvas bleeds past the box so the shadow and the tilt fit. */
+.slab3d {
+  position: absolute;
+  inset: -12% -25% -30%;
+  pointer-events: none;
+}
+.slab3d > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* The proof strip: three plain counts between hairlines. */
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  padding-block: 1.1rem;
+  border-block: 1px solid var(--line);
   color: var(--muted);
-  font-size: min(var(--t-mono), 2.6cqw);
 }
-/* The face below the browser bar, inside the glass rim. */
-.build-face {
-  position: absolute;
-  inset: 10% 1.2% 1.4%;
-  overflow: hidden;
-  border-radius: 0 0 2.3cqw 2.3cqw;
-}
-.build-notes {
-  position: absolute;
-  inset: 8%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6%;
-}
-.build-note {
-  display: flex;
-  align-items: flex-end;
-  padding: 2.4cqw;
-  background: var(--text);
-  color: var(--card);
-  font-weight: 600;
-  font-size: clamp(0.9375rem, 3.2cqw, 1.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  box-shadow: 0 1.2cqw 2.4cqw rgb(22 21 20 / 0.5);
-}
-.build-ticker {
-  position: absolute;
-  inset-block: 0;
-  right: 0;
-  width: 34%;
-  overflow: hidden;
-  padding: 0 2cqw;
-  border-left: 1px solid var(--line-strong);
-  background: rgb(22 21 20 / 0.92);
-  color: var(--verm);
-}
-.build-ticker pre {
-  font-family: var(--font-mono);
-  font-size: min(var(--t-mono), 2.3cqw);
-  line-height: 1.9;
-}
-.build-scan {
-  position: absolute;
-  inset-inline: 0;
-  height: 2px;
-  background: var(--verm);
-  box-shadow: none;
-}
-.stamp {
-  display: inline-block;
-  background: var(--text);
-  padding: 0.3rem;
-  border-radius: 0.35rem;
-}
-.stamp-face {
-  display: block;
-  padding: 0.4em 0.65em;
-  border: 2px solid var(--card);
-  border-radius: 0.2rem;
-  color: var(--card);
-  font-family: var(--font-sans);
+.proof b {
   font-weight: 500;
-  font-size: var(--t-h3);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.build-stamp {
-  position: absolute;
-  right: 5%;
-  bottom: 9%;
-  transform: rotate(-8deg);
-}
-.build-outro {
-  position: absolute;
-  top: 100%;
-  inset-inline: 0;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 1.25rem;
-}
-/* The rail: four stages, a neon fill and a travelling marker; the active stage's copy sits below it. */
-.build-rail {
-  position: relative;
-  height: clamp(8rem, 26svh, 15rem);
-  margin-bottom: 11rem;
-}
-.build-rail-line {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 1px;
-  background: var(--line-strong);
-}
-.build-rail-fill {
-  width: 2px;
-  background: var(--verm);
-  transform-origin: top;
-}
-.build-marker {
-  position: absolute;
-  left: 1px;
-  width: 11px;
-  height: 11px;
-  translate: -50% -50%;
-  border-radius: 99px;
-  background: var(--verm);
-  box-shadow: none;
-}
-.build-step-label {
-  position: absolute;
-  left: 1.5rem;
-  color: var(--muted);
-  transition: color 0.3s;
-}
-.build-step-label::before {
-  content: "";
-  position: absolute;
-  top: 0.55em;
-  left: -1.5rem;
-  width: 0.75rem;
-  height: 1px;
-  background: var(--line-strong);
-}
-[data-stage="active"] .build-step-label {
-  color: var(--verm);
-}
-[data-stage="done"] .build-step-label {
   color: var(--text);
 }
-.build-step-copy {
-  position: absolute;
-  top: calc(100% + 2rem);
-  inset-inline: 0;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.35s,
-    transform 0.35s var(--ease-out);
+
+/* Work holds, and the ink Lab band cuts over it. */
+.cutzone {
+  position: relative;
 }
-[data-stage="active"] .build-step-copy {
-  opacity: 1;
-  transform: none;
+.work-pin {
+  position: sticky;
+  z-index: 1;
+  background: var(--paper);
+}
+.cutzone > .lab {
+  position: relative;
+  z-index: 2;
+}
+
+/* A text link: vermilion text, underlined on hover. */
+.text-link {
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  color: var(--verm-text);
+}
+.text-link:is(:hover, :focus-visible),
+a:is(:hover, :focus-visible) .text-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ---- Inner pages ---- */
@@ -1032,7 +985,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   --stack-top: calc(var(--header-h) + 24px);
   --stack-step: 14px;
   display: grid;
-  margin-top: 4rem;
+  margin-top: 3rem;
 }
 .stack-sheet {
   --dim: 0;
@@ -1042,13 +995,12 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   align-items: center;
   min-height: min(78vh, 760px);
   margin-bottom: 12vh;
-  padding: clamp(1rem, 2.2vw, 2rem);
+  padding: clamp(14px, 2vw, 22px);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--card);
   will-change: transform;
 }
-.stack-sheet:last-child,
 .sheet-stack > li:last-child .stack-sheet {
   margin-bottom: 0;
 }
@@ -1064,23 +1016,19 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .stack-grid {
   display: grid;
   width: 100%;
-  gap: 2rem var(--gutter);
+  gap: 1.5rem var(--gutter);
 }
 .stack-text {
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
-.stack-numeral {
-  font-family: var(--font-sans);
+.stack-title {
+  margin-top: 0.75rem;
+  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
   font-weight: 500;
-  font-size: var(--t-display);
-  line-height: 0.8;
-  letter-spacing: var(--t-display-tr);
-  color: transparent;
-  -webkit-text-stroke: 1px var(--line-strong);
-}
-.stack-sheet:is(:hover, :focus-visible) .stack-cta {
-  border-color: var(--verm);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .stack-sheet:focus-visible {
   outline-offset: 4px;
@@ -1095,20 +1043,15 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   }
   .stack-text {
     grid-column: 8 / span 5;
-    justify-content: space-between;
-    align-self: stretch;
     padding-block: 0.25rem;
   }
 }
 @media (max-width: 47.98rem) {
   .sheet-stack {
-    --stack-top: calc(var(--header-h) + 12px);
+    --stack-top: calc(3.75rem + 12px);
   }
   .stack-sheet {
     min-height: 0;
-  }
-  .stack-numeral {
-    font-size: var(--t-h2);
   }
 }
 /* Without motion the sheets are simply listed. */
@@ -1116,15 +1059,15 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   .stack-sheet {
     position: relative;
     top: auto;
-    margin-bottom: 3rem;
+    margin-bottom: 1.5rem;
   }
 }
 /* A screenshot in a thin browser frame. */
 .browser-frame {
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
 }
 .browser-bar {
   display: flex;
@@ -1141,8 +1084,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .browser-dots i {
   width: 7px;
   height: 7px;
-  border: 1px solid var(--line-strong);
   border-radius: 99px;
+  background: var(--line-strong);
 }
 .browser-body {
   position: relative;
@@ -1642,6 +1585,33 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .lab .chip-dot {
   background: var(--flood-accent);
 }
+.lab-card {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--ink-card);
+  transition:
+    background-color 0.55s var(--ease-blade),
+    border-color 0.55s,
+    transform 0.55s var(--ease-blade);
+}
+.lab:not([style]) .lab-card {
+  background: var(--ink-card);
+}
+.lab[style] .lab-card {
+  background: color-mix(in srgb, var(--flood-text) 6%, var(--flood-bg));
+  border-color: color-mix(in srgb, var(--flood-accent) 70%, transparent);
+}
+.lab-card:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+}
+.lab-card-body {
+  padding: 1.1rem 1.15rem 1.25rem;
+}
+.lab-card .text-link {
+  color: var(--text);
+}
 .lab,
 .lab * {
   transition:
@@ -1703,74 +1673,73 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   object-fit: cover;
 }
 
-/* ---- Things I can build: the editorial index ---- */
+/* ---- Services: the editorial index ---- */
+#what-i-do-heading {
+  scroll-margin-top: 6rem;
+}
 .service-index {
   display: grid;
   gap: 2rem var(--gutter);
-  margin-top: 4rem;
+  margin-top: 3rem;
 }
 .index-list {
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .index-row {
   position: relative;
-  border-top: 1px solid var(--line);
-  transition: border-color 0.2s;
+  border-bottom: 1px solid var(--line);
 }
-.index-row[data-on],
-.index-row[data-on] + .index-row {
-  border-top-color: var(--line-strong);
-}
-.index-list:has(> .index-row:last-child[data-on]) {
-  border-bottom-color: var(--line-strong);
-}
-/* The neon tick on the active row's left edge. */
-.index-row::before {
+/* Hover (and the active row): a chrome underline draws from the left. */
+.index-row::after {
   content: "";
   position: absolute;
-  inset-block: -1px;
   left: 0;
-  width: 2px;
-  background: var(--verm);
-  opacity: 0;
-  transition: opacity 0.2s;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: var(--chrome);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-blade);
 }
-.index-row[data-on]::before {
-  opacity: 1;
+.index-row[data-on]::after {
+  transform: scaleX(1);
 }
 .index-head {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto 1.5rem;
   align-items: baseline;
   gap: 0 1rem;
   width: 100%;
-  padding: 28px 0 0 1rem;
+  padding: 1.6rem 0 0 0.25rem;
   text-align: left;
   cursor: default;
 }
 .index-number {
-  color: var(--muted);
-  transition: color 0.2s;
+  color: var(--verm-text);
 }
 .index-title {
-  font-family: var(--font-sans);
-  font-weight: 500;
   font-size: var(--t-h3);
+  font-weight: 500;
   line-height: var(--t-h3-lh);
   letter-spacing: var(--t-h3-tr);
-  transition: translate 0.2s var(--ease-out);
+  transition: translate 0.5s var(--ease-blade);
 }
-.index-row[data-on] .index-number {
-  color: var(--text);
+.index-arrow {
+  justify-self: end;
+  color: var(--verm-text);
+  opacity: 0;
+  translate: -8px 0;
+  transition:
+    opacity 0.4s var(--ease-blade),
+    translate 0.4s var(--ease-blade);
 }
 .index-row[data-on] .index-title {
   translate: 8px 0;
 }
-.index-row[data-on] .index-accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+.index-row[data-on] .index-arrow {
+  opacity: 1;
+  translate: 0 0;
 }
 .index-row[data-soon] :is(.index-title, .index-number, .index-body > p) {
   opacity: 0.7;
@@ -1778,8 +1747,11 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .index-body {
   display: grid;
   justify-items: start;
-  gap: 1rem;
-  padding: 0.5rem 0 28px calc(4rem + 1rem);
+  gap: 0.75rem;
+  padding: 0.5rem 0 1.6rem calc(3.5rem + 1rem + 0.25rem);
+}
+.index-body > p {
+  color: var(--text-2);
 }
 .index-shot {
   display: none;
@@ -1787,7 +1759,6 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .index-preview {
   display: none;
 }
-/* Desktop: the list in columns 1–7, the sticky preview in 8–12. */
 @media (width >= 64rem) {
   .service-index {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1807,7 +1778,9 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   .index-figure {
     width: 100%;
   }
-  /* The proof link keeps its place, and fades in on the active row. */
+  .index-preview .browser-frame {
+    background: var(--card);
+  }
   .index-proof {
     opacity: 0;
     visibility: hidden;
@@ -1825,20 +1798,21 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.3s;
 }
 .index-image[data-on] {
   opacity: 1;
 }
-/* Smaller screens: an accordion (only once JavaScript can open it). */
 @media (max-width: 63.98rem) {
   .index-head {
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-    padding: 1.25rem 0 1.25rem 0.75rem;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    padding: 1.25rem 0 1.25rem 0.25rem;
     cursor: pointer;
   }
+  .index-arrow {
+    display: none;
+  }
   .index-body {
-    padding: 0 0 1.75rem 0.75rem;
+    padding: 0 0 1.75rem 0.25rem;
   }
   .index-shot {
     display: block;
@@ -1847,6 +1821,12 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   [data-ready] .index-row:not([data-on]) .index-body {
     display: none;
   }
+}
+/* Services sit above anything sticky before them, on opaque paper. */
+.services {
+  position: relative;
+  z-index: 3;
+  background: var(--paper);
 }
 
 /* ---- About ---- */
@@ -2478,13 +2458,7 @@ div.brief-row {
 .wordmark {
   --fit-em: 9.4;
   width: max-content;
-  color: transparent;
-}
-/* Each line carries the gradient itself, so it reads the same on one line or two. */
-.wordmark-line {
-  background: linear-gradient(var(--text) 8%, color-mix(in srgb, var(--text) 35%, var(--card)) 94%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  cursor: default;
 }
 .wordmark > span:first-child .wordmark-line {
   margin-left: -0.031em;
@@ -2493,7 +2467,7 @@ div.brief-row {
 @media (max-width: 39.98rem) {
   .wordmark {
     --fit-em: 4.974;
-    line-height: 0.86;
+    line-height: 0.92;
   }
   .wordmark > span {
     display: block;
@@ -2509,7 +2483,7 @@ div.brief-row {
 .end-line {
   margin-right: calc(-1 * var(--t-mono-tr));
 }
-/* ---- Footer: a title block ---- */
+/* ---- Footer: an ink band laid out like a title block ---- */
 .site-footer {
   --rhythm: clamp(3.5rem, 7vw, 6rem);
   position: relative;
@@ -2518,29 +2492,30 @@ div.brief-row {
 .footer-bands {
   display: grid;
   gap: var(--rhythm);
-  padding-block: var(--rhythm) 1.5rem;
+  padding-block: var(--rhythm) 1.25rem;
 }
 .footer-heading {
-  font-size: calc(var(--t-display) * 0.85);
-  line-height: var(--t-display-lh);
-  letter-spacing: var(--t-display-tr);
+  margin-bottom: 0;
+  font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
-/* The standard-size primary button. */
-.cta.cta-std {
-  min-height: 3.25rem;
-  padding-inline: 1.5rem;
+.footer-status {
+  color: var(--muted);
 }
 .info-table {
   position: relative;
   border: 1px solid var(--line);
+  border-radius: 14px;
 }
 .info-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 3rem;
-  padding: 0.25rem 1rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 1.1rem;
 }
 .info-row + .info-row {
   border-top: 1px solid var(--line);
@@ -2548,12 +2523,13 @@ div.brief-row {
 .info-row dt {
   font-family: var(--font-mono);
   font-size: var(--t-mono);
+  font-weight: 500;
   letter-spacing: var(--t-mono-tr);
   text-transform: uppercase;
   color: var(--muted);
 }
 .info-row dd {
-  font-size: var(--t-small);
+  font-size: 0.9375rem;
   text-align: right;
 }
 .info-link {
@@ -2565,7 +2541,7 @@ div.brief-row {
   transition: text-decoration-color 0.2s;
 }
 .info-link:is(:hover, :focus-visible) {
-  text-decoration-color: var(--verm);
+  text-decoration-color: var(--text);
 }
 .footer-base {
   display: flex;
@@ -2573,8 +2549,9 @@ div.brief-row {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--line);
+  color: var(--muted);
 }
 .footer-top {
   margin-left: auto;
