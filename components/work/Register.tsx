@@ -53,7 +53,6 @@ export function Register({ projects }: { projects: readonly Project[] }) {
   const onMove = (e: PointerEvent<HTMLElement>, project: Project) => {
     const el = previewRef.current;
     if (!hover || !el || e.pointerType !== "mouse") return;
-    const row = e.currentTarget.getBoundingClientRect();
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     // Beside the cursor, on whichever side has room.
@@ -62,9 +61,6 @@ export function Register({ projects }: { projects: readonly Project[] }) {
     if (!hovered) gsap.set(el, { x, y });
     mover.current?.x(x);
     mover.current?.y(y);
-    // The Lens looks at the spot that matches the cursor's place along the row.
-    el.style.setProperty("--lens-x", `${(((e.clientX - row.left) / row.width) * 100).toFixed(1)}%`);
-    el.style.setProperty("--lens-y", `${(((e.clientY - row.top) / row.height) * 100).toFixed(1)}%`);
     if (hovered?.slug !== project.slug) setHovered(project);
   };
 

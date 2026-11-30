@@ -6,30 +6,33 @@ import { parseAccents } from "./typography";
 
 export const ogSize = { width: 1200, height: 630 };
 
-const PAPER = "#0A2A8F";
-const INK = "#F4F7FF";
-const MUTED = "#A9B8F0";
-const HOLO = "linear-gradient(100deg, #F4F7FF 0%, #BFF7FF 28%, #7DF9FF 46%, #E1D6FF 64%, #F4F7FF 82%)";
+const PAPER = "#f3f0ea";
+const INK = "#161514";
+const TEXT_2 = "#4a4744";
+const MUTED = "#8a8580";
+const VERM = "#e0401c";
+/** The wordmark's ink, fading down the letters. */
+const WORDMARK = "linear-gradient(180deg, #161514 0%, #161514 45%, #6f6a64 100%)";
 
 /** The site's own faces, as TTF (the renderer can't read woff2). */
 async function fonts() {
   const dir = path.join(process.cwd(), "assets", "og");
   const load = (file: string) => readFile(path.join(dir, file));
-  const [syne, mono, serif, body] = await Promise.all([
-    load("Syne-ExtraBold.ttf"),
-    load("JetBrainsMono-Medium.ttf"),
+  const [display, mono, serif, body] = await Promise.all([
+    load("Unbounded-ExtraBold.ttf"),
+    load("GeistMono-Medium.ttf"),
     load("InstrumentSerif-Italic.ttf"),
-    load("InterTight-Regular.ttf"),
+    load("Geist-Regular.ttf"),
   ]);
   return [
-    { name: "Syne", data: syne, weight: 800 as const, style: "normal" as const },
-    { name: "JetBrains Mono", data: mono, weight: 500 as const, style: "normal" as const },
+    { name: "Unbounded", data: display, weight: 800 as const, style: "normal" as const },
+    { name: "Geist Mono", data: mono, weight: 500 as const, style: "normal" as const },
     { name: "Instrument Serif", data: serif, weight: 400 as const, style: "italic" as const },
-    { name: "Inter Tight", data: body, weight: 400 as const, style: "normal" as const },
+    { name: "Geist", data: body, weight: 400 as const, style: "normal" as const },
   ];
 }
 
-/** `*word*` becomes Instrument Serif Italic in chrome ice; every word is its own box so lines wrap. */
+/** `*word*` becomes Instrument Serif Italic; every word is its own box so lines wrap. */
 function Line({ text }: { text: string }) {
   const words = parseAccents(text).flatMap((part) =>
     part.text
@@ -38,14 +41,14 @@ function Line({ text }: { text: string }) {
       .map((w) => ({ w, accent: part.accent })),
   );
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", fontSize: 34, lineHeight: 1.35, maxWidth: 1000, color: INK }}>
+    <div style={{ display: "flex", flexWrap: "wrap", fontSize: 34, lineHeight: 1.35, maxWidth: 1000, color: TEXT_2 }}>
       {words.map(({ w, accent }, i) => (
         <span
           key={i}
           style={
             accent
-              ? { fontFamily: "Instrument Serif", fontStyle: "italic", backgroundImage: HOLO, backgroundClip: "text", color: "transparent", marginRight: 10 }
-              : { fontFamily: "Inter Tight", marginRight: 10 }
+              ? { fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 38, color: INK, marginRight: 10 }
+              : { fontFamily: "Geist", marginRight: 10 }
           }
         >
           {w}
@@ -56,9 +59,10 @@ function Line({ text }: { text: string }) {
 }
 
 /**
- * Shared Open Graph card in the Live Blueprint style: blueprint paper with
- * its grid, a mono sheet label, the title in giant Syne set to the width, and
- * a line whose `*accent*` words are chrome ice.
+ * Shared Open Graph card in the Paper & Blade style: warm paper with faint
+ * column guides, a mono label row, the title in giant Unbounded with the
+ * wordmark's ink fade, a vermilion rule, and a line whose `*accent*` words
+ * are set in the serif.
  */
 export async function renderOgImage({ kicker, title, subtitle, sheet }: { kicker: string; title: string; subtitle: string; sheet?: string }) {
   // Sized by the longest word: longer titles stack onto two lines instead of shrinking.
@@ -80,9 +84,8 @@ export async function renderOgImage({ kicker, title, subtitle, sheet }: { kicker
           justifyContent: "space-between",
           padding: "64px 80px",
           background: PAPER,
-          backgroundImage:
-            "linear-gradient(to right, rgba(244,247,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,247,255,0.06) 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
+          backgroundImage: "linear-gradient(to right, rgba(22,21,20,0.06) 1px, transparent 1px)",
+          backgroundSize: "100px 100%",
           color: INK,
           position: "relative",
         }}
@@ -91,15 +94,16 @@ export async function renderOgImage({ kicker, title, subtitle, sheet }: { kicker
         {mark({ right: 33, top: 33 })}
         {mark({ left: 33, bottom: 33 })}
         {mark({ right: 33, bottom: 33 })}
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "JetBrains Mono", fontSize: 20, letterSpacing: 2, color: MUTED, textTransform: "uppercase" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Geist Mono", fontSize: 20, letterSpacing: 2, color: MUTED, textTransform: "uppercase" }}>
           <span>{kicker}</span>
           {sheet && <span>{sheet}</span>}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontFamily: "Syne", fontWeight: 800, fontSize: size, lineHeight: 0.9, letterSpacing: "-0.02em", textTransform: "uppercase" }}>
+          <div style={{ display: "flex", fontFamily: "Unbounded", fontWeight: 800, fontSize: size, lineHeight: 0.9, letterSpacing: "-0.02em", textTransform: "uppercase", backgroundImage: WORDMARK, backgroundClip: "text", color: "transparent" }}>
             {title}
           </div>
-          <div style={{ display: "flex", marginTop: 36 }}>
+          <div style={{ display: "flex", width: 72, height: 4, marginTop: 36, background: VERM }} />
+          <div style={{ display: "flex", marginTop: 28 }}>
             <Line text={subtitle} />
           </div>
         </div>

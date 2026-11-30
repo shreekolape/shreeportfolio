@@ -28,7 +28,7 @@ const BAR_NAV = site.nav.filter((n) => n.href !== "/contact");
 
 function Monogram({ onClick }: { onClick?: () => void }) {
   return (
-    <TransitionLink href={site.home.href} onClick={onClick} aria-label={site.name} className="header-mono">
+    <TransitionLink href={site.home.href} onClick={onClick} aria-label={`${site.header.monogram}, ${site.name}`} className="header-mono">
       {site.header.monogram}
       <Star />
     </TransitionLink>

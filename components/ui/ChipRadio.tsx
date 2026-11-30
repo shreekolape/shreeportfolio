@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The chip as a radio choice: a wireframe until chosen, then live (neon
- * border and dot). With `onClear`, choosing it again clears it, so an
+ * The chip as a radio choice: a hairline pill until chosen, then solid
+ * ink. With `onClear`, choosing it again clears it, so an
  * optional choice can be undone.
  */
 export function ChipRadio({

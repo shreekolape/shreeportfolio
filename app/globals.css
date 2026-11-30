@@ -73,7 +73,7 @@
   --t-statement: var(--t-h2);
 
   /* Cap heights (per em): used to sit small mono labels on the cap line of big words. */
-  --cap-syne: 0.7;
+  --cap-display: 0.7;
   --cap-mono: 0.7;
 
   /* Instrument Serif sits a touch low beside Geist; this nudge sets it level. */
@@ -1278,7 +1278,6 @@ a:is(:hover, :focus-visible) .text-link {
 .register-preview-face[data-on] {
   opacity: 1;
 }
-/* The Lens: the live screenshot through a round glass, slightly magnified, with a chrome-ice ring. */
 
 .layers {
   width: 100%;
@@ -1726,7 +1725,8 @@ a:is(:hover, :focus-visible) .text-link {
   opacity: 1;
   translate: 0 0;
 }
-.index-row[data-soon] :is(.index-title, .index-number, .index-body > p) {
+/* Not yet offered: the title steps back; the small text keeps full contrast. */
+.index-row[data-soon] .index-title {
   opacity: 0.7;
 }
 .index-body {
@@ -2560,7 +2560,7 @@ div.brief-row {
 }
 
 /* Annotated statement: small mono labels sit on the cap line of the big
-   Syne words after them (raise = Syne cap height − mono cap height). */
+   display words after them (raise = display cap height − mono cap height). */
 .statement-label {
   font-family: var(--font-mono);
   font-size: var(--t-mono);
@@ -2568,7 +2568,7 @@ div.brief-row {
   letter-spacing: var(--t-mono-tr);
   font-weight: 400;
   color: var(--muted);
-  vertical-align: calc(var(--cap-syne) * var(--t-statement) - var(--cap-mono) * var(--t-mono));
+  vertical-align: calc(var(--cap-display) * var(--t-statement) - var(--cap-mono) * var(--t-mono));
   margin-right: 1em;
 }
 

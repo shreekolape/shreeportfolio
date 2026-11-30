@@ -4,8 +4,8 @@ import { lab } from "@/content/lab";
 export function NextInLab({ sheet }: { sheet: string }) {
   const { title, text } = lab.index.next;
   return (
-    <div className="sheet items-center gap-y-8 opacity-60">
-      <div className="col-span-full lg:col-span-7">
+    <div className="sheet items-center gap-y-8">
+      <div className="col-span-full opacity-60 lg:col-span-7">
         <svg aria-hidden="true" viewBox="0 0 800 450" className="block w-full border border-line bg-card">
           <g fill="none" stroke="var(--line-strong)">
             <rect x="120" y="70" width="560" height="310" rx="8" />
@@ -26,7 +26,7 @@ export function NextInLab({ sheet }: { sheet: string }) {
       </div>
       <div className="col-span-full lg:col-span-4 lg:col-start-9">
         <p className="t-mono text-muted">{sheet}</p>
-        <h2 className="t-h2 mt-5 font-medium">{title}</h2>
+        <h2 className="t-h2 mt-5 font-medium text-ink-2">{title}</h2>
         <p className="t-lead mt-5">{text}</p>
       </div>
     </div>

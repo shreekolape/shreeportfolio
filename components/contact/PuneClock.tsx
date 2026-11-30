@@ -55,7 +55,7 @@ export function PuneClock({ label, className = "" }: { label: string; className?
           })}
         </g>
         {time && (
-          <g stroke="var(--neon)" strokeLinecap="round">
+          <g stroke="var(--verm)" strokeLinecap="round">
             <path d="M0 8V-46" strokeWidth="2.6" transform={`rotate(${((h % 12) + m / 60) * 30})`} />
             <path d="M0 10V-72" strokeWidth="1.8" transform={`rotate(${(m + s / 60) * 6})`} />
             {!reducedMotion && <path d="M0 16V-82" strokeWidth="0.7" transform={`rotate(${s * 6})`} />}

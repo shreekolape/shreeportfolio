@@ -50,7 +50,7 @@ function drawArrow(note: Box, target: Box): { shaft: string; head: string } {
 }
 
 /**
- * A handwritten markup note (Kalam in --markup, rotated about -3°) whose arrow
+ * A markup note (serif italic, like a reviewer's aside) whose arrow
  * always ends at its target's nearest edge: start, end and curve are measured
  * from the two boxes, and measured again whenever either changes size. The
  * arrow draws itself once as it enters; it is decorative (the text is the

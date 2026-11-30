@@ -10,7 +10,7 @@ const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
 
 /**
  * "Drawn & approved by": a signature that writes itself in as it enters. The
- * name in Kalam for now; when `signature.svg` holds a path, that is drawn
+ * name set in type for now; when `signature.svg` holds a path, that is drawn
  * stroke by stroke instead.
  */
 export function SignOff({ sheet }: { sheet: string }) {

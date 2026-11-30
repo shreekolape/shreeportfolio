@@ -50,7 +50,7 @@ export const about = {
   },
 
   signOff: { label: "Drawn & approved by" },
-  /** When `svg` holds a path's `d` (and `viewBox` its box), that signature is drawn instead of the name in Kalam. */
+  /** When `svg` holds a path's `d` (and `viewBox` its box), that signature is drawn instead of the typeset name. */
   signature: { svg: null as string | null, viewBox: "0 0 400 120" },
 
   intro: {

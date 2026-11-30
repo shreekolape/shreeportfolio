@@ -8,7 +8,7 @@ import { AccentText } from "./AccentText";
 export type StatementItem = { label: string; value: string };
 
 /**
- * One typographic block (Syne 700 at --t-h2, mixed case) with small mono
+ * One typographic block (the display face at --t-h2, mixed case) with small mono
  * labels inline, each sitting on the cap line of the words after
  * it. The final text is server-rendered; on scroll, each visual line rises
  * out of its mask together (the masked line reveal, grouped by measured
