@@ -61,7 +61,6 @@ export const site = {
     /** `*word*` = accent word. */
     heading: "Let's build it *live*.",
     cta: { label: "Start a brief", href: "/contact" },
-    navLabel: "Footer",
     /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */
     madeBy: "Designed & built by",
     hours: "Debugged at unreasonable hours.",
@@ -69,16 +68,20 @@ export const site = {
     emailLinkLabel: "Email",
     copyEmailAriaLabel: "Copy email address",
     copiedLabel: "Copied",
-    /** Title block, one slim row. The sheet comes from the drawing set (lib/sheets.ts); rev is the build date. */
-    titleBlock: {
-      ariaLabel: "Title block",
-      location: "Location",
-      locationValue: "Pune, IN",
-      sheet: "Sheet",
-      rev: "Rev",
-      status: "Status",
-      statusValue: "Live",
+    /** The ruled info table beside the call to action. */
+    info: {
+      email: "Email",
+      availability: "Availability",
+      availabilityValue: "Open for freelance",
+      localTime: "Local time",
+      localTimePlace: "Pune",
+      elsewhere: "Elsewhere",
+      resume: "Résumé",
+      resumeValue: "Download PDF ↓",
     },
+    /** Base row: "© 2026 · SHEET 01 · REV 2026-11-30 · LIVE". The sheet comes from lib/sheets.ts; rev is the build date. */
+    base: { sheet: "Sheet", rev: "Rev", live: "Live" },
+    backToTop: "Back to top ↑",
   },
 
   /** First visit per session. Date/time is rendered live in Asia/Kolkata. */

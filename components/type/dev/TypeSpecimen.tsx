@@ -78,18 +78,11 @@ function Replay({ label, children }: { label: string; children: (key: number) =>
 }
 
 function NoteSamples() {
-  const a = useRef<HTMLDivElement>(null);
-  const b = useRef<HTMLDivElement>(null);
+  const target = useRef<HTMLDivElement>(null);
   return (
-    <div className="sheet gap-y-24">
-      <div className="col-span-full flex items-center gap-28 lg:col-span-6">
-        <div ref={a} className="border border-line-strong p-6 t-mono">Target</div>
-        <MarkupNote note={notes.footerCta} targetRef={a} />
-      </div>
-      <div className="col-span-full flex flex-col items-center gap-16 lg:col-span-3">
-        <div ref={b} className="border border-line-strong p-6 t-mono">Target</div>
-        <MarkupNote note={notes.thatsMe} targetRef={b} />
-      </div>
+    <div className="flex flex-col items-start gap-16">
+      <div ref={target} className="border border-line-strong p-6 t-mono">Target</div>
+      <MarkupNote note={notes.thatsMe} targetRef={target} />
     </div>
   );
 }
@@ -163,7 +156,7 @@ export function TypeSpecimen() {
           <div className="border-t border-line pt-6 lg:col-span-2">
             <Annotation text="MARKUP · KALAM 300 / 400 · LATIN + DEVANAGARI" scramble={false} />
             <div className="mt-6 flex flex-wrap items-end gap-x-16 gap-y-8">
-              <span className="markup-note">{notes.footerCta.text}</span>
+              <span className="markup-note">{notes.thatsMe.text}</span>
               <p className="flex gap-8 font-hand text-ink" style={{ fontSize: "var(--t-h2)", lineHeight: 1.5 }}>
                 {site.preloader.greetings.map((g) => (
                   <span key={g} className="font-light">
@@ -231,7 +224,7 @@ export function TypeSpecimen() {
       </Sheet>
 
       <Sheet index="06" title="Markup notes">
-        <p className="t-small measure mb-8 text-muted">Two on the whole site. Arrows are measured to their target&rsquo;s nearest edge, and again on resize.</p>
+        <p className="t-small measure mb-8 text-muted">One on the whole site. Arrows are measured to their target&rsquo;s nearest edge, and again on resize.</p>
         <NoteSamples />
       </Sheet>
 

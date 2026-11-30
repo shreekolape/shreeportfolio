@@ -2129,27 +2129,117 @@ div.brief-row {
 .end-line {
   margin-right: calc(-1 * var(--t-mono-tr));
 }
-/* Footer: quiet mono text links, and the one-row title block. */
-.quiet-link {
-  display: inline-flex;
+/* ---- Footer: a title block ---- */
+.site-footer {
+  --rhythm: clamp(3.5rem, 7vw, 6rem);
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid var(--line-strong);
+  background: var(--paper-deep);
+}
+/* The blueprint grid at half strength: minor lines fixed to the page's own grid, then the columns. */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--grid-minor-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor-line) 1px, transparent 1px);
+  background-size: var(--grid-minor) var(--grid-minor);
+  background-position: calc(max(var(--pad), (100vw - var(--content-max)) / 2) + 4px) 4px;
+  background-attachment: fixed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.footer-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.footer-grid span {
+  border-inline: 1px solid var(--grid-major-line);
+}
+.footer-bands {
+  display: grid;
+  gap: var(--rhythm);
+  padding-block: var(--rhythm) 1.5rem;
+}
+.footer-heading {
+  font-size: calc(var(--t-display) * 0.85);
+  line-height: var(--t-display-lh);
+  letter-spacing: var(--t-display-tr);
+}
+/* The standard-size primary button. */
+.cta.cta-std {
+  min-height: 3.25rem;
+  padding-inline: 1.5rem;
+}
+.info-table {
+  position: relative;
+  border: 1px solid var(--line);
+}
+.info-row {
+  display: flex;
   align-items: center;
-  min-height: 2.75rem;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+}
+.info-row + .info-row {
+  border-top: 1px solid var(--line);
+}
+.info-row dt {
   font-family: var(--font-mono);
   font-size: var(--t-mono);
   letter-spacing: var(--t-mono-tr);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.info-row dd {
+  font-size: var(--t-small);
+  text-align: right;
+}
+.info-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s;
+}
+.info-link:is(:hover, :focus-visible) {
+  text-decoration-color: var(--neon);
+}
+.info-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.35rem;
+  border-radius: 99px;
+  background: #34d399;
+  vertical-align: 0.15em;
+}
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.footer-top {
+  margin-left: auto;
+  min-height: 2.75rem;
   color: var(--muted);
   transition: color 0.2s;
 }
-.quiet-link:is(:hover, :focus-visible, [aria-current]) {
+.footer-top:is(:hover, :focus-visible) {
   color: var(--ink);
-}
-.title-cell {
-  display: flex;
-  gap: 0.6em;
-}
-.title-cell:not(:last-child)::after {
-  content: "·";
-  margin-left: 0.4em;
 }
 /* A handwritten markup note, like a reviewer's pen on the drawing, and its measured arrow. */
 .markup {
