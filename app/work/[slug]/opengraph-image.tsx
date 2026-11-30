@@ -1,6 +1,8 @@
 import { getProject, projects } from "@/content/projects";
 import { site } from "@/content/site";
+import { workPage } from "@/content/labels";
 import { ogSize, renderOgImage } from "@/lib/ogImage";
+import { projectSheet } from "@/lib/sheets";
 
 export const alt = "Project case study";
 export const size = ogSize;
@@ -16,5 +18,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     kicker: project ? `${project.category} · ${site.name}` : site.name,
     title: project?.title ?? site.name,
     subtitle: project?.oneLiner ?? site.pitch,
+    sheet: project ? `${workPage.sheetWord} ${projectSheet(project.slug)}` : undefined,
   });
 }

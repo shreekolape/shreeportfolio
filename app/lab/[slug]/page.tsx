@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import { getDemo, getNextDemo, lab, type LabDemo } from "@/content/lab";
 import { caseStudyLabels as L, workPage } from "@/content/labels";
 import { site } from "@/content/site";
@@ -50,6 +51,8 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
   const demo = getDemo((await params).slug);
   if (!demo) notFound();
 
+  // The hero poster is the largest thing on first paint: fetch it early.
+  preload(demo.poster, { as: "image", fetchPriority: "high" });
   const t = lab.page;
   const next = getNextDemo(demo.slug);
   const fig = figures(demo);

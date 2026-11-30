@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     agentUpgrade: "security",
+    // The stylesheet goes inline in the HTML, so it never blocks the first paint as a separate request.
+    inlineCss: true,
   },
   turbopack: {
     rules: {

@@ -2087,9 +2087,10 @@ div.brief-row {
   padding: 0 0.12em 0.1em 0.06em;
   margin: 0 -0.12em -0.1em -0.06em;
 }
+/* clip, not hidden: an inline-block that hides its overflow moves its baseline, and the lines would grow while masked. */
 [data-masking] .line-mask,
 [data-masking] .word-mask {
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* The footer wordmark: ink fading into the paper. Its width in em is the ink's own

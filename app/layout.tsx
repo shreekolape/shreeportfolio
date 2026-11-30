@@ -14,7 +14,8 @@ import { siteUrl } from "@/lib/siteUrl";
 import { Providers } from "./providers";
 import "./globals.css";
 
-// Display and body faces are preloaded; the accent serif, mono and hand load on demand.
+// Display, body and mono faces are preloaded (mono sets the labels and chips above the fold, and
+// a late swap would rewrap them); the accent serif and hand load on demand.
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
@@ -45,7 +46,6 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   adjustFontFallback: true,
-  preload: false,
 });
 
 // Handwritten markup notes and the preloader greetings. Kalam has no variable
