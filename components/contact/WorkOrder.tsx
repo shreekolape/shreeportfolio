@@ -119,18 +119,18 @@ export function WorkOrder() {
   return (
     <div className="sheet mt-16 items-start gap-y-16">
       <form ref={formRef} onSubmit={onSubmit} noValidate className="col-span-full lg:col-span-7">
-        <Row n={1} id="name" label={f.name.label} error={errors.name}>
+        <Row id="name" label={f.name.label} error={errors.name}>
           <input id="name" name="name" type="text" autoComplete="name" required value={values.name} onChange={(e) => set("name", e.target.value)} className="brief-input" {...aria("name")} />
         </Row>
-        <Row n={2} id="email" label={f.email.label} error={errors.email}>
+        <Row id="email" label={f.email.label} error={errors.email}>
           <input id="email" name="email" type="email" autoComplete="email" required value={values.email} onChange={(e) => set("email", e.target.value)} className="brief-input" {...aria("email")} />
         </Row>
-        <Row n={3} id="projectType" label={f.projectType.label} error={errors.projectType} group>
+        <Row id="projectType" label={f.projectType.label} error={errors.projectType} group>
           {projectTypes.map((type) => (
             <ChipRadio key={type} name="projectType" value={type} checked={values.projectType === type} onSelect={() => set("projectType", type)} />
           ))}
         </Row>
-        <Row n={4} id="timeline" label={f.timeline.label} hint={f.timeline.optional} error={errors.timeline} group>
+        <Row id="timeline" label={f.timeline.label} hint={f.timeline.optional} error={errors.timeline} group>
           {timelines.map((t) => (
             <ChipRadio
               key={t}
@@ -142,7 +142,7 @@ export function WorkOrder() {
             />
           ))}
         </Row>
-        <Row n={5} id="message" label={f.message.label} error={errors.message}>
+        <Row id="message" label={f.message.label} error={errors.message}>
           <textarea id="message" name="message" rows={4} required value={values.message} onChange={(e) => set("message", e.target.value)} className="brief-input brief-message" {...aria("message")} />
         </Row>
 
@@ -155,8 +155,6 @@ export function WorkOrder() {
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Magnetic strength={0.4}>
             <button type="submit" data-sound="" disabled={status === "sending"} className="cta disabled:opacity-60">
-              <span aria-hidden="true" className="cta-fill" />
-              <span aria-hidden="true" className="chip-dot" />
               <span className="cta-label">{status === "sending" ? form.sending : form.submit}</span>
             </button>
           </Magnetic>
@@ -166,7 +164,7 @@ export function WorkOrder() {
                 {form.success} {form.received.replace("{job}", job)}
               </>
             )}
-            {status === "error" && <span className="text-[#ffb4a8]">{form.error}</span>}
+            {status === "error" && <span className="text-accent">{form.error}</span>}
           </p>
         </div>
       </form>
@@ -198,9 +196,8 @@ export function WorkOrder() {
   );
 }
 
-/** One numbered drawing row of the brief. */
+/** One row of the brief: a Geist label, then its field. */
 function Row({
-  n,
   id,
   label,
   hint,
@@ -208,7 +205,6 @@ function Row({
   group,
   children,
 }: {
-  n: number;
   id: string;
   label: string;
   hint?: string;
@@ -218,24 +214,24 @@ function Row({
 }) {
   const head = (
     <>
-      <span className="text-accent">{String(n).padStart(2, "0")}</span> {label}
-      {hint && <span className="text-muted"> · {hint}</span>}
+      {label}
+      {hint && <span className="font-normal text-muted"> · {hint}</span>}
     </>
   );
   const message = error && (
-    <p id={`${id}-error`} className="t-small mt-2 text-[#ffb4a8]">
+    <p id={`${id}-error`} className="t-small mt-2 text-accent">
       {error}
     </p>
   );
   return group ? (
     <fieldset className="brief-row" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="t-mono float-left w-full text-ink">{head}</legend>
+      <legend className="brief-label float-left w-full">{head}</legend>
       <div className="clear-both flex flex-wrap gap-2.5 pt-4">{children}</div>
       {message}
     </fieldset>
   ) : (
     <div className="brief-row">
-      <label htmlFor={id} className="t-mono text-ink">
+      <label htmlFor={id} className="brief-label">
         {head}
       </label>
       {children}

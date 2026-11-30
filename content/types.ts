@@ -78,8 +78,6 @@ export type Project = {
   /** Private client repository: show a muted "Source code: private" note instead of a link. */
   sourcePrivate?: boolean;
   cover: Media;
-  /** White line drawing of the cover (edge-detected from it). null until there is a cover. */
-  wire: string | null;
   /** Plays on the 3D monitor (desktop) or as an inline thumbnail (mobile). */
   previewMedia: Media;
   gallery: Media[];

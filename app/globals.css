@@ -1280,26 +1280,6 @@ a:is(:hover, :focus-visible) .text-link {
   opacity: 1;
 }
 /* The Lens: the live screenshot through a round glass, slightly magnified, with a chrome-ice ring. */
-.lens-live {
-  position: absolute;
-  inset: 0;
-  clip-path: circle(84px at var(--lens-x, 50%) var(--lens-y, 50%));
-}
-.lens-live img {
-  scale: 1.06;
-  transform-origin: var(--lens-x, 50%) var(--lens-y, 50%);
-}
-.lens-ring {
-  position: absolute;
-  left: var(--lens-x, 50%);
-  top: var(--lens-y, 50%);
-  width: 172px;
-  height: 172px;
-  translate: -50% -50%;
-  border-radius: 999px;
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-}
 
 .layers {
   width: 100%;
@@ -1530,7 +1510,8 @@ a:is(:hover, :focus-visible) .text-link {
   .schedule tr {
     padding: 1rem;
     border: 1px solid var(--line);
-    background: rgb(22 21 20 / 0.45);
+    border-radius: 12px;
+    background: var(--card);
   }
   .schedule tr + tr {
     margin-top: 0.75rem;
@@ -2082,27 +2063,32 @@ div.brief-row {
   border-top: 1px solid var(--line);
   min-width: 0;
 }
+.brief-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 500;
+  color: var(--text);
+}
+/* Fields on cards: a hairline border, a vermilion ring on focus. */
 .brief-input {
   display: block;
   width: 100%;
-  padding: 0.6rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: transparent;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
   color: var(--text);
-  font-size: var(--t-lead);
+  font-size: 1.0625rem;
   line-height: 1.4;
-  /* The neon focus line draws in from the left. */
-  background: linear-gradient(var(--verm), var(--verm)) left bottom / 0 2px no-repeat;
-  transition: background-size 0.4s var(--ease-out);
+  transition: border-color 0.2s;
 }
 .brief-input:focus {
-  outline: none;
-  background-size: 100% 2px;
+  outline: 2px solid var(--verm);
+  outline-offset: 1px;
+  border-color: transparent;
 }
 .brief-input[aria-invalid="true"] {
-  border-bottom-color: var(--verm-text);
+  border-color: var(--verm-text);
 }
 .brief-message {
   field-sizing: content;
@@ -2115,15 +2101,14 @@ div.brief-row {
   padding-inline: 1rem;
   cursor: pointer;
   border-color: var(--line-strong);
-  border-style: dashed;
-  background: transparent;
+  background: var(--card);
 }
 .chip-radio .chip-dot {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--muted);
 }
 .chip-radio[data-on] {
-  border: 1px solid var(--verm);
+  border: 1px solid var(--text);
   background: var(--card);
 }
 .chip-radio[data-on] .chip-dot {
@@ -2167,28 +2152,9 @@ div.brief-row {
   transform: rotate(-8deg);
 }
 
-/* ---- 404 ---- */
-.blank-sheet {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  touch-action: pan-y;
-}
-.blank-code {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  clip-path: circle(clamp(70px, 11vw, 150px) at var(--lens-x, 50%) var(--lens-y, 50%));
-}
-.blank-ring {
-  width: calc(clamp(70px, 11vw, 150px) * 2 + 6px);
-  height: calc(clamp(70px, 11vw, 150px) * 2 + 6px);
-}
-
 /* Type fitted edge to edge: the size comes from the container's width, so the
    line always spans it exactly. --fit-em is the text's measured width in em
-   (Syne 800, uppercase, at this tracking). */
+   (Unbounded 800, uppercase, at this tracking). */
 .fit-box {
   container-type: inline-size;
 }
@@ -2197,11 +2163,10 @@ div.brief-row {
   font-weight: 800;
   text-transform: uppercase;
   font-size: calc(100cqw / var(--fit-em));
-  line-height: 0.8;
+  line-height: 0.86;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-
 
 @layer components {
   /* ---- Chip: small tags, statuses and label links ---- */

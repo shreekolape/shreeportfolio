@@ -22,7 +22,8 @@ import { PageTitle } from "@/components/type/PageTitle";
 import { Chip } from "@/components/ui/Chip";
 import { MediaFrame } from "@/components/ui/MediaFrame";
 import { TypographicCover } from "@/components/ui/TypographicCover";
-import { WireLive } from "@/components/ui/WireLive";
+import Image from "next/image";
+import { CutReveal } from "@/components/blade/CutReveal";
 
 // Every case study is prerendered, and the page curtain covers the navigation:
 // a streamed placeholder would never be seen.
@@ -86,13 +87,15 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             </div>
           )}
 
-          {/* The hero drawing: wireframe first, then the scanline takes it live. */}
+          {/* The hero image, cut open as it arrives. */}
           <figure className="mt-16">
-            {project.cover.src && project.wire ? (
+            {project.cover.src ? (
               <>
                 <DimensionLine label={L.heroDimensions} className="mb-4" />
                 <DrawingFrame shared>
-                  <WireLive project={project} sizes="(min-width: 1504px) 1440px, 100vw" priority />
+                  <CutReveal className="absolute inset-0">
+                    <Image src={project.cover.src} alt={project.cover.alt} fill priority sizes="(min-width: 1504px) 1440px, 100vw" className="object-cover object-top" />
+                  </CutReveal>
                   {cs.challenges && <Callouts challenges={cs.challenges} />}
                 </DrawingFrame>
               </>
@@ -204,7 +207,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                     <li key={media.src ?? media.label}>
                       <figure>
                         <DrawingFrame>
-                          <MediaFrame media={media} aspect="16 / 9" sizes="(min-width: 1504px) 1440px, 100vw" className="!rounded-none !border-0" />
+                          <CutReveal className="absolute inset-0">
+                            <MediaFrame media={media} aspect="16 / 9" sizes="(min-width: 1504px) 1440px, 100vw" className="!rounded-none !border-0" />
+                          </CutReveal>
                         </DrawingFrame>
                         <figcaption className="t-mono mt-4 text-muted">
                           {L.figure} {String(i + 2).padStart(2, "0")} — {media.alt}
@@ -242,8 +247,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           <span className="wrap mt-12 block">
             <span className="next-peek sheet">
               <span className="relative col-span-full block h-full md:col-span-6 md:col-start-2 lg:col-span-8 lg:col-start-3">
-                {next.cover.src && next.wire ? (
-                  <WireLive project={next} sizes="(min-width: 1024px) 66vw, 100vw" trigger="hover" />
+                {next.cover.src ? (
+                  <Image src={next.cover.src} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-top" />
                 ) : (
                   <TypographicCover title={next.title} subtitle={next.category} aspect="16 / 9" className="!rounded-none" />
                 )}

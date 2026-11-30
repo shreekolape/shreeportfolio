@@ -14,7 +14,6 @@ export const workPage = {
   /** "3 of 5 shown" */
   countOf: "of",
   countShown: "shown",
-  showLive: "Show live",
   viewCase: "View case",
 };
 
@@ -22,10 +21,7 @@ export const notFoundPage = {
   code: "404",
   /** The browser tab. */
   title: "Sheet not found",
-  label: "Sheet — / Not found",
-  /** The line break only applies on small screens. */
-  heading: "Sheet not\nfound.",
-  dimensions: "W 0 · H 0",
+  line: "Sheet not found.",
   link: { label: "Back to the drawing board →", href: "/" },
 };
 

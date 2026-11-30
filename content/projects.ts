@@ -6,10 +6,6 @@ function cover(slug: string, title: string, category: string): Media {
   return { type: "image", src: `/projects/${slug}/cover.webp`, alt: `${title} — ${category}`, label: `${title} · Cover` };
 }
 
-// Line drawing made from that cover: rerun the edge detection whenever the cover changes.
-function wire(slug: string): string {
-  return `/projects/${slug}/wire.webp`;
-}
 
 // Gallery screenshot of the public live site (1600×900); the caption is the alt text.
 function shot(slug: string, n: number, caption: string): Media {
@@ -48,7 +44,6 @@ export const projects: Project[] = [
     liveUrl: "https://www.vivin.shop/",
     repoUrl: null,
     sourcePrivate: true,
-    wire: wire("vivin"),
     cover: cover("vivin", "VIVIN", "B2B Wholesale Platform"),
     previewMedia: cover("vivin", "VIVIN", "B2B Wholesale Platform"),
     // Category, product and catalogue pages sit behind a login, so only public pages are shown.
@@ -164,7 +159,6 @@ export const projects: Project[] = [
     liveUrl: "https://www.mittinav.com/",
     repoUrl: null,
     sourcePrivate: true,
-    wire: wire("mittinav"),
     cover: cover("mittinav", "MittiNav", "Climate & Agriculture"),
     previewMedia: cover("mittinav", "MittiNav", "Climate & Agriculture"),
     gallery: [
@@ -207,7 +201,6 @@ export const projects: Project[] = [
     liveUrl: "https://beingrelevant.ai/",
     repoUrl: null,
     sourcePrivate: true,
-    wire: wire("christ-tcea"),
     cover: cover("christ-tcea", "Christ TCEA", "Controlled Environment Agriculture Platform"),
     previewMedia: cover("christ-tcea", "Christ TCEA", "Controlled Environment Agriculture Platform"),
     // The Knowledge Library is left out: its public entries show a named individual.
@@ -247,7 +240,6 @@ export const projects: Project[] = [
     featured: true,
     liveUrl: "https://swaminifoods.in/",
     repoUrl: null,
-    wire: wire("swamini-foods"),
     cover: cover("swamini-foods", "Swamini Foods", "Food E-commerce"),
     previewMedia: cover("swamini-foods", "Swamini Foods", "Food E-commerce"),
     // The current live site (since updated by another developer; see the case-study note).
@@ -287,7 +279,6 @@ export const projects: Project[] = [
     repoUrl: null, // Wix Studio site: no repo
     // No screenshot yet: renders as a typographic cover (title, category, accent gradient).
     cover: { type: "image", src: null, alt: "Being Relevant — Corporate Gifting Store", label: "Being Relevant" },
-    wire: null,
     previewMedia: { type: "image", src: null, alt: "Being Relevant — Corporate Gifting Store", label: "Being Relevant" },
     gallery: [],
     caseStudy: {

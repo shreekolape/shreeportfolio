@@ -19,16 +19,14 @@ const layers = projectFilters.filter((f): f is ProjectFilter => f !== "All");
 
 /**
  * The drawing register: one row per project, like an architect's sheet list,
- * with a CAD-style Layers panel. Hovering a row floats a preview of its
- * wireframe whose glass Lens shows the live screenshot: moving along the row
- * moves the Lens. Touch: a tap expands an inline preview. Reduced motion: a
- * still thumbnail per row.
+ * with a Layers panel. Hovering a row floats a preview of its screenshot that
+ * follows the pointer. Touch: a tap expands an inline preview. Reduced motion:
+ * a still thumbnail per row.
  */
 export function Register({ projects }: { projects: readonly Project[] }) {
   const { finePointer, reducedMotion } = useMotionPrefs();
   const [on, setOn] = useState<ReadonlySet<ProjectFilter>>(() => new Set(layers));
   const [open, setOpen] = useState<string | null>(null);
-  const [shownLive, setShownLive] = useState(false);
   const [hovered, setHovered] = useState<Project | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const mover = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
@@ -73,7 +71,6 @@ export function Register({ projects }: { projects: readonly Project[] }) {
   const onRowClick = (e: MouseEvent, slug: string) => {
     if (!tap || (e.target as Element).closest(".register-inline")) return;
     e.preventDefault();
-    setShownLive(false);
     setOpen((current) => (current === slug ? null : slug));
   };
 
@@ -137,18 +134,9 @@ export function Register({ projects }: { projects: readonly Project[] }) {
                   {tap && open === p.slug && (
                     <div className="register-inline">
                       <div className="relative aspect-video overflow-hidden border border-line-strong">
-                        <Cover project={p} sizes="100vw" wire={!shownLive} />
+                        <Cover project={p} sizes="100vw" />
                       </div>
                       <div className="mt-4 flex flex-wrap gap-3">
-                        {p.cover.src && (
-                          <Chip
-                            variant="link"
-                            live={shownLive}
-                            onClick={() => setShownLive((v) => !v)}
-                            label={workPage.showLive}
-                            aria-pressed={shownLive}
-                          />
-                        )}
                         <Chip variant="link" href={`/work/${p.slug}`} label={workPage.viewCase} />
                       </div>
                     </div>
@@ -165,17 +153,7 @@ export function Register({ projects }: { projects: readonly Project[] }) {
         <div ref={previewRef} aria-hidden="true" data-on={hovered ? "" : undefined} className="register-preview">
           {projects.map((p) => (
             <div key={p.slug} data-on={hovered?.slug === p.slug ? "" : undefined} className="register-preview-face">
-              {p.cover.src && p.wire ? (
-                <>
-                  <Image src={p.wire} alt="" fill sizes="440px" className="object-cover" />
-                  <div className="lens-live">
-                    <Image src={p.cover.src} alt="" fill sizes="440px" className="object-cover object-top" />
-                  </div>
-                  <span className="lens-ring" />
-                </>
-              ) : (
-                <Cover project={p} sizes="440px" />
-              )}
+              <Cover project={p} sizes="440px" />
             </div>
           ))}
         </div>
@@ -184,8 +162,7 @@ export function Register({ projects }: { projects: readonly Project[] }) {
   );
 }
 
-function Cover({ project, sizes, wire }: { project: Project; sizes: string; wire?: boolean }) {
+function Cover({ project, sizes }: { project: Project; sizes: string }) {
   if (!project.cover.src) return <TypographicCover title={project.title} subtitle={project.category} aspect="16 / 9" className="h-full" />;
-  const src = wire && project.wire ? project.wire : project.cover.src;
-  return <Image src={src} alt={wire ? "" : project.cover.alt} fill sizes={sizes} className="bg-card object-cover object-top" />;
+  return <Image src={project.cover.src} alt={project.cover.alt} fill sizes={sizes} className="bg-card object-cover object-top" />;
 }

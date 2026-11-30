@@ -41,6 +41,7 @@ export function CutReveal({
       return;
     }
     if (!appState.navigated && el.getBoundingClientRect().top < window.innerHeight) return;
+    if (appState.sharedHero === window.location.pathname && el.closest("[data-shared-hero]")) return;
     el.setAttribute("data-armed", "");
     const io = new IntersectionObserver(
       ([e]) => {

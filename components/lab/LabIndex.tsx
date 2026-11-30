@@ -8,6 +8,7 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Chip } from "@/components/ui/Chip";
 import { LoopVideo } from "@/components/ui/LoopVideo";
 import { BladeEdge } from "@/components/blade/BladeEdge";
+import { CutReveal } from "@/components/blade/CutReveal";
 
 /**
  * The Lab index: three large concept cards, media on alternating sides. Like
@@ -31,7 +32,9 @@ export function LabIndex() {
             <article>
               <TransitionLink href={`/lab/${demo.slug}`} data-sound="" data-cursor={site.cursor.view} className="sheet items-center gap-y-8">
                 <div className={`col-span-full lg:col-span-7 ${i % 2 ? "lg:order-2 lg:col-start-6" : ""}`}>
-                  <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} className="lab-cover" />
+                  <CutReveal className="lab-index-media">
+                    <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} />
+                  </CutReveal>
                 </div>
                 <div className={`col-span-full lg:col-span-4 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-9"}`}>
                   <p className="t-mono text-muted">
