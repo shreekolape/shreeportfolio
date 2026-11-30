@@ -21,9 +21,14 @@ export const site = {
   ] satisfies NavItem[],
 
   header: {
+    /** The header uses the monogram; the full name is huge in the hero. */
+    monogram: "SK",
     menuLabel: "Menu",
     closeLabel: "Close",
-    /** Location pill: followed by " · HH:MM" in live Pune time. */
+    /** Live time: "PUNE 16:23 IST". */
+    timePlace: "Pune",
+    timeZone: "IST",
+    /** About's location pill: followed by " · HH:MM" in live Pune time. */
     location: "Based in Pune, IN",
   },
 
