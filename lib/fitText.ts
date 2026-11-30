@@ -1,31 +1,44 @@
 import { parseAccents } from "./typography";
 
 /*
- * How wide a line of fitted type (Syne 800, uppercase, -0.02em: see .fit-text)
+ * How wide a line of fitted type (Unbounded 800, uppercase, -0.02em: see .fit-text)
  * is, in em, so CSS alone can size it edge to edge from its container.
  * Known lines are measured exactly (with kerning); anything else adds up the
  * font's letter widths, which lands within about 1% on the safe side.
  */
 const MEASURED: Record<string, number> = {
-  VIVIN: 4.36,
-  "CHRIST TCEA": 11.12,
-  "SWAMINI FOODS": 13.839,
-  "BEING RELEVANT": 14.41,
-  MITTINAV: 7.945,
-  WORK: 5.509,
-  ABOUT: 5.919,
-  LAB: 3.183,
-  KOVA: 4.47,
-  TVACHA: 6.861,
-  TANNABANNA: 11.73,
-  "THE LAB": 6.933,
-  "SHREE KOLAPE": 12.763,
+  WORK: 3.986,
+  LAB: 2.584,
+  ABOUT: 4.451,
+  VIVIN: 3.509,
+  "CHRIST TCEA": 8.3,
+  "SWAMINI FOODS": 10.574,
+  "BEING RELEVANT": 10.809,
+  MITTINAV: 6.258,
+  KOVA: 3.471,
+  TVACHA: 5.327,
+  TANNABANNA: 9.211,
+  "SHREE KOLAPE": 9.449,
+  "SHEET NOT FOUND.": 11.985,
+  "SHEET NOT": 7.048,
+  "FOUND.": 4.715,
+  "START A": 5.273,
+  "404": 2.635,
+  CHRIST: 4.655,
+  TCEA: 3.423,
+  SWAMINI: 5.945,
+  FOODS: 4.407,
+  BEING: 3.913,
+  RELEVANT: 6.674,
+  SHREE: 4.173,
+  KOLAPE: 5.054,
 };
 
-const SYNE: Record<string, number> = {
-  A: 1.16, B: 1.14, C: 1.316, D: 1.302, E: 1.14, F: 1.128, G: 1.34, H: 1.28, I: 0.42, J: 1.004, K: 1.215, L: 0.943, M: 1.58,
-  N: 1.3, O: 1.33, P: 1.177, Q: 1.33, R: 1.232, S: 1.056, T: 1.1, U: 1.289, V: 1.16, W: 1.882, X: 1.14, Y: 1.07, Z: 1.2,
-  " ": 0.31, ".": 0.354, "&": 1.22, "-": 0.59,
+const DISPLAY: Record<string, number> = {
+  "0": 0.915, "1": 0.516, "2": 0.83, "3": 0.83, "4": 0.86, "5": 0.797, "6": 0.847, "7": 0.749, "8": 0.885, "9": 0.847, A: 0.957, B: 0.875,
+  C: 0.922, D: 0.916, E: 0.783, F: 0.761, G: 0.95, H: 0.927, I: 0.342, J: 0.795, K: 0.862, L: 0.752, M: 1.235, N: 0.963,
+  O: 0.95, P: 0.805, Q: 0.951, R: 0.843, S: 0.837, T: 0.809, U: 0.864, V: 0.931, W: 1.355, X: 0.876, Y: 0.92, Z: 0.799,
+  " ": 0.222, ".": 0.294, "&": 0.941, "-": 0.357,
 };
 
 /** Instrument Serif Italic, for `*accent*` words (lowercase). */
@@ -42,7 +55,7 @@ const SAFETY = 1.004;
  * titles pull it out, so their ink starts on the column like everything else.
  */
 export function leftBearing(text: string): number {
-  return /^[BDEFHIKLMNPRU]/i.test(text) ? 0.07 : 0;
+  return /^[BDEFHIKLMNPRU]/i.test(text) ? 0.06 : 0;
 }
 
 export function fitEm(text: string): number {
@@ -51,7 +64,7 @@ export function fitEm(text: string): number {
   let em = 0;
   for (const part of parseAccents(text)) {
     for (const ch of part.text) {
-      em += part.accent ? (SERIF[ch.toLowerCase()] ?? 0.45) - 0.01 : (SYNE[ch.toUpperCase()] ?? 1.2) - 0.02;
+      em += part.accent ? (SERIF[ch.toLowerCase()] ?? 0.45) - 0.01 : (DISPLAY[ch.toUpperCase()] ?? 0.9);
     }
   }
   return +(em * SAFETY).toFixed(3);

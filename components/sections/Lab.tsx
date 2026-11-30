@@ -17,12 +17,9 @@ export function Lab() {
   const { flood, style } = useFlood();
 
   return (
-    <section aria-labelledby="lab-heading" className="lab relative overflow-hidden" style={style}>
+    <section aria-labelledby="lab-heading" data-band="ink" className="lab relative overflow-hidden" style={style}>
       <div className="wrap section-y relative">
-        <SectionHead id="lab-heading" label={countLabel(lab.label, lab.demos.length, lab.countWord)} title={lab.heading} />
-        <div className="sheet mt-6">
-          <p className="t-lead col-span-full md:col-span-6 lg:col-span-6">{lab.line}</p>
-        </div>
+        <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} />
         <ul className="sheet mt-16 gap-y-16" onPointerLeave={() => flood(null)}>
           {lab.demos.map((demo) => (
             <li
@@ -36,7 +33,7 @@ export function Lab() {
                 <TransitionLink href={`/lab/${demo.slug}`} data-sound="" data-cursor={site.cursor.view} className="group block">
                   <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} className="lab-cover" />
                   <p className="t-mono mt-6 text-muted">{demo.industry}</p>
-                  <h3 className="t-h3 mt-2 font-display font-bold">{demo.name}</h3>
+                  <h3 className="t-h3 mt-2 font-medium">{demo.name}</h3>
                   <p className="mt-3">{demo.idea}</p>
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Chip variant="status" label={lab.viewConcept} />

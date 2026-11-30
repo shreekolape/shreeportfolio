@@ -1,7 +1,6 @@
 import { workPage } from "@/content/labels";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
-import { pageInfo } from "@/lib/sheets";
 import { PageTitle } from "@/components/type/PageTitle";
 import { Register } from "@/components/work/Register";
 
@@ -18,7 +17,7 @@ export const metadata = pageMetadata({
 export default function WorkPage() {
   return (
     <div className="page-top wrap pb-24 sm:pb-36">
-      <PageTitle label={`${workPage.sheetWord} ${pageInfo("/work").sheet} / ${workPage.heading}`} title={workPage.heading}>
+      <PageTitle title={workPage.heading}>
         <p className="t-mono text-muted">
           {workPage.subtitle} · {projects.length} {workPage.countWord}
         </p>

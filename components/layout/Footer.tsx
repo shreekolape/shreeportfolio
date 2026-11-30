@@ -37,12 +37,12 @@ export function Footer() {
   };
 
   return (
-    <footer className="site-footer">
+    <footer data-band="ink" className="site-footer band-guides">
       <FooterGrid />
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
           <div className="col-span-full lg:col-span-7">
-            <OutlineFill id="footer-cta-heading" as="h2" live text={footer.heading} className="footer-heading font-display font-bold" />
+            <OutlineFill id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading font-medium" />
             <div className="mt-10">
               <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} className="cta-std" />
             </div>
@@ -95,9 +95,7 @@ function InfoTable() {
         </div>
         <div className="info-row">
           <dt>{t.availability}</dt>
-          <dd>
-            <span aria-hidden="true" className="info-dot" /> {t.availabilityValue}
-          </dd>
+          <dd>{t.availabilityValue}</dd>
         </div>
         <div className="info-row">
           <dt>{t.localTime}</dt>

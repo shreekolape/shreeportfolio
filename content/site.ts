@@ -84,13 +84,11 @@ export const site = {
     backToTop: "Back to top ↑",
   },
 
-  /** First visit per session. Date/time is rendered live in Asia/Kolkata. */
+  /** First visit per session, desktop only. */
   preloader: {
-    /** Shown one after another (Kalam) before the counter starts. */
-    greetings: ["Hello", "नमस्ते", "नमस्कार"],
-    locationSuffix: "in Pune",
     line: "Loading pixels. Please don't refresh, they're shy.",
   },
+
 
   contact: {
     email: "workwidshree@gmail.com",

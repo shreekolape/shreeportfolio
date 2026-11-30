@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getNextProject, getProject, projects } from "@/content/projects";
-import { caseStudyLabels as L, workPage } from "@/content/labels";
+import { caseStudyLabels as L } from "@/content/labels";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { isLive, statusWord } from "@/lib/projectStatus";
@@ -58,18 +58,17 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
   const cs = project.caseStudy;
   const next = getNextProject(project.slug);
-  const sheet = projectSheet(project.slug);
   const status = statusWord(project);
   // "VIVIN · A custom B2B wholesale platform": the title is already set huge, so only the rest is the subhead.
   const subhead = cs.headline?.split(" · ").slice(1).join(" · ") || project.oneLiner;
-  const cell = "flex flex-col gap-1.5 bg-paper-deep px-4 py-3.5";
+  const cell = "flex flex-col gap-1.5 bg-card px-4 py-3.5";
 
   return (
     // Clipped sideways only: the approval stamp lands from larger than its size.
     <article className="overflow-x-clip">
       <CalloutSync>
         <div className="page-top wrap">
-          <PageTitle label={`${workPage.sheetWord} ${sheet} / ${project.title}`} title={project.title.replaceAll(" ", "\n")}>
+          <PageTitle title={project.title.replaceAll(" ", "\n")}>
             <Chip variant="status" live={isLive(project)} label={status} />
           </PageTitle>
 
@@ -83,7 +82,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
           {cs.note && (
             <div className="sheet mt-10">
-              <p className="t-small col-span-full border-l border-neon bg-paper-deep px-5 py-4 text-ink lg:col-span-7 lg:col-start-4">{cs.note}</p>
+              <p className="t-small col-span-full border-l border-verm bg-card px-5 py-4 text-ink lg:col-span-7 lg:col-start-4">{cs.note}</p>
             </div>
           )}
 
@@ -169,14 +168,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="t-h3 font-display font-bold">{c.title}</h3>
+                      <h3 className="t-h3 font-medium">{c.title}</h3>
                       <dl className="mt-6 grid gap-6 md:grid-cols-2 md:gap-[var(--gutter)]">
                         <div>
-                          <dt className="t-mono text-neon">{L.challenge}</dt>
+                          <dt className="t-mono text-accent">{L.challenge}</dt>
                           <dd className="mt-2 text-muted">{typeset(c.challenge)}</dd>
                         </div>
                         <div>
-                          <dt className="t-mono text-neon">{L.approach}</dt>
+                          <dt className="t-mono text-accent">{L.approach}</dt>
                           <dd className="mt-2 text-muted">{typeset(c.approach)}</dd>
                         </div>
                       </dl>
@@ -236,7 +235,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             <span className="t-mono block text-muted">
               {next.title} · {next.category}
             </span>
-            <span className="t-h2 mt-5 block font-display font-bold">
+            <span className="t-h2 mt-5 block font-medium">
               {L.continueTo} {projectSheet(next.slug)} →
             </span>
           </span>

@@ -9,7 +9,7 @@ type ChipProps = {
   label: string;
   /** link: hover pulses the dot and scrambles the text. status: static dot. tag: no dot. */
   variant?: "link" | "status" | "tag";
-  /** LIVE status: a chrome-ice dot. */
+  /** A status: vermilion dot when true; when false (launched, delivered…) the dot is muted. */
   live?: boolean;
   /** Dims the dot (e.g. a toggle that is off). */
   off?: boolean;
@@ -46,9 +46,7 @@ export function Chip({ label, variant = "tag", live, off, className = "", href, 
   const classes = `chip chip-${variant} ${className}`;
   const content = (
     <>
-      {variant !== "tag" && (
-        <span aria-hidden="true" className={`chip-dot ${live ? "chrome-ice" : ""} ${off ? "chip-dot-off" : ""}`} />
-      )}
+      {variant === "status" && <span aria-hidden="true" className={`chip-dot ${off || live === false ? "chip-dot-off" : ""}`} />}
       {variant === "link" ? (
         <>
           <span className="sr-only">{label}</span>

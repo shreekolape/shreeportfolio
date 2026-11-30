@@ -1,8 +1,6 @@
 import { contact } from "@/content/contact";
-import { workPage } from "@/content/labels";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
-import { pageInfo } from "@/lib/sheets";
 import { WorkOrder } from "@/components/contact/WorkOrder";
 import { PuneClock } from "@/components/contact/PuneClock";
 import { SectionRule } from "@/components/grid/SectionRule";
@@ -16,12 +14,11 @@ export const metadata = pageMetadata({ title: "Contact", description: contact.su
 /** Contact, "Work Order". */
 export default function ContactPage() {
   const { email, socials } = site.contact;
-  const { name, sheet } = pageInfo("/contact");
 
   return (
     <>
       <div className="page-top wrap pb-24 sm:pb-32">
-        <PageTitle label={`${workPage.sheetWord} ${sheet} / ${name}`} title={contact.heading} />
+        <PageTitle title={contact.heading} />
         <div className="sheet mt-8">
           <p className="t-lead col-span-full text-muted md:col-span-6 lg:col-span-7">{contact.subline}</p>
         </div>

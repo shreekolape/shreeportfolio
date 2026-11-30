@@ -61,7 +61,7 @@ export function AnnotatedStatement({ items, className = "" }: { items: readonly 
   );
 
   return (
-    <p ref={ref} className={`t-statement font-display font-bold ${className}`}>
+    <p ref={ref} className={`t-statement font-medium ${className}`}>
       {items.map(({ label, value }, i) => {
         const [first, ...rest] = value.split(" ");
         return (

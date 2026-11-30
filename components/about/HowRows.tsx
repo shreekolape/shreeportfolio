@@ -39,7 +39,7 @@ export function HowRows({ steps }: { steps: ReadonlyArray<{ title: string; body:
             <p aria-hidden="true" className="how-number col-span-full md:col-span-2">
               {String(i + 1).padStart(2, "0")}
             </p>
-            <h3 className="t-h3 col-span-full font-display font-bold md:col-span-6 lg:col-span-5">{step.title}</h3>
+            <h3 className="t-h3 col-span-full font-medium md:col-span-6 lg:col-span-5">{step.title}</h3>
             <p className="col-span-full text-muted md:col-span-6 md:col-start-3 lg:col-span-5 lg:col-start-8">{step.body}</p>
           </div>
         </li>

@@ -179,7 +179,7 @@ export function WorkOrder() {
           })}
           <div className="flex items-baseline justify-between gap-4 border-b border-line-strong pb-3">
             <p className="t-mono text-ink">{form.sheet.title}</p>
-            <p className="t-mono text-neon">
+            <p className="t-mono text-accent">
               {form.sheet.job} {job || "SK-----"}
             </p>
           </div>
@@ -218,7 +218,7 @@ function Row({
 }) {
   const head = (
     <>
-      <span className="text-neon">{String(n).padStart(2, "0")}</span> {label}
+      <span className="text-accent">{String(n).padStart(2, "0")}</span> {label}
       {hint && <span className="text-muted"> · {hint}</span>}
     </>
   );

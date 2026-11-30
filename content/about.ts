@@ -64,12 +64,12 @@ export const about = {
 
   sections: {
     intro: "Profile",
-    journey: "Experience",
-    skills: "Skills",
-    howIWork: "How I work",
+    journey: "*Experience*",
+    skills: "*Skills*",
+    howIWork: "How I *work*",
   },
-  /** Mono labels above those headings; the counts come from the data. */
-  labels: { journey: ["Journey", "points"], howIWork: ["Method", "steps"], skills: ["Legend", "symbols"] },
+  /** The mono labels beside those headings ("01 / Journey"). */
+  labels: { journey: "Journey", howIWork: "Method", skills: "Legend" },
 
   /** Numbered editorial rows. */
   howIWork: [

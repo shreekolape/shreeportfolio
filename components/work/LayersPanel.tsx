@@ -43,7 +43,7 @@ export function LayersPanel({
       </p>
       {rows.map((r) => (
         <label key={r.name} className="layer-row">
-          <svg aria-hidden="true" viewBox="0 0 20 14" width="18" height="13" fill="none" stroke="currentColor" strokeWidth="1.2" className={r.checked ? "text-neon" : "text-muted"}>
+          <svg aria-hidden="true" viewBox="0 0 20 14" width="18" height="13" fill="none" stroke="currentColor" strokeWidth="1.2" className={r.checked ? "text-accent" : "text-muted"}>
             <path d="M1 7c3-4.4 6-6 9-6s6 1.6 9 6c-3 4.4-6 6-9 6s-6-1.6-9-6z" />
             {r.checked ? <circle cx="10" cy="7" r="2.6" /> : <path d="M3 13L17 1" />}
           </svg>

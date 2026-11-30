@@ -50,11 +50,11 @@ export type LabDemo = {
 const stack = ["React", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"] as const;
 
 export const lab = {
-  /** Home section: followed by the count ("Concepts · 03 sites"). */
-  label: "Concepts",
-  countWord: "sites",
+  /** Home section head: "02 / The Lab", the line as its heading, the count at the right. */
+  label: "The Lab",
+  countWord: "demos",
   heading: "The Lab",
-  line: "Concept sites I design and build to show what's possible for different industries.",
+  line: "Concept sites I design and build to show what's *possible* for different industries.",
   viewConcept: "View concept",
   mobileReady: "Mobile-ready",
   all: { label: "All concepts", href: "/lab" },
@@ -75,9 +75,9 @@ export const lab = {
   /** Concept pages. */
   page: {
     idea: "The idea",
-    moments: { label: "Walkthrough", heading: "Signature moments" },
+    moments: { label: "Walkthrough", heading: "Signature *moments*" },
     moment: ["moment", "moments"],
-    owner: { label: "For the owner", heading: "What I can build next for a business like this." },
+    owner: { label: "For the owner", heading: "What I can build *next* for a business like this." },
     comingSoon: "Coming soon",
     phase: "Phase",
     sample: "Sample data",

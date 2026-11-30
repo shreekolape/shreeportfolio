@@ -18,7 +18,7 @@ export function TypographicCover({
     <div
       role="img"
       aria-label={subtitle ? `${title} — ${subtitle}` : title}
-      className={["relative overflow-hidden rounded-xl border border-line-strong bg-paper-deep", className]
+      className={["relative overflow-hidden rounded-xl border border-line-strong bg-card", className]
         .filter(Boolean)
         .join(" ")}
       style={{
@@ -30,7 +30,7 @@ export function TypographicCover({
     >
       <div className="absolute inset-0 flex flex-col justify-end p-[8%]">
         <span aria-hidden="true" className="mb-[4%] h-px w-12 bg-ink" />
-        <span className="t-h2 font-display font-bold text-ink">{title}</span>
+        <span className="t-h2 font-medium text-ink">{title}</span>
         {subtitle && <span className="t-mono mt-[3%] text-muted">{subtitle}</span>}
       </div>
     </div>

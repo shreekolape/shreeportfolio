@@ -137,8 +137,8 @@ export function BuildPinned() {
 
         <div className="wrap sheet relative h-full items-center">
           <div className="col-span-4">
-            <Annotation as="p" text={countLabel(label, stages.length, countWord)} />
-            <h2 id="build-heading" className="t-h2 mt-5 font-display font-bold">
+            <Annotation as="p" text={`${label} · ${countLabel(stages.length, countWord)}`} />
+            <h2 id="build-heading" className="t-h2 mt-5 font-medium">
               {heading}
             </h2>
             <div className="build-rail mt-10">
@@ -152,7 +152,7 @@ export function BuildPinned() {
                       {String(i + 1).padStart(2, "0")} {stage.label}
                     </p>
                     <div className="build-step-copy">
-                      <h3 className="t-h3 font-display font-bold">{stage.title}</h3>
+                      <h3 className="t-h3 font-medium">{stage.title}</h3>
                       <p className="t-small mt-2 text-muted">{stage.body}</p>
                     </div>
                   </li>

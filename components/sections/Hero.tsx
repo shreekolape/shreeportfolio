@@ -14,17 +14,13 @@ import { HeroReveal } from "./HeroReveal";
  * (see SlabStage, which mounts it into `data-slab-slot`).
  */
 export function Hero() {
-  const { name, line, smallLine, scrollHint, slab } = home.hero;
+  const { name, line, scrollHint, slab } = home.hero;
 
   return (
     <section aria-labelledby="hero-heading" className="hero relative isolate overflow-hidden">
       <div className="wrap relative z-0 flex min-h-[100svh] flex-col justify-end pb-10 pt-[calc(var(--header-h)+3rem)] sm:pb-14">
         <HeroReveal>
-          <p data-hero-fade="" className="t-mono text-muted">
-            {smallLine}
-          </p>
-
-          <div className="hero-stage sheet mt-8 md:mt-16">
+          <div className="hero-stage sheet">
             <HeroName name={name} />
 
             {/* The slab's footprint, on the columns: the 3D slab is fitted to it, the still image fills it. */}
@@ -44,7 +40,7 @@ export function Hero() {
 
           <div className="sheet mt-16 md:mt-28">
             <p data-hero-fade="" className="t-lead col-span-full text-ink md:col-span-5">
-              <AccentText text={line} live />
+              <AccentText text={line} />
             </p>
           </div>
           <p data-hero-fade="" aria-hidden="true" className="t-mono mt-12 text-muted">

@@ -113,7 +113,7 @@ export function SheetStack({ projects }: { projects: readonly Project[] }) {
                         {String(i + 1).padStart(2, "0")}
                       </span>
                     </div>
-                    <h3 className="t-h2 mt-4 font-display font-bold">{p.title}</h3>
+                    <h3 className="t-h2 mt-4 font-medium">{p.title}</h3>
                     <p className="t-mono mt-3 text-muted">{p.category}</p>
                     <p className="mt-6 text-muted">
                       {p.homeBlurb ? (

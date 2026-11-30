@@ -45,7 +45,7 @@ export function Header() {
     <header
       className={[
         "fixed inset-x-0 top-0 z-50 h-[var(--header-h)] border-b transition-[background-color,border-color] duration-300",
-        scrolled ? "border-line bg-paper-deep/95" : "border-transparent bg-transparent",
+        scrolled ? "border-line bg-paper/95" : "border-transparent bg-transparent",
       ].join(" ")}
     >
       <div className="wrap sheet h-full items-center">
@@ -74,7 +74,7 @@ export function Header() {
                         active ? "text-ink" : "text-muted hover:text-ink",
                       ].join(" ")}
                     >
-                      <span aria-hidden="true" className={`t-mono ${active ? "text-neon" : "text-muted"}`}>
+                      <span aria-hidden="true" className={`t-mono ${active ? "text-accent" : "text-muted"}`}>
                         {index(i)}
                       </span>
                       {item.label}
@@ -82,7 +82,7 @@ export function Header() {
                       <span
                         aria-hidden="true"
                         className={[
-                          "absolute inset-x-0 bottom-2 h-px origin-left bg-neon transition-transform duration-300 ease-[var(--ease-out)]",
+                          "absolute inset-x-0 bottom-2 h-px origin-left bg-verm transition-transform duration-300 ease-[var(--ease-out)]",
                           active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100",
                         ].join(" ")}
                       />
@@ -164,7 +164,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       role="dialog"
       aria-modal="true"
       aria-label={site.header.menuLabel}
-      className="fixed inset-0 z-[60] flex flex-col bg-paper-deep px-[var(--pad)] pb-8 md:hidden"
+      className="fixed inset-0 z-[60] flex flex-col bg-card px-[var(--pad)] pb-8 md:hidden"
     >
       <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
         <TransitionLink href={site.home.href} onClick={onClose} className="flex min-h-11 items-center font-display text-base font-bold tracking-tight text-ink">
@@ -187,10 +187,10 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                   aria-current={active ? "page" : undefined}
                   className="flex items-baseline gap-4"
                 >
-                  <span aria-hidden="true" className={`t-mono ${active ? "text-neon" : "text-muted"}`}>
+                  <span aria-hidden="true" className={`t-mono ${active ? "text-accent" : "text-muted"}`}>
                     {index(i)}
                   </span>
-                  <AssembleText text={item.label} delay={0.1 + i * 0.06} className="t-display font-display font-bold uppercase text-ink" />
+                  <AssembleText text={item.label} delay={0.1 + i * 0.06} className="t-display font-medium uppercase text-ink" />
                 </TransitionLink>
               </li>
             );

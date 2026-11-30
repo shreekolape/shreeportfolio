@@ -8,7 +8,7 @@ function pickLine(hour: number) {
   return site.status.find((s) => hour >= s.from && hour < s.to) ?? site.status[site.status.length - 1];
 }
 
-/** 🟢 Available for freelance projects · it's HH:MM in Pune, … — wording picked by the hour, live in Asia/Kolkata. */
+/** "Available for freelance projects · it's HH:MM in Pune, …": a plain sentence, wording picked by the hour, live in Asia/Kolkata. */
 export function StatusLine({ className }: { className?: string }) {
   const [now, setNow] = useState<Date | null>(null);
 
@@ -23,14 +23,10 @@ export function StatusLine({ className }: { className?: string }) {
   const [before, after] = (line?.text ?? "").split("{time}");
 
   return (
-    <p className={["flex items-start gap-2.5 font-mono text-xs leading-relaxed text-muted sm:text-sm", className].filter(Boolean).join(" ")}>
-      <span aria-hidden="true" className="relative mt-[0.4em] flex h-2 w-2 shrink-0">
-        <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60" />
-        <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
-      </span>
+    <p className={["text-ink-2", className].filter(Boolean).join(" ")}>
       <span suppressHydrationWarning>
         {before}
-        <time className="tabular-nums text-fg">{now ? formatPuneClock(now) : "--:--"}</time>
+        <time className="tabular-nums text-ink">{now ? formatPuneClock(now) : "--:--"}</time>
         {after}
       </span>
     </p>

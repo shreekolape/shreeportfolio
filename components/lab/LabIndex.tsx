@@ -17,7 +17,7 @@ export function LabIndex() {
   const { flood, style } = useFlood();
 
   return (
-    <section aria-label={lab.heading} className="lab lab-index" style={style}>
+    <section aria-label={lab.heading} data-band="ink" className="lab lab-index band-guides" style={style}>
       <ul className="wrap section-y grid gap-[clamp(6rem,11vw,11rem)]" onPointerLeave={() => flood(null)}>
         {lab.demos.map((demo, i) => (
           <li
@@ -35,7 +35,7 @@ export function LabIndex() {
                   <p className="t-mono text-muted">
                     {labSheet(demo.slug)} · {demo.industry}
                   </p>
-                  <h2 className="t-h2 mt-5 font-display font-bold">{demo.name}</h2>
+                  <h2 className="t-h2 mt-5 font-medium">{demo.name}</h2>
                   <p className="t-lead mt-5">{demo.idea}</p>
                   <ul className="mt-8 flex flex-wrap gap-2">
                     {demo.mobileReady && (

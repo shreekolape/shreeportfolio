@@ -2,89 +2,84 @@
 @import "lenis/dist/lenis.css";
 
 /* ------------------------------------------------------------------
-   Live Blueprint tokens
-   One committed look: blueprint-blue paper with crisp white lines.
-   `--neon` marks what's being drawn right now; `--holo` ("chrome ice")
-   marks what has gone live, and appears nowhere else. `--markup` is the
-   handwritten-note colour and is used for nothing else.
+   Paper & Blade tokens
+   A calm printed portfolio: paper, ink and a little vermilion. Chrome is a
+   material for edges and moving glints only, never a static fill.
    ------------------------------------------------------------------ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --paper: #0a2a8f;
-  --paper-deep: #061a5c;
-  --ink: #f4f7ff;
-  --muted: #a9b8f0;
-  --line: rgb(244 247 255 / 0.12);
-  --line-strong: rgb(244 247 255 / 0.55);
-  --neon: #5cf2ff;
-  --lab: #07080f;
-  --holo: linear-gradient(100deg, #f4f7ff 0%, #bff7ff 28%, #7df9ff 46%, #e1d6ff 64%, #f4f7ff 82%, #f4f7ff 100%);
-  --holo-size: 220% 100%;
-  --holo-glow: drop-shadow(0 0 18px rgb(125 249 255 / 0.35));
-  --markup: #ff7a59;
+  /* surfaces */
+  --paper: #f3f0ea;
+  --card: #fbf9f5;
+  --paper-2: #e8e3d9;
+  --ink: #161514;
+  --ink-card: #1f1e1c;
 
-  /* The sheet: 4 columns on mobile, 8 on tablet, 12 on desktop (set below).
-     Every element aligns to these columns, and the blueprint's major lines
-     are their edges. */
+  /* text */
+  --text: #161514;
+  --text-2: #4d4842;
+  --muted: #6b645c;
+  --text-inv: #f3f0ea;
+  --text-inv-2: #bdb5aa;
+  --muted-inv: #9c958c;
+
+  /* lines */
+  --line: rgb(22 21 20 / 0.11);
+  --line-strong: rgb(22 21 20 / 0.22);
+  --line-inv: rgb(243 240 234 / 0.12);
+
+  /* the one accent */
+  --verm: #e0401c;
+  --verm-text: #b8330f;
+
+  /* blade material: only ever a moving glint or a 1–2px edge */
+  --chrome: linear-gradient(100deg, #b9c3cc 0%, #f6f2ec 14%, #8e9cab 28%, #ead6cb 42%, #9fc2cf 56%, #f3eee8 70%, #b6abc8 84%, #dfe6ea 100%);
+  --glint: linear-gradient(100deg, transparent 0 38%, rgb(255 255 255 / 0.95) 47%, #cfe6ee 50%, #f3d6e6 53%, transparent 62%);
+
+  --ease-blade: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The sheet: 4 columns on mobile, 8 on tablet, 12 on desktop (set below). */
   --cols: 4;
   --gutter: 16px;
   --pad: 16px;
   --content-max: 1440px;
+  --guide: rgb(22 21 20 / 0.04);
 
-  /* Blueprint grid: faint 32px minor lines; major lines (the column edges) at twice the opacity. */
-  --grid-minor: 32px;
-  --grid-minor-line: rgb(244 247 255 / 0.035);
-  --grid-major-line: rgb(244 247 255 / 0.07);
-
-  /* Type scale: the single source of truth (size / line-height / tracking).
-     The hero minimum is 3rem: at 3.5rem, Syne 800's "KOLAPE" overflows a 360px screen. */
-  --t-hero: clamp(3rem, 13vw, 12.5rem);
-  --t-hero-lh: 0.84;
-  --t-hero-tr: -0.045em;
-  --t-display: clamp(2.75rem, 8vw, 7rem);
-  --t-display-lh: 0.9;
-  /* The annotated statement: calm, like every section heading. */
-  --t-statement: var(--t-h2);
+  /* Type scale: the single source of truth (size / line-height / tracking). */
+  --t-hero: clamp(3.4rem, 14vw, 13.5rem);
+  --t-hero-lh: 0.86;
+  --t-hero-tr: -0.04em;
+  --t-display: clamp(2.5rem, 5.6vw, 4.75rem);
+  --t-display-lh: 1.02;
   --t-display-tr: -0.035em;
-  --t-h2: clamp(1.875rem, 4vw, 3.5rem);
-  --t-h2-lh: 1;
-  --t-h2-tr: -0.025em;
-  --t-h3: clamp(1.375rem, 2.2vw, 2rem);
-  --t-h3-lh: 1.15;
-  --t-h3-tr: -0.015em;
-  --t-lead: clamp(1.125rem, 1.6vw, 1.5rem);
-  --t-lead-lh: 1.4;
+  --t-h2: clamp(1.875rem, 3.6vw, 2.875rem);
+  --t-h2-lh: 1.06;
+  --t-h2-tr: -0.03em;
+  --t-h3: clamp(1.375rem, 2.4vw, 1.875rem);
+  --t-h3-lh: 1.1;
+  --t-h3-tr: -0.02em;
+  --t-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  --t-lead-lh: 1.45;
   --t-lead-tr: -0.01em;
-  --t-body: 1.0625rem;
-  --t-body-lh: 1.65;
+  --t-body: 1rem;
+  --t-body-lh: 1.6;
   --t-small: 0.9375rem;
   --t-small-lh: 1.55;
-  --t-mono: 0.75rem;
-  --t-mono-lh: 1.4;
-  --t-mono-tr: 0.1em;
-  --t-markup: clamp(1rem, 1.6vw, 1.375rem);
+  --t-mono: 0.6875rem;
+  --t-mono-lh: 1.45;
+  --t-mono-tr: 0.18em;
+  --t-statement: var(--t-h2);
 
-  /* Cap heights (per em), measured from the font files: used to sit small
-     mono labels on the cap line of big Syne words. */
-  --cap-syne: 0.656;
-  --cap-mono: 0.734;
+  /* Cap heights (per em): used to sit small mono labels on the cap line of big words. */
+  --cap-syne: 0.7;
+  --cap-mono: 0.7;
 
-  /* Accent words: Instrument Serif's x-height sits lower than Syne's; this
-     nudge sets them optically level on the same baseline. */
-  --accent-shift: -0.035em;
+  /* Instrument Serif sits a touch low beside Geist; this nudge sets it level. */
+  --accent-shift: -0.02em;
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --header-h: 4.5rem;
-
-  /* Legacy names, mapped onto the new palette so sections that haven't
-     been restyled yet still render in it. */
-  --bg: var(--paper);
-  --bg-elevated: var(--paper-deep);
-  --fg: var(--ink);
-  --subtle: var(--muted);
-  --accent: var(--neon);
-  --accent-soft: rgb(92 242 255 / 0.14);
 }
 
 @media (width >= 48rem) {
@@ -100,43 +95,48 @@
   }
 }
 
+/* An ink band (the Lab, the footer, the menu): the same tokens, inverted. */
+[data-band="ink"] {
+  --text: var(--text-inv);
+  --text-2: var(--text-inv-2);
+  --muted: var(--muted-inv);
+  --line: var(--line-inv);
+  --line-strong: rgb(243 240 234 / 0.24);
+  --card: var(--ink-card);
+  /* Vermilion text that still reads (AA) on ink. */
+  --verm-text: #f0714d;
+  --guide: rgb(243 240 234 / 0.035);
+  background-color: var(--ink);
+  color: var(--text);
+}
+
 @theme inline {
   --color-paper: var(--paper);
-  --color-paper-deep: var(--paper-deep);
-  --color-ink: var(--ink);
+  --color-card: var(--card);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-neon: var(--neon);
-  --color-lab: var(--lab);
-  --color-markup: var(--markup);
+  --color-accent: var(--verm-text);
+  --color-verm: var(--verm);
 
-  --color-bg: var(--bg);
-  --color-bg-elevated: var(--bg-elevated);
-  --color-fg: var(--fg);
-  --color-subtle: var(--subtle);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-hand: var(--font-kalam), "Segoe Print", cursive;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
-/* The paper itself: deep cyanotype blue with a radial falloff to the edges. */
 html {
-  background: radial-gradient(ellipse 120% 90% at 50% 38%, var(--paper) 35%, var(--paper-deep) 100%) fixed
-    var(--paper-deep);
+  background: var(--paper);
   /* Never fake a bold or an italic: only real font files are used. */
   font-synthesis: none;
 }
 
-/* body stays transparent; the grid and grain are fixed layers over the paper. */
 body {
   position: relative;
-  color: var(--ink);
+  background: var(--paper);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--t-body);
   line-height: var(--t-body-lh);
@@ -144,41 +144,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Blueprint grid, minor lines. Starts on the content's left edge and drifts
-   about 2px with the cursor (GridDrift sets --grid-x / --grid-y); the 4px
-   overscan hides the edges while it moves. The mask fades it to about 25%
-   behind the main text column. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -4px;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--grid-minor-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-minor-line) 1px, transparent 1px);
-  background-size: var(--grid-minor) var(--grid-minor);
-  background-position: calc(max(var(--pad), (100vw - var(--content-max)) / 2) + 4px) 4px;
-  -webkit-mask-image: var(--grid-mask);
-  mask-image: var(--grid-mask);
-  transform: translate3d(var(--grid-x, 0px), var(--grid-y, 0px), 0);
-}
-:root {
-  --grid-mask: radial-gradient(ellipse 58% 78% at 50% 50%, rgb(0 0 0 / 0.25) 55%, #000 100%);
-}
-
-/* Blueprint grid, major lines: the real columns (see <GridColumns>). They
-   never drift, so content always sits exactly on them. */
+/* The blueprint signature, kept quiet: 12-column hairline guides at about 4%, static. */
 .grid-columns {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: var(--grid-mask);
-  mask-image: var(--grid-mask);
 }
 .grid-columns span {
-  border-inline: 1px solid var(--grid-major-line);
+  border-inline: 1px solid var(--guide);
 }
 .cols-only > :nth-child(n + 5) {
   display: none;
@@ -196,38 +170,33 @@ body::before {
     display: block;
   }
 }
+/* The same guides inside an ink band (which covers the fixed ones). */
+.band-guides {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc((100% - 1px) / 12),
+    var(--guide) calc((100% - 1px) / 12) calc(100% / 12)
+  );
+}
 /* Development only: ?grid=1 highlights the columns over the page. */
 html[data-grid] .grid-columns {
   z-index: 200;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 html[data-grid] .grid-columns span {
-  background: rgb(92 242 255 / 0.12);
-  border-color: rgb(92 242 255 / 0.7);
+  background: rgb(224 64 28 / 0.08);
+  border-color: rgb(224 64 28 / 0.5);
 }
 
-/* Registration marks: a small + where major lines meet a section boundary. */
+/* Registration marks: a small + at the corners of key frames. */
 .reg-mark {
   position: absolute;
-  opacity: 0.5;
   width: 9px;
   height: 9px;
   translate: -4px -5px;
   background:
-    linear-gradient(var(--line-strong), var(--line-strong)) center / 9px 1px no-repeat,
-    linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 9px no-repeat;
-}
-
-/* Paper grain, so the blue doesn't read as flat. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    linear-gradient(var(--muted), var(--muted)) center / 9px 1px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) center / 1px 9px no-repeat;
+  opacity: 0.7;
 }
 
 /* Headings balance; paragraphs avoid widows; quotes hang where supported. */
@@ -247,13 +216,12 @@ blockquote {
 }
 
 ::selection {
-  background: var(--neon);
-  color: var(--paper-deep);
+  background: var(--verm);
+  color: #fff;
 }
 
-/* Focus is "being drawn right now": neon. */
 :focus-visible {
-  outline: 2px solid var(--neon);
+  outline: 2px solid var(--verm);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -275,44 +243,31 @@ html:not([data-env="development"]) [data-dev-note] {
   display: none;
 }
 
-/* ---- Preloader ---- */
+/* ---- Preloader (desktop, first visit) ---- */
 html[data-preloaded] .preloader {
   display: none;
 }
 html.is-preloading {
   overflow: hidden;
 }
-/* Shutters: one panel per column, the outer two reaching the screen edges. */
-.preloader-shutters {
-  --sheet: min(100% - 2 * var(--pad), var(--content-max));
-  --step: calc((var(--sheet) + var(--gutter)) / var(--cols));
+.preloader-edge {
   position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: calc((100% - var(--sheet)) / 2 + var(--step)) repeat(calc(var(--cols) - 2), var(--step)) 1fr;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--chrome);
 }
-.preloader-shutters > span {
-  background: var(--paper);
-  border-left: 1px solid var(--grid-major-line);
-  /* Covers the hairline a fractional column width could leave. */
-  box-shadow: 1px 0 0 var(--paper);
+
+/* The star mark: turns a quarter on hover of its link. */
+.star {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  transition: transform 0.7s var(--ease-blade);
 }
-/* Greeting first: the counter waits for it (reduced motion skips the greeting). */
-.preloader-count {
-  opacity: 0;
-}
-.preloader-greeting {
-  /* Devanagari joins break under tracking; it needs taller lines for its marks. */
-  letter-spacing: 0;
-  line-height: 1.5;
-}
-@media (prefers-reduced-motion: reduce) {
-  .preloader-count {
-    opacity: 1;
-  }
-  .preloader-greeting {
-    display: none;
-  }
+a:hover > .star,
+a:focus-visible > .star {
+  transform: rotate(90deg);
 }
 
 /* Location pill globe: two meridians a quarter-turn apart, turning slowly. */
@@ -333,33 +288,48 @@ html.is-preloading {
   }
 }
 
-/* Cursor crosshair hairlines: fade toward their ends, with a gap for the ring. */
+/* Cursor: a small ink crosshair; over an ink band it turns to paper. */
+.site-cursor {
+  --hair: rgb(22 21 20 / 0.5);
+  --cursor-ink: var(--ink);
+  --cursor-paper: var(--paper);
+}
+.site-cursor[data-on-ink] {
+  --hair: rgb(243 240 234 / 0.6);
+  --cursor-ink: var(--paper);
+  --cursor-paper: var(--ink);
+}
 .cursor-hair {
-  --hair: rgb(244 247 255 / 0.55);
   --hair-dir: to right;
   background: linear-gradient(
     var(--hair-dir),
     transparent 0%,
-    var(--hair) 32%,
-    var(--hair) calc(50% - 8px),
-    transparent calc(50% - 8px),
-    transparent calc(50% + 8px),
-    var(--hair) calc(50% + 8px),
-    var(--hair) 68%,
+    var(--hair) 30%,
+    var(--hair) calc(50% - 6px),
+    transparent calc(50% - 6px),
+    transparent calc(50% + 6px),
+    var(--hair) calc(50% + 6px),
+    var(--hair) 70%,
     transparent 100%
   );
 }
 .cursor-hair-v {
   --hair-dir: to bottom;
 }
-/* Coordinates and labels: --t-mono, 30% smaller. */
+.cursor-ring {
+  border-color: var(--cursor-ink);
+}
+.cursor-ring.cursor-pill {
+  background: var(--cursor-ink);
+  color: var(--cursor-paper);
+}
 .cursor-text {
   font-family: var(--font-mono);
-  font-size: calc(var(--t-mono) * 0.7);
+  font-size: 0.5625rem;
+  font-weight: 500;
   line-height: 1.4;
-  letter-spacing: var(--t-mono-tr);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The Slab's footprint in the hero. Small screens: the still image below the
@@ -437,7 +407,7 @@ html[data-slab="still"] .slab-still {
   inset: 0;
   border: 1px solid var(--line-strong);
   border-radius: 3.5cqw;
-  background: rgb(6 26 92 / 0.55);
+  background: rgb(22 21 20 / 0.55);
 }
 html[data-slab="live"] [data-slab-box] > .build-frame {
   display: none;
@@ -451,13 +421,13 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   padding-inline: 2.6cqw;
   border-bottom: 1px solid var(--line-strong);
   border-radius: 3.5cqw 3.5cqw 0 0;
-  background: var(--paper-deep);
+  background: var(--card);
 }
 .build-frame-bar i {
   width: 1.5cqw;
   height: 1.5cqw;
   border-radius: 99px;
-  background: var(--ink);
+  background: var(--text);
 }
 .build-frame-bar > span {
   position: absolute;
@@ -484,13 +454,13 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   display: flex;
   align-items: flex-end;
   padding: 2.4cqw;
-  background: var(--ink);
-  color: var(--paper-deep);
+  background: var(--text);
+  color: var(--card);
   font-weight: 600;
   font-size: clamp(0.9375rem, 3.2cqw, 1.5rem);
   line-height: 1.15;
   letter-spacing: -0.01em;
-  box-shadow: 0 1.2cqw 2.4cqw rgb(6 26 92 / 0.5);
+  box-shadow: 0 1.2cqw 2.4cqw rgb(22 21 20 / 0.5);
 }
 .build-ticker {
   position: absolute;
@@ -500,8 +470,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   overflow: hidden;
   padding: 0 2cqw;
   border-left: 1px solid var(--line-strong);
-  background: rgb(6 26 92 / 0.92);
-  color: var(--neon);
+  background: rgb(22 21 20 / 0.92);
+  color: var(--verm);
 }
 .build-ticker pre {
   font-family: var(--font-mono);
@@ -512,23 +482,23 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   position: absolute;
   inset-inline: 0;
   height: 2px;
-  background: var(--neon);
-  box-shadow: 0 0 24px 6px rgb(92 242 255 / 0.55);
+  background: var(--verm);
+  box-shadow: none;
 }
 .stamp {
   display: inline-block;
-  background: var(--ink);
+  background: var(--text);
   padding: 0.3rem;
   border-radius: 0.35rem;
 }
 .stamp-face {
   display: block;
   padding: 0.4em 0.65em;
-  border: 2px solid var(--paper-deep);
+  border: 2px solid var(--card);
   border-radius: 0.2rem;
-  color: var(--paper-deep);
-  font-family: var(--font-display);
-  font-weight: 800;
+  color: var(--card);
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: var(--t-h3);
   line-height: 1;
   letter-spacing: 0.02em;
@@ -564,7 +534,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 .build-rail-fill {
   width: 2px;
-  background: var(--neon);
+  background: var(--verm);
   transform-origin: top;
 }
 .build-marker {
@@ -574,8 +544,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   height: 11px;
   translate: -50% -50%;
   border-radius: 99px;
-  background: var(--neon);
-  box-shadow: 0 0 16px rgb(92 242 255 / 0.8);
+  background: var(--verm);
+  box-shadow: none;
 }
 .build-step-label {
   position: absolute;
@@ -593,10 +563,10 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   background: var(--line-strong);
 }
 [data-stage="active"] .build-step-label {
-  color: var(--neon);
+  color: var(--verm);
 }
 [data-stage="done"] .build-step-label {
-  color: var(--ink);
+  color: var(--text);
 }
 .build-step-copy {
   position: absolute;
@@ -662,7 +632,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   padding: clamp(1rem, 2.2vw, 2rem);
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--paper-deep);
+  background: var(--card);
   will-change: transform;
 }
 .stack-sheet:last-child,
@@ -688,8 +658,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   flex-direction: column;
 }
 .stack-numeral {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: var(--t-display);
   line-height: 0.8;
   letter-spacing: var(--t-display-tr);
@@ -697,7 +667,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   -webkit-text-stroke: 1px var(--line-strong);
 }
 .stack-sheet:is(:hover, :focus-visible) .stack-cta {
-  border-color: var(--neon);
+  border-color: var(--verm);
 }
 .stack-sheet:focus-visible {
   outline-offset: 4px;
@@ -851,7 +821,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   outline: none;
 }
 .register-link:focus-visible::after {
-  outline: 2px solid var(--neon);
+  outline: 2px solid var(--verm);
   outline-offset: -2px;
 }
 .register-tags {
@@ -865,7 +835,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   inset-inline: 0;
   bottom: -1px;
   height: 1px;
-  background: var(--neon);
+  background: var(--verm);
   scale: 0 1;
   transform-origin: left;
   transition: scale 0.45s var(--ease-out);
@@ -931,7 +901,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
+  background: var(--card);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -978,7 +948,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .layers {
   width: 100%;
   border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
+  background: var(--card);
 }
 .layer-row {
   display: flex;
@@ -993,10 +963,10 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   text-transform: uppercase;
 }
 .layer-row:hover {
-  background: rgb(92 242 255 / 0.08);
+  background: rgb(224 64 28 / 0.08);
 }
 .layer-row:focus-within {
-  outline: 2px solid var(--neon);
+  outline: 2px solid var(--verm);
   outline-offset: -2px;
 }
 .layer-box {
@@ -1008,8 +978,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   outline: none;
 }
 .layer-box:checked {
-  border-color: var(--neon);
-  background: linear-gradient(var(--neon), var(--neon)) center / 8px 8px no-repeat;
+  border-color: var(--verm);
+  background: linear-gradient(var(--verm), var(--verm)) center / 8px 8px no-repeat;
 }
 @media (max-width: 1023.98px) {
   .layers {
@@ -1058,12 +1028,12 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   pointer-events: none;
 }
 .callout-lines line {
-  stroke: var(--neon);
+  stroke: var(--verm);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 .callout-lines .callout-halo {
-  stroke: rgb(6 26 92 / 0.75);
+  stroke: rgb(22 21 20 / 0.75);
   stroke-width: 5px;
 }
 .callout-end {
@@ -1071,9 +1041,9 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   width: 9px;
   height: 9px;
   translate: -50% -50%;
-  border: 2px solid var(--paper-deep);
+  border: 2px solid var(--card);
   border-radius: 99px;
-  background: var(--neon);
+  background: var(--verm);
 }
 .callout {
   position: absolute;
@@ -1088,10 +1058,10 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
-  border: 1.5px solid var(--neon);
+  border: 1.5px solid var(--verm);
   border-radius: 99px;
-  background: var(--paper-deep);
-  color: var(--ink);
+  background: var(--card);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--t-small);
   font-weight: 500;
@@ -1101,8 +1071,8 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 .callout[data-hot] > span,
 .callout:hover > span {
-  background: var(--neon);
-  color: var(--paper-deep);
+  background: var(--verm);
+  color: #fff;
 }
 @media (max-width: 767.98px) {
   .callout > span {
@@ -1124,17 +1094,17 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 .challenge[data-hot],
 .challenge:focus {
-  border-color: var(--neon);
+  border-color: var(--verm);
 }
 .challenge-numeral {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: var(--t-display);
   line-height: 0.8;
   transition: color 0.25s;
 }
 .challenge[data-hot] .challenge-numeral {
-  color: var(--neon);
+  color: var(--verm);
 }
 @media (width >= 64rem) {
   .challenge {
@@ -1204,7 +1174,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   .schedule tr {
     padding: 1rem;
     border: 1px solid var(--line);
-    background: rgb(6 26 92 / 0.45);
+    background: rgb(22 21 20 / 0.45);
   }
   .schedule tr + tr {
     margin-top: 0.75rem;
@@ -1244,17 +1214,20 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 
 /* ---- The Lab ---- */
 .lab {
-  --flood-bg: var(--lab);
-  --flood-text: #f4f7ff;
-  --flood-accent: #5cf2ff;
-  --neon: var(--flood-accent);
-  --ink: var(--flood-text);
-  --muted: color-mix(in srgb, var(--flood-text) 78%, transparent);
-  --line: color-mix(in srgb, var(--flood-text) 35%, transparent);
-  --line-strong: color-mix(in srgb, var(--flood-text) 60%, transparent);
-  --paper-deep: transparent;
+  --flood-bg: var(--ink);
+  --flood-text: var(--text-inv);
+  --flood-accent: var(--verm);
+  --text: var(--flood-text);
+  --text-2: color-mix(in srgb, var(--flood-text) 82%, transparent);
+  --muted: color-mix(in srgb, var(--flood-text) 72%, transparent);
+  --line: color-mix(in srgb, var(--flood-text) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--flood-text) 34%, transparent);
+  --card: transparent;
   background: var(--flood-bg);
   color: var(--flood-text);
+}
+.lab .chip-dot {
+  background: var(--flood-accent);
 }
 .lab,
 .lab * {
@@ -1264,13 +1237,9 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
     border-color 0.5s var(--ease-out);
 }
 
-/* The index page sits on the blueprint until a card floods it. */
-.lab-index {
-  --flood-bg: transparent;
-}
 /* Concept pages: the demo's accent, on dots and lines only. */
-.concept .chip {
-  --neon: var(--concept);
+.concept .chip-dot {
+  background: var(--concept);
 }
 .concept-idea {
   text-decoration: underline 2px var(--concept);
@@ -1309,7 +1278,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--lab);
+  background: var(--ink);
 }
 .loop-video video {
   position: absolute;
@@ -1349,7 +1318,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   inset-block: -1px;
   left: 0;
   width: 2px;
-  background: var(--neon);
+  background: var(--verm);
   opacity: 0;
   transition: opacity 0.2s;
 }
@@ -1371,15 +1340,15 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   transition: color 0.2s;
 }
 .index-title {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: var(--t-h3);
   line-height: var(--t-h3-lh);
   letter-spacing: var(--t-h3-tr);
   transition: translate 0.2s var(--ease-out);
 }
 .index-row[data-on] .index-number {
-  color: var(--ink);
+  color: var(--text);
 }
 .index-row[data-on] .index-title {
   translate: 8px 0;
@@ -1475,9 +1444,9 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .site-photo {
   position: relative;
   padding: 0.9rem 0.9rem 3rem;
-  background: var(--ink);
+  background: var(--card);
   rotate: 2deg;
-  box-shadow: 0 1.5rem 3rem rgb(6 26 92 / 0.55);
+  box-shadow: 0 1.25rem 2.5rem -1rem rgb(22 21 20 / 0.28);
 }
 .tape {
   position: absolute;
@@ -1485,7 +1454,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   width: 6.5rem;
   height: 1.9rem;
   background: rgb(190 214 255 / 0.5);
-  box-shadow: 0 1px 4px rgb(6 26 92 / 0.25);
+  box-shadow: 0 1px 4px rgb(22 21 20 / 0.25);
 }
 .tape-a {
   top: -0.9rem;
@@ -1517,7 +1486,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   left: 0;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--neon);
+  border: 2px solid var(--verm);
   border-radius: 99px;
   background: var(--paper);
   z-index: 1;
@@ -1529,14 +1498,14 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
   top: 0.5rem;
   bottom: -3.5rem;
   left: 5px;
-  border-left: 2px solid var(--neon);
+  border-left: 2px solid var(--verm);
 }
 .journey-learning::after {
   bottom: -2rem;
   border-left-style: dashed;
 }
 .journey-learning::before {
-  background: var(--neon);
+  background: var(--verm);
 }
 .journey-points {
   display: grid;
@@ -1637,12 +1606,12 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
     background-color 0.25s;
 }
 .how-number {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: var(--t-display);
   line-height: 0.8;
   letter-spacing: var(--t-display-tr);
-  color: var(--ink);
+  color: var(--text);
   -webkit-text-stroke: 1px var(--line-strong);
   transition: color 0.6s var(--ease-out);
 }
@@ -1657,7 +1626,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 @media (hover: hover) {
   .how-row:hover .how-line {
-    background: var(--neon);
+    background: var(--verm);
   }
   .how-row:hover .how-text {
     translate: 8px 0;
@@ -1666,7 +1635,7 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 .legend {
   position: relative;
   border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
+  background: var(--card);
 }
 .legend-title {
   padding: 0.9rem 1.25rem;
@@ -1688,24 +1657,24 @@ html[data-slab="live"] [data-slab-box] > .build-frame {
 }
 .legend-solid,
 .chip.legend-solid {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper-deep);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--card);
 }
 .legend-outline,
 .chip.legend-outline {
   border-color: var(--line-strong);
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
 }
 .legend-dashed,
 .chip.legend-dashed {
-  border: 1px dashed var(--neon);
+  border: 1px dashed var(--verm);
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
 }
 .signature {
-  font-family: var(--font-hand);
+  font-family: var(--font-serif);
   font-weight: 300;
   font-size: var(--t-display);
   line-height: 1.1;
@@ -1728,11 +1697,11 @@ div.brief-row {
   border-bottom: 1px solid var(--line-strong);
   border-radius: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   font-size: var(--t-lead);
   line-height: 1.4;
   /* The neon focus line draws in from the left. */
-  background: linear-gradient(var(--neon), var(--neon)) left bottom / 0 2px no-repeat;
+  background: linear-gradient(var(--verm), var(--verm)) left bottom / 0 2px no-repeat;
   transition: background-size 0.4s var(--ease-out);
 }
 .brief-input:focus {
@@ -1740,7 +1709,7 @@ div.brief-row {
   background-size: 100% 2px;
 }
 .brief-input[aria-invalid="true"] {
-  border-bottom-color: #ffb4a8;
+  border-bottom-color: var(--verm-text);
 }
 .brief-message {
   field-sizing: content;
@@ -1761,22 +1730,22 @@ div.brief-row {
   box-shadow: inset 0 0 0 1px var(--muted);
 }
 .chip-radio[data-on] {
-  border: 1px solid var(--neon);
-  background: var(--paper-deep);
+  border: 1px solid var(--verm);
+  background: var(--card);
 }
 .chip-radio[data-on] .chip-dot {
-  background: var(--neon);
+  background: var(--verm);
   box-shadow: none;
 }
 .chip-radio:has(:focus-visible) {
-  outline: 2px solid var(--neon);
+  outline: 2px solid var(--verm);
   outline-offset: 3px;
 }
 .job-sheet {
   position: relative;
   padding: 1.5rem;
   border: 1px solid var(--line-strong);
-  background: var(--paper-deep);
+  background: var(--card);
 }
 .job-line {
   display: grid;
@@ -1842,31 +1811,33 @@ div.brief-row {
 
 
 @layer components {
-  /* ---- Chip: every small button, tag, status and label link ---- */
+  /* ---- Chip: small tags, statuses and label links ---- */
   .chip {
     display: inline-flex;
     position: relative;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     max-width: 100%;
     min-height: 1.875rem;
     padding: 0.25rem 0.75rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: var(--paper-deep);
-    color: var(--ink);
+    background: transparent;
+    color: var(--text);
     font-family: var(--font-mono);
     font-size: var(--t-mono);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.2;
-    letter-spacing: var(--t-mono-tr);
+    letter-spacing: 0.12em;
     text-align: left;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
-    transition: border-color 0.2s;
+    transition:
+      border-color 0.2s,
+      transform 0.3s var(--ease-blade);
   }
   .chip-tag {
-    color: var(--muted);
+    color: var(--text-2);
   }
   /* Interactive chips keep a 44px tap target without looking bigger. */
   :is(a, button).chip::before {
@@ -1878,80 +1849,65 @@ div.brief-row {
   :is(a, button).chip:focus-visible,
   .group:hover .chip-link,
   .group:focus-visible .chip-link {
-    border-color: var(--neon);
+    border-color: var(--text);
   }
+  /* A status dot lives only inside a pill. */
   .chip-dot {
     flex: none;
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: var(--neon);
+    background: var(--verm);
   }
   .chip-dot-off {
     background: var(--muted);
   }
-  .chip-dot.chrome-ice {
-    background: var(--holo);
-    background-size: var(--holo-size);
-  }
-  :is(a, button).chip:hover .chip-dot,
-  .group:hover .chip-link .chip-dot,
-  .cta:hover .chip-dot {
-    animation: chip-pulse 0.9s ease-out infinite;
-  }
-  @keyframes chip-pulse {
-    from {
-      box-shadow: 0 0 0 0 rgb(92 242 255 / 0.6);
-    }
-    to {
-      box-shadow: 0 0 0 7px rgb(92 242 255 / 0);
-    }
-  }
 
-  /* Primary call to action: larger, same dot and type as the chips; chrome ice on hover. */
+  /* Buttons. Primary: vermilion fill, the only large vermilion on the page. */
   .cta {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.875rem;
-    min-height: 4rem;
-    padding-inline: 2rem;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
     overflow: hidden;
-    border: 1px solid var(--ink);
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: var(--paper-deep);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: var(--t-small);
+    background: var(--verm);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
     font-weight: 500;
-    letter-spacing: var(--t-mono-tr);
-    text-transform: uppercase;
-    transition:
-      color 0.3s,
-      border-color 0.3s;
+    transition: transform 0.3s var(--ease-blade);
   }
   .cta:hover,
   .cta:focus-visible {
-    border-color: transparent;
-    color: var(--paper-deep);
+    transform: translateY(-2px);
   }
-  .cta-fill {
-    position: absolute;
-    inset: 0;
-    background: var(--ink);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .cta:hover .cta-fill,
-  .cta:focus-visible .cta-fill {
-    opacity: 1;
-  }
-  .cta .chip-dot,
   .cta-label {
     position: relative;
   }
-  .cta:hover .chip-dot {
-    background: var(--paper-deep);
+  /* Secondary: a hairline pill, no glint. */
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition:
+      transform 0.3s var(--ease-blade),
+      border-color 0.2s;
+  }
+  .btn-line:hover,
+  .btn-line:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--text);
   }
 }
 
@@ -1996,10 +1952,50 @@ div.brief-row {
 @utility t-mono {
   font-family: var(--font-mono);
   font-size: var(--t-mono);
+  font-weight: 500;
   line-height: var(--t-mono-lh);
   letter-spacing: var(--t-mono-tr);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+/* Section heads: an editorial split row under a hairline, never an eyebrow stacked on a heading. */
+.section-head {
+  position: relative;
+  display: grid;
+  gap: 1rem var(--gutter);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.section-head-label {
+  color: var(--muted);
+}
+.section-head-label b {
+  font-weight: 500;
+  color: var(--verm-text);
+}
+.section-head h2 {
+  font-weight: 500;
+}
+.section-head-count {
+  color: var(--muted);
+}
+@media (width >= 64rem) {
+  .section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .section-head-label {
+    grid-column: 1 / span 3;
+    padding-top: 0.6em;
+  }
+  .section-head h2 {
+    grid-column: 4 / span 7;
+  }
+  .section-head-count {
+    grid-column: 11 / span 2;
+    justify-self: end;
+    padding-top: 0.6em;
+  }
 }
 
 @utility t-statement {
@@ -2020,30 +2016,13 @@ div.brief-row {
   max-width: 36ch;
 }
 
-/* The live sheen: chrome ice slides slowly across, and back. */
-@keyframes holo-sheen {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
-
-/* A chrome-ice fill for live surfaces (LIVE stamps, button hovers). */
-.chrome-ice {
-  background: var(--holo);
-  background-size: var(--holo-size);
-  animation: holo-sheen 7s ease-in-out infinite alternate;
-}
-
-
 /* An accent word: Instrument Serif Italic at the same size as its headline. */
 .accent-word {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  font-size: 1.06em;
   text-transform: none;
   position: relative;
   top: var(--accent-shift);
@@ -2051,19 +2030,6 @@ div.brief-row {
   padding-inline: 0.06em 0.1em;
   margin-inline: -0.06em -0.1em;
 }
-/* Chrome ice clipped to the letters, with a soft glow: the hero line and the footer call to action only. */
-.accent-live {
-  background: var(--holo);
-  background-size: var(--holo-size);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: var(--holo-glow);
-  animation: holo-sheen 7s ease-in-out infinite alternate;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
 /* The wireframe state of a line of type: a 1px ink outline, no fill. */
 .outline-text,
 .outline-text .accent-word {
@@ -2071,7 +2037,7 @@ div.brief-row {
   background: none;
   filter: none;
   animation: none;
-  -webkit-text-stroke: 1px var(--ink);
+  -webkit-text-stroke: 1px var(--text);
 }
 
 /* Reveal masks: room for descenders. They only clip while their reveal
@@ -2093,17 +2059,17 @@ div.brief-row {
   overflow: clip;
 }
 
-/* The footer wordmark: ink fading into the paper. Its width in em is the ink's own
-   (measured: Syne 800 at -0.02em), and the first letter's side bearing is pulled out,
+/* The footer wordmark. Its width in em is the ink's own
+   (measured: Unbounded 800 at -0.02em), and the first letter's side bearing is pulled out,
    so it starts and ends exactly on the content edges. */
 .wordmark {
-  --fit-em: 12.69;
+  --fit-em: 9.4;
   width: max-content;
   color: transparent;
 }
 /* Each line carries the gradient itself, so it reads the same on one line or two. */
 .wordmark-line {
-  background: linear-gradient(var(--ink) 8%, color-mix(in srgb, var(--ink) 35%, var(--paper-deep)) 94%);
+  background: linear-gradient(var(--text) 8%, color-mix(in srgb, var(--text) 35%, var(--card)) 94%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -2113,7 +2079,7 @@ div.brief-row {
 /* Phones: SHREE above KOLAPE, one size, KOLAPE's ink spanning the width (its own em and side bearing, measured). */
 @media (max-width: 39.98rem) {
   .wordmark {
-    --fit-em: 6.621;
+    --fit-em: 4.974;
     line-height: 0.86;
   }
   .wordmark > span {
@@ -2135,33 +2101,6 @@ div.brief-row {
   --rhythm: clamp(3.5rem, 7vw, 6rem);
   position: relative;
   isolation: isolate;
-  border-top: 1px solid var(--line-strong);
-  background: var(--paper-deep);
-}
-/* The blueprint grid at half strength: minor lines fixed to the page's own grid, then the columns. */
-.site-footer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(to right, var(--grid-minor-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-minor-line) 1px, transparent 1px);
-  background-size: var(--grid-minor) var(--grid-minor);
-  background-position: calc(max(var(--pad), (100vw - var(--content-max)) / 2) + 4px) 4px;
-  background-attachment: fixed;
-  opacity: 0.5;
-  pointer-events: none;
-}
-.footer-grid {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.5;
-  pointer-events: none;
-}
-.footer-grid span {
-  border-inline: 1px solid var(--grid-major-line);
 }
 .footer-bands {
   display: grid;
@@ -2213,16 +2152,7 @@ div.brief-row {
   transition: text-decoration-color 0.2s;
 }
 .info-link:is(:hover, :focus-visible) {
-  text-decoration-color: var(--neon);
-}
-.info-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 0.35rem;
-  border-radius: 99px;
-  background: #34d399;
-  vertical-align: 0.15em;
+  text-decoration-color: var(--verm);
 }
 .footer-base {
   display: flex;
@@ -2240,7 +2170,7 @@ div.brief-row {
   transition: color 0.2s;
 }
 .footer-top:is(:hover, :focus-visible) {
-  color: var(--ink);
+  color: var(--text);
 }
 /* A handwritten markup note, like a reviewer's pen on the drawing, and its measured arrow. */
 .markup {
@@ -2249,13 +2179,13 @@ div.brief-row {
 }
 .markup-note {
   display: inline-block;
-  font-family: var(--font-hand);
+  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
-  font-size: var(--t-markup);
+  font-size: var(--t-lead);
   line-height: 1.25;
-  color: var(--markup);
+  color: var(--text-2);
   white-space: nowrap;
-  rotate: -3deg;
 }
 .markup-arrow {
   position: absolute;
@@ -2264,7 +2194,7 @@ div.brief-row {
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--markup);
+  stroke: var(--text-2);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -2346,11 +2276,7 @@ div.brief-row {
   }
   /* The sheen holds still at a pleasant point instead of sliding. */
   .accent-live,
-  .chrome-ice {
-    animation: none !important;
-    background-position: 30% 0;
-  }
-  .globe-meridian {
+    .globe-meridian {
     animation: none !important;
   }
 }

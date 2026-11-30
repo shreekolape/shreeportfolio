@@ -122,8 +122,8 @@ export function Journey({ heading }: { heading: ReactNode }) {
           <ol className="journey-list">
             {entries.map((entry, i) => (
               <li key={entry.title} data-point={i} className="journey-entry" tabIndex={entry.points.length ? 0 : undefined}>
-                <p className="t-mono text-neon">{entry.date}</p>
-                <h3 className="t-h3 mt-2 font-display font-bold">{entry.title}</h3>
+                <p className="t-mono text-accent">{entry.date}</p>
+                <h3 className="t-h3 mt-2 font-medium">{entry.title}</h3>
                 <p className="t-small mt-1 text-muted">{entry.detail}</p>
                 {entry.points.length > 0 && (
                   <ul className="journey-points">
@@ -135,7 +135,7 @@ export function Journey({ heading }: { heading: ReactNode }) {
               </li>
             ))}
             <li data-point={entries.length} className="journey-entry journey-learning">
-              <p className="t-mono text-neon">{learning.label}</p>
+              <p className="t-mono text-accent">{learning.label}</p>
               <p className="t-small mt-2">{learning.text}</p>
             </li>
           </ol>

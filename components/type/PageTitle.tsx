@@ -5,24 +5,22 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { useHeroCue } from "@/hooks/useHeroCue";
 import { fitEm, leftBearing } from "@/lib/fitText";
 import { prefersReducedMotion, stripAccents } from "@/lib/typography";
-import { Annotation } from "./Annotation";
 import { AccentText } from "./AccentText";
 
 /**
- * Every page's opening: a mono sheet label, then the giant title set edge to
- * edge across the content width on one line. "\n" in the title is a space on
+ * Every page's opening: the giant title set edge to edge across the content
+ * width on one line (no label stacked above it), then anything passed as
+ * children underneath. "\n" in the title is a space on
  * desktop (or `join`) and a line break on small screens, where the longest
  * line fits the width. `rest` is the end of a long name, set small under it. The title rises out of a mask only while the page curtain (or the
  * preloader) covered it, so a fresh load never flashes it away.
  */
 export function PageTitle({
-  label,
   title,
   join = " ",
   rest,
   children,
 }: {
-  label: string;
   title: string;
   /** What stands between the title's lines when they share one. */
   join?: string;
@@ -60,11 +58,7 @@ export function PageTitle({
 
   return (
     <header>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Annotation as="p" text={label} className="text-neon" />
-        {children}
-      </div>
-      <div className="fit-box mt-6">
+      <div className="fit-box">
         <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className="fit-text fit-title" style={style}>
           {lines.map((line, i) => (
             <span key={line} aria-hidden="true" className="fit-line" style={bearing ? { marginLeft: `${-bearing}em` } : undefined}>
@@ -83,6 +77,7 @@ export function PageTitle({
           )}
         </h1>
       </div>
+      {children && <div className="mt-8 flex flex-wrap items-center gap-4">{children}</div>}
     </header>
   );
 }

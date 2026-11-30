@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { preload } from "react-dom";
 import { getDemo, getNextDemo, lab, type LabDemo } from "@/content/lab";
-import { caseStudyLabels as L, workPage } from "@/content/labels";
+import { caseStudyLabels as L } from "@/content/labels";
 import { site } from "@/content/site";
 import { countLabel } from "@/lib/countLabel";
 import { pageMetadata } from "@/lib/metadata";
@@ -64,7 +64,6 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
     <article className="concept" style={{ "--concept": demo.accent } as CSSProperties}>
       <div className="page-top wrap">
         <PageTitle
-          label={`${workPage.sheetWord} ${labSheet(demo.slug)} / ${lab.index.heading}`}
           title={demo.titleLines?.join("\n") ?? first}
           join={demo.titleLines ? "" : " "}
           rest={rest.join(" ")}
@@ -121,8 +120,10 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
         <div className="wrap section-y">
           <SectionHead
             id="moments-heading"
-            label={countLabel(t.moments.label, demo.moments.length, t.moment[demo.moments.length === 1 ? 0 : 1])}
+            index="01"
+            label={t.moments.label}
             title={t.moments.heading}
+            count={countLabel(demo.moments.length, t.moment[demo.moments.length === 1 ? 0 : 1])}
           />
           <ol className="mt-24 grid gap-[clamp(6rem,10vw,10rem)]">
             {demo.moments.map((m, i) => (
@@ -133,7 +134,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
                   ))}
                 </div>
                 <div className={`col-span-full lg:col-span-3 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-10"}`}>
-                  <h3 className="t-h3 font-display font-bold">{m.title}</h3>
+                  <h3 className="t-h3 font-medium">{m.title}</h3>
                   <p className="mt-4 text-muted">{m.body}</p>
                 </div>
               </li>
@@ -145,12 +146,12 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       <section aria-labelledby="owner-heading">
         <SectionRule />
         <div className="wrap section-y">
-          <SectionHead id="owner-heading" label={t.owner.label} title={t.owner.heading} className="lg:pr-[25%]" />
+          <SectionHead id="owner-heading" index="02" label={t.owner.label} title={t.owner.heading} />
           <ul className="mt-20">
             {demo.ownerTools.map((tool, i) => (
               <li key={tool.title} className="concept-row sheet items-start gap-y-8">
                 <div className="col-span-full lg:col-span-4">
-                  <h3 className="t-h3 font-display font-bold">{tool.title}</h3>
+                  <h3 className="t-h3 font-medium">{tool.title}</h3>
                   {tool.body && <p className="mt-4 text-muted">{tool.body}</p>}
                   <Chip
                     variant="status"
@@ -195,7 +196,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       <section aria-labelledby="want-heading">
         <SectionRule />
         <div className="wrap section-y">
-          <BlurReveal id="want-heading" as="h2" text={t.cta.heading} className="t-h2 font-display font-bold" />
+          <BlurReveal id="want-heading" as="h2" text={t.cta.heading} className="t-h2 font-medium" />
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-6">
             <CtaLink href={t.cta.href} label={t.cta.label} cursor={site.cursor.sayHi} />
             <LiveDemoChip demo={demo} />
@@ -210,7 +211,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
             <span className="t-mono block text-muted">
               {labSheet(next.slug)} · {next.name}
             </span>
-            <span className="concept-next-title mt-6 block font-display font-bold">
+            <span className="concept-next-title mt-6 block font-medium">
               <span className="concept-next-line">{t.next} →</span>
             </span>
           </span>

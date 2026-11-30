@@ -85,7 +85,7 @@ export function WireLive({
 
   if (!project.cover.src || !project.wire) return null;
   return (
-    <div ref={ref} className="absolute inset-0 overflow-hidden bg-paper-deep">
+    <div ref={ref} className="absolute inset-0 overflow-hidden bg-card">
       <Image src={project.wire} alt="" aria-hidden="true" fill sizes={sizes} className="object-cover" />
       <div data-live="" className="absolute inset-0">
         <Image src={project.cover.src} alt={project.cover.alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />

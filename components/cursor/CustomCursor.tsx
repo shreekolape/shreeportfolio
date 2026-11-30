@@ -6,29 +6,27 @@ import { gsap } from "@/lib/gsap";
 import { isExternalHref } from "@/lib/links";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 
-const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
-
 /**
- * Drafting crosshair: two hairlines and a small centre ring, with live mono
- * coordinates trailing it. Context labels come from `data-cursor` on any
- * ancestor (external links default to "Open ↗"); the ring then grows into a
- * small chrome-ice pill holding the label. Mouse only: hidden on touch and
- * under reduced motion, where the native cursor stays.
+ * Drafting crosshair: two short hairlines and a small centre ring, in ink;
+ * over an ink band it turns to paper. Context labels come from `data-cursor`
+ * on any ancestor (external links default to "Open ↗"); the ring then grows
+ * into a small pill holding the label. Mouse only: hidden on touch and under
+ * reduced motion, where the native cursor stays.
  */
 export function CustomCursor() {
   const { finePointer, reducedMotion } = useMotionPrefs();
   const enabled = finePointer && !reducedMotion;
+  const rootRef = useRef<HTMLDivElement>(null);
   const crossRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const coordsRef = useRef<HTMLSpanElement>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [hovering, setHovering] = useState(false);
 
   useEffect(() => {
+    const root = rootRef.current;
     const cross = crossRef.current;
     const ring = ringRef.current;
-    const coords = coordsRef.current;
-    if (!enabled || !cross || !ring || !coords) return;
+    if (!enabled || !root || !cross || !ring) return;
 
     const html = document.documentElement;
     html.classList.add("has-custom-cursor");
@@ -53,7 +51,6 @@ export function CustomCursor() {
       crossY(e.clientY);
       ringX(e.clientX);
       ringY(e.clientY);
-      coords.textContent = `X ${pad(e.clientX)} · Y ${pad(e.clientY)}`;
       show(true);
     };
 
@@ -66,6 +63,7 @@ export function CustomCursor() {
         const href = interactive.getAttribute("href") ?? "";
         if (interactive.target === "_blank" || isExternalHref(href)) next = site.cursor.open;
       }
+      root.toggleAttribute("data-on-ink", Boolean(target?.closest('[data-band="ink"]')));
       setLabel(next || null);
       setHovering(Boolean(interactive));
     };
@@ -93,28 +91,23 @@ export function CustomCursor() {
   if (!enabled) return null;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">
+    <div ref={rootRef} aria-hidden="true" className="site-cursor pointer-events-none fixed inset-0 z-[100]">
       {/* Crosshair: hairlines fade out toward their ends and leave a gap for the ring. */}
       <div ref={crossRef} className="invisible absolute left-0 top-0 opacity-0">
         <div className={`transition-opacity duration-200 ${label ? "opacity-0" : "opacity-100"}`}>
-          <span className="cursor-hair absolute -left-[112px] top-0 h-px w-[224px]" />
-          <span className="cursor-hair cursor-hair-v absolute -top-[112px] left-0 h-[224px] w-px" />
-          <span ref={coordsRef} className="cursor-text absolute left-[11px] top-[11px] whitespace-nowrap text-muted" />
+          <span className="cursor-hair absolute -left-[72px] top-0 h-px w-[144px]" />
+          <span className="cursor-hair cursor-hair-v absolute -top-[72px] left-0 h-[144px] w-px" />
         </div>
       </div>
 
       <div ref={ringRef} className="invisible absolute left-0 top-0 opacity-0">
         <div
           className={[
-            "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,padding,border-color] duration-300 ease-[var(--ease-out)]",
-            label
-              ? "chrome-ice h-[22px] border-transparent px-2"
-              : hovering
-                ? "h-5 w-5 border-neon"
-                : "h-2.5 w-2.5 border-ink/70",
+            "cursor-ring flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,padding,background-color,border-color] duration-300 ease-[var(--ease-out)]",
+            label ? "cursor-pill h-[22px] px-2" : hovering ? "h-4 w-4" : "h-2 w-2",
           ].join(" ")}
         >
-          {label && <span className="cursor-text whitespace-nowrap font-medium text-paper-deep">{label}</span>}
+          {label && <span className="cursor-text whitespace-nowrap">{label}</span>}
         </div>
       </div>
     </div>

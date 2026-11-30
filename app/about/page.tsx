@@ -14,7 +14,6 @@ import { LocationPill } from "@/components/layout/LocationPill";
 import { AnnotatedStatement } from "@/components/type/AnnotatedStatement";
 import { BlurReveal } from "@/components/type/BlurReveal";
 import { SectionHead } from "@/components/type/SectionHead";
-import { countLabel } from "@/lib/countLabel";
 import { PageTitle } from "@/components/type/PageTitle";
 
 export const metadata = pageMetadata({ title: about.heading, description: site.pitch, path: "/about" });
@@ -28,7 +27,7 @@ export default function AboutPage() {
   return (
     <>
       <div className="page-top wrap pb-24 sm:pb-32">
-        <PageTitle label={`${workPage.sheetWord} ${sheet} / ${heading}`} title={heading}>
+        <PageTitle title={heading}>
           <LocationPill />
         </PageTitle>
         <AnnotatedStatement items={statement} className="mt-16 sm:mt-24" />
@@ -54,11 +53,7 @@ export default function AboutPage() {
         <SectionRule />
         <Journey
           heading={
-            <SectionHead
-              id="journey-heading"
-              label={countLabel(about.labels.journey[0], about.journey.entries.length, about.labels.journey[1])}
-              title={sections.journey}
-            />
+            <SectionHead id="journey-heading" index="01" label={about.labels.journey} title={sections.journey} />
           }
         />
       </section>
@@ -66,7 +61,7 @@ export default function AboutPage() {
       <section aria-labelledby="how-heading">
         <SectionRule />
         <div className="wrap section-y">
-          <SectionHead id="how-heading" label={countLabel(about.labels.howIWork[0], howIWork.length, about.labels.howIWork[1])} title={sections.howIWork} />
+          <SectionHead id="how-heading" index="02" label={about.labels.howIWork} title={sections.howIWork} />
           <HowRows steps={howIWork} />
         </div>
       </section>
@@ -74,7 +69,7 @@ export default function AboutPage() {
       <section aria-labelledby="skills-heading">
         <SectionRule />
         <div className="wrap section-y">
-          <SectionHead id="skills-heading" label={countLabel(about.labels.skills[0], skillTiers.length, about.labels.skills[1])} title={sections.skills} />
+          <SectionHead id="skills-heading" index="03" label={about.labels.skills} title={sections.skills} />
           <Legend tiers={skillTiers} />
         </div>
       </section>

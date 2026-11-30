@@ -1,7 +1,6 @@
 import { lab } from "@/content/lab";
-import { workPage } from "@/content/labels";
 import { pageMetadata } from "@/lib/metadata";
-import { nextLabSheet, pageInfo } from "@/lib/sheets";
+import { nextLabSheet } from "@/lib/sheets";
 import { LabIndex } from "@/components/lab/LabIndex";
 import { NextInLab } from "@/components/lab/NextInLab";
 import { SectionRule } from "@/components/grid/SectionRule";
@@ -15,7 +14,7 @@ export default function LabPage() {
   return (
     <>
       <div className="page-top wrap pb-24 sm:pb-32">
-        <PageTitle label={`${workPage.sheetWord} ${pageInfo("/lab").sheet} / ${heading}`} title={heading} />
+        <PageTitle title={heading} />
         <div className="sheet mt-14">
           <p className="t-lead col-span-full md:col-span-7 lg:col-span-7">{intro}</p>
         </div>

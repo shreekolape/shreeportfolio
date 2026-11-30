@@ -46,7 +46,7 @@ export function CopyEmailButton({ email, ariaLabel, copiedLabel }: { email: stri
       {copied && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-fg px-2 py-0.5 font-mono text-[10px] text-bg"
+          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] text-paper"
         >
           {copiedLabel}
         </span>

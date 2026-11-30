@@ -20,7 +20,7 @@ export function SitePhoto() {
         <div ref={frameRef} className="site-photo">
           <span aria-hidden="true" className="tape tape-a" />
           <span aria-hidden="true" className="tape tape-b" />
-          <div className="relative aspect-[4/5] overflow-hidden bg-paper-deep">
+          <div className="relative aspect-[4/5] overflow-hidden bg-card">
             {photo.src ? (
               <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 33vw, 90vw" className="object-cover" />
             ) : (

@@ -77,10 +77,10 @@ export const home = {
   },
 
   selectedWork: {
-    /** Followed by the project count: "Selected work · 04 projects". */
-    label: "Selected work",
+    /** Section head: "01 / Work", then the heading; the count ("04 projects") sits at the right. */
+    label: "Work",
     countWord: "projects",
-    heading: "Client projects I've worked on",
+    heading: "Client projects I've *worked* on",
     link: { label: "See all work →", href: "/work" },
     /** On each sheet: "Sheet 02.1", and its link chip. */
     sheetWord: "Sheet",
@@ -88,8 +88,8 @@ export const home = {
   },
 
   whatIDo: {
-    /** "Things I can build · 10 types": the count comes from the rows. */
-    label: "Things I can build",
+    /** Section head: "03 / Services"; the count ("10 types") comes from the rows. */
+    label: "Services",
     countWord: "types",
     /** `*word*` = accent word. */
     heading: "Things I can build for *you*",

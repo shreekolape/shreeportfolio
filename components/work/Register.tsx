@@ -102,7 +102,7 @@ export function Register({ projects }: { projects: readonly Project[] }) {
                     {workPage.sheetWord} {projectSheet(p.slug)}
                   </p>
                   <div className="register-title">
-                    <h2 className="t-h3 font-display font-bold">
+                    <h2 className="t-h3 font-medium">
                       {/* The link covers the whole row. */}
                       <TransitionLink
                         href={`/work/${p.slug}`}
@@ -171,7 +171,7 @@ export function Register({ projects }: { projects: readonly Project[] }) {
                   <div className="lens-live">
                     <Image src={p.cover.src} alt="" fill sizes="440px" className="object-cover object-top" />
                   </div>
-                  <span className="lens-ring chrome-ice" />
+                  <span className="lens-ring" />
                 </>
               ) : (
                 <Cover project={p} sizes="440px" />
@@ -187,5 +187,5 @@ export function Register({ projects }: { projects: readonly Project[] }) {
 function Cover({ project, sizes, wire }: { project: Project; sizes: string; wire?: boolean }) {
   if (!project.cover.src) return <TypographicCover title={project.title} subtitle={project.category} aspect="16 / 9" className="h-full" />;
   const src = wire && project.wire ? project.wire : project.cover.src;
-  return <Image src={src} alt={wire ? "" : project.cover.alt} fill sizes={sizes} className="bg-paper-deep object-cover object-top" />;
+  return <Image src={src} alt={wire ? "" : project.cover.alt} fill sizes={sizes} className="bg-card object-cover object-top" />;
 }

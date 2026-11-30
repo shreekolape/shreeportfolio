@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: notFoundPage.title, robots: { index: 
 export default function NotFound() {
   return (
     <div className="page-top wrap pb-24 sm:pb-32">
-      <PageTitle label={notFoundPage.label} title={notFoundPage.heading} />
+      <PageTitle title={notFoundPage.heading} />
       <BlankSheet code={notFoundPage.code} dimensions={notFoundPage.dimensions} />
       <Chip variant="link" href={notFoundPage.link.href} label={notFoundPage.link.label} className="mt-12" />
     </div>

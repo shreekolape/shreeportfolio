@@ -11,7 +11,7 @@ export function WhatIDo() {
     <section aria-labelledby="what-i-do-heading">
       <SectionRule />
       <div className="wrap section-y">
-        <SectionHead id="what-i-do-heading" label={countLabel(label, rows.length, countWord)} title={heading} />
+        <SectionHead id="what-i-do-heading" index="03" label={label} title={heading} count={countLabel(rows.length, countWord)} />
         <ServiceIndex />
       </div>
     </section>

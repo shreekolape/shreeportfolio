@@ -24,7 +24,7 @@ export function BlankSheet({ code, dimensions }: { code: string; dimensions: str
               </p>
             </div>
           </div>
-          <span className="lens-ring blank-ring chrome-ice" />
+          <span className="lens-ring blank-ring" />
         </div>
       </DrawingFrame>
     </div>

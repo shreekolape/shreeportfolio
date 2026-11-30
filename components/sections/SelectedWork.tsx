@@ -14,7 +14,7 @@ export function SelectedWork() {
     <section aria-labelledby="selected-work-heading">
       <SectionRule />
       <div className="wrap section-y">
-        <SectionHead id="selected-work-heading" label={countLabel(label, featuredProjects.length, countWord)} title={heading} />
+        <SectionHead id="selected-work-heading" index="01" label={label} title={heading} count={countLabel(featuredProjects.length, countWord)} />
         <SheetStack projects={featuredProjects} />
         <Chip variant="link" href={link.href} label={link.label} className="mt-16" />
       </div>
