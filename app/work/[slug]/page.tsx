@@ -16,7 +16,7 @@ import { Schedule } from "@/components/case/Schedule";
 import { SectionRule } from "@/components/grid/SectionRule";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Annotation } from "@/components/type/Annotation";
-import { BlurReveal } from "@/components/type/BlurReveal";
+import { TextRise } from "@/components/type/TextRise";
 import { DimensionLine } from "@/components/type/DimensionLine";
 import { PageTitle } from "@/components/type/PageTitle";
 import { Chip } from "@/components/ui/Chip";
@@ -146,12 +146,12 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
         <div className="mt-16 sm:mt-24">
           <Section title={L.overview}>
-            <BlurReveal text={cs.overview} className="t-lead lg:pr-[25%]" />
+            <TextRise text={cs.overview} className="t-lead lg:pr-[25%]" />
           </Section>
 
           {cs.brief && (
             <Section title={L.brief}>
-              <BlurReveal text={cs.brief} className="t-lead text-muted lg:pr-[25%]" />
+              <TextRise text={cs.brief} className="t-lead text-muted lg:pr-[25%]" />
             </Section>
           )}
 

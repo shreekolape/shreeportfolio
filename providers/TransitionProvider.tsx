@@ -13,7 +13,8 @@ import {
 import { featuredProjects } from "@/content/projects";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { appState, ease } from "@/lib/motion";
+import { appState } from "@/lib/motion";
+import { BLADE_EASE } from "@/lib/sheetEase";
 import { pageInfo } from "@/lib/sheets";
 import { startSharedZoom } from "@/components/transitions/sharedZoom";
 import { useLenis } from "./SmoothScrollProvider";
@@ -32,12 +33,10 @@ type TransitionContextValue = {
 
 const TransitionContext = createContext<TransitionContextValue | null>(null);
 
-const LINES_DURATION = 0.2; // neon grid lines draw across
-const COVER_DURATION = 0.22; // then the panel wipes up over them
-const REVEAL_DURATION = 0.45;
-const QUICK_REVEAL_DURATION = 0.22; // untracked navigations: the curtain was only ever a snap-cover, so lift it fast
-const CURTAIN_COLUMNS = 12; // the sheet's columns (fewer show on small screens)
-const CURTAIN_ROWS = 6;
+const COVER_DURATION = 0.55; // the ink panel slides up over the page
+const HOLD_SECONDS = 0.3; // the destination's title holds while its glint runs
+const REVEAL_DURATION = 0.6; // then the panel carries on upward
+const QUICK_REVEAL_DURATION = 0.3; // untracked navigations (back/forward): a snap-cover, lifted fast
 const MOUNT_FALLBACK_MS = 3000;
 
 /** Fired the instant the curtain starts lifting, for content (e.g. the hero) timed to it. */
@@ -69,10 +68,14 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const curtainRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
-  /** The destination's sheet number and name, e.g. "02 WORK". */
+  /** The destination's title (WORK, LAB, a project's name), its glint ready to sweep. */
   const setLabel = useCallback((path: string) => {
-    const { name, sheet } = pageInfo(path);
-    if (labelRef.current) labelRef.current.textContent = [sheet, name].filter(Boolean).join(" ");
+    const label = labelRef.current;
+    if (!label) return;
+    label.textContent = pageInfo(path).name;
+    label.classList.remove("wordmark-sweep");
+    void label.offsetWidth;
+    label.classList.add("wordmark-sweep");
   }, []);
   const statusRef = useRef<Status>("idle");
   const fallbackTimer = useRef<number | null>(null);
@@ -91,6 +94,14 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /** After a navigation, focus moves to the new page's heading (the visible one: hidden pages are kept too). */
+  const focusHeading = useCallback(() => {
+    const h1 = [...document.querySelectorAll<HTMLElement>("main h1")].find((el) => el.offsetParent !== null);
+    if (!h1) return;
+    if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1");
+    h1.focus({ preventScroll: true });
+  }, []);
+
   const reveal = useCallback(
     (quick: boolean) => {
       clearFallback();
@@ -99,20 +110,20 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const curtain = curtainRef.current;
       const panel = panelRef.current;
       if (!curtain || !panel) return;
-      const lines = curtain.querySelectorAll("[data-curtain-line]");
-      gsap.killTweensOf([curtain, panel, lines]);
+      gsap.killTweensOf([curtain, panel]);
       // The panel carries on upward: the same direction it came in.
       gsap
         .timeline({
+          delay: quick ? 0 : HOLD_SECONDS,
           onComplete: () => {
             gsap.set(curtain, { autoAlpha: 0, pointerEvents: "none" });
             gsap.set(panel, { yPercent: 100 });
+            focusHeading();
           },
         })
-        .set(lines, { opacity: 0 })
-        .to(panel, { yPercent: -100, duration: quick ? QUICK_REVEAL_DURATION : REVEAL_DURATION, ease: ease.inOut });
+        .to(panel, { yPercent: -100, duration: quick ? QUICK_REVEAL_DURATION : REVEAL_DURATION, ease: BLADE_EASE });
     },
-    [clearFallback],
+    [clearFallback, focusHeading],
   );
 
   const navigate = useCallback(
@@ -130,17 +141,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       appState.navigated = true;
       const curtain = curtainRef.current;
       const panel = panelRef.current;
-      const lines = curtain.querySelectorAll("[data-curtain-line]");
       setLabel(targetPath);
-      gsap.killTweensOf([curtain, panel, lines]);
+      gsap.killTweensOf([curtain, panel]);
       gsap.set(curtain, { autoAlpha: 1, pointerEvents: "auto" });
       gsap.set(panel, { yPercent: 100 });
-      // Vertical lines draw downward, horizontal lines draw rightward.
-      gsap.set(lines, {
-        opacity: 1,
-        scaleX: (_: number, el: HTMLElement) => (el.dataset.curtainLine === "h" ? 0 : 1),
-        scaleY: (_: number, el: HTMLElement) => (el.dataset.curtainLine === "v" ? 0 : 1),
-      });
       gsap
         .timeline({
           onComplete: () => {
@@ -153,8 +157,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
             }, MOUNT_FALLBACK_MS);
           },
         })
-        .to(lines, { scaleX: 1, scaleY: 1, duration: LINES_DURATION, ease: "power2.out", stagger: 0.003 })
-        .to(panel, { yPercent: 0, duration: COVER_DURATION, ease: ease.inOut });
+        .to(panel, { yPercent: 0, duration: COVER_DURATION, ease: BLADE_EASE });
     },
     [pathname, reducedMotion, router, clearFallback, reveal, setLabel],
   );
@@ -230,7 +233,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       return () => cancelAnimationFrame(id);
     }
 
-    // Not driven by navigate() — browser back/forward, or the URL changed some
+    // Not driven by navigate(): browser back/forward, or the URL changed some
     // other way. Can't cover beforehand (see the comment above the component),
     // so snap-cover for one frame and reveal quickly rather than leaving a
     // flash of the new page with no transition at all.
@@ -254,30 +257,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={value}>
       {children}
-      {/* Cover: neon lines on the sheet's columns draw across, then a deep-paper
-          panel wipes up over them with the destination's sheet number and name. */}
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        className="invisible pointer-events-none fixed inset-0 z-[90] overflow-hidden opacity-0"
-      >
-        <div className="wrap h-full">
-          <div className="sheet cols-only h-full">
-            {Array.from({ length: CURTAIN_COLUMNS }, (_, i) => (
-              <span key={`c${i}`} data-curtain-line="v" className="h-full w-px origin-top bg-neon" />
-            ))}
-          </div>
-        </div>
-        {Array.from({ length: CURTAIN_ROWS }, (_, i) => (
-          <span
-            key={`r${i}`}
-            data-curtain-line="h"
-            className="absolute inset-x-0 h-px origin-left bg-neon"
-            style={{ top: `${((i + 1) * 100) / (CURTAIN_ROWS + 1)}%` }}
-          />
-        ))}
-        <div ref={panelRef} className="absolute inset-0 flex translate-y-full items-center justify-center bg-paper-deep px-4">
-          <p ref={labelRef} className="t-display text-center font-display font-bold uppercase tabular-nums text-ink" />
+      {/* Cover: an ink panel slides up with a blade edge on top and the destination's title, then lifts away. */}
+      <div ref={curtainRef} aria-hidden="true" className="invisible pointer-events-none fixed inset-0 z-[90] overflow-hidden opacity-0">
+        <div ref={panelRef} data-band="ink" className="absolute inset-0 grid translate-y-full place-items-center px-4">
+          <span className="blade-edge pt-edge" />
+          <p ref={labelRef} className="pt-title wordmark-ink font-display font-extrabold uppercase" />
         </div>
       </div>
     </TransitionContext.Provider>

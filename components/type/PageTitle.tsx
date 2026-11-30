@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useHeroCue } from "@/hooks/useHeroCue";
+import { useSweep } from "@/hooks/useSweep";
 import { fitEm, leftBearing } from "@/lib/fitText";
 import { prefersReducedMotion, stripAccents } from "@/lib/typography";
 import { AccentText } from "./AccentText";
@@ -29,6 +30,7 @@ export function PageTitle({
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const { ready, covered } = useHeroCue();
+  useSweep(ref, { ready });
   const lines = title.split("\n");
   const bearing = lines.length === 1 ? leftBearing(title) : 0;
   const style = {
@@ -59,12 +61,12 @@ export function PageTitle({
   return (
     <header>
       <div className="fit-box">
-        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className="fit-text fit-title" style={style}>
+        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className="fit-text fit-title wm-lines-paper" style={style}>
           {lines.map((line, i) => (
             <span key={line} aria-hidden="true" className="fit-line" style={bearing ? { marginLeft: `${-bearing}em` } : undefined}>
               {i > 0 && join && <span className="max-md:hidden">{join}</span>}
               <span className="line-mask !inline-block align-top">
-                <span data-line="" className="inline-block">
+                <span data-line="" data-wm="" className="inline-block">
                   <AccentText text={line} />
                 </span>
               </span>

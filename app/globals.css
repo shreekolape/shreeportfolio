@@ -288,6 +288,191 @@ a:focus-visible > .star {
   }
 }
 
+/* ---- The blade system: light appears only where something is cut ---- */
+
+/* The gradient wordmark: ink (or paper) fading down, with a glint that sweeps once. */
+.wordmark-paper,
+.wm-lines-paper [data-wm] {
+  background-image: var(--glint), linear-gradient(#161514, rgb(22 21 20 / 0.16));
+}
+.wordmark-ink,
+.wm-lines-ink [data-wm] {
+  background-image: var(--glint), linear-gradient(#f3f0ea, rgb(243 240 234 / 0.16));
+}
+.wordmark-paper,
+.wordmark-ink,
+[data-wm] {
+  background-size: 250% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.wordmark-sweep,
+.wordmark-sweep [data-wm] {
+  animation: wm-sweep 1.6s var(--ease-blade) forwards;
+}
+@keyframes wm-sweep {
+  from {
+    background-position: 160% 0, 0 0;
+  }
+  to {
+    background-position: -60% 0, 0 0;
+  }
+}
+
+/* Blade edge: the 2px chrome top of an ink band; a highlight runs along it once, carrying the star. */
+.blade-edge {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 2px;
+  background: var(--chrome);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.blade-edge::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+  background: linear-gradient(90deg, transparent 0 42%, #fff 50%, transparent 58%);
+  background-size: 300% 100%;
+  background-position: 140% 0;
+}
+.blade-edge[data-run]::after {
+  animation: blade-run 1.4s var(--ease-blade) forwards;
+}
+@keyframes blade-run {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+.blade-star {
+  position: absolute;
+  top: -23px;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  opacity: 0;
+}
+.blade-edge[data-run] .blade-star {
+  animation: blade-star 1.4s var(--ease-blade) forwards;
+}
+@keyframes blade-star {
+  0% {
+    left: 0;
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 48px);
+    opacity: 0;
+    transform: scale(0.4) rotate(180deg);
+  }
+}
+
+/* Image cut: a straight wipe from the left with a chrome line riding the edge. */
+.cut {
+  position: relative;
+  overflow: hidden;
+}
+.cut[data-armed] > :first-child {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(1.04);
+}
+.cut[data-armed][data-in] > :first-child {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  transition:
+    clip-path 1s var(--ease-blade),
+    transform 1.2s var(--ease-blade);
+}
+.cut::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--chrome);
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+.cut[data-armed][data-in]::after {
+  animation: cut-edge 1s var(--ease-blade) forwards;
+}
+.cut-fast[data-armed][data-in] > :first-child {
+  transition-duration: 0.6s, 0.7s;
+}
+.cut-fast[data-armed][data-in]::after {
+  animation-duration: 0.6s;
+}
+@keyframes cut-edge {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* Button glint: the primary button catches the light once on hover. */
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--glint);
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.cta:is(:hover, :focus-visible)::after {
+  animation: glint-sweep 0.8s var(--ease-blade) forwards;
+}
+@keyframes glint-sweep {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+/* Page transition: the ink panel's edge and the destination's title. */
+.pt-edge {
+  height: 3px;
+  top: -1px;
+  opacity: 1;
+}
+.pt-title {
+  font-size: clamp(3rem, 14vw, 12.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pt-title.wordmark-sweep {
+  animation-delay: 0.3s;
+  animation-duration: 1.1s;
+}
+
 /* Cursor: a small ink crosshair; over an ink band it turns to paper. */
 .site-cursor {
   --hair: rgb(22 21 20 / 0.5);

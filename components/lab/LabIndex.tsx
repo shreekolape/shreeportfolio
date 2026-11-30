@@ -7,6 +7,7 @@ import { labSheet } from "@/lib/sheets";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Chip } from "@/components/ui/Chip";
 import { LoopVideo } from "@/components/ui/LoopVideo";
+import { BladeEdge } from "@/components/blade/BladeEdge";
 
 /**
  * The Lab index: three large concept cards, media on alternating sides. Like
@@ -18,6 +19,7 @@ export function LabIndex() {
 
   return (
     <section aria-label={lab.heading} data-band="ink" className="lab lab-index band-guides" style={style}>
+      <BladeEdge />
       <ul className="wrap section-y grid gap-[clamp(6rem,11vw,11rem)]" onPointerLeave={() => flood(null)}>
         {lab.demos.map((demo, i) => (
           <li

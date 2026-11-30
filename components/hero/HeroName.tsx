@@ -1,24 +1,51 @@
 "use client";
 
+import { useRef } from "react";
 import { useHeroCue } from "@/hooks/useHeroCue";
-import { AssembleText } from "@/components/type/AssembleText";
+import { useSweep } from "@/hooks/useSweep";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/typography";
 
 /**
- * The giant hero name. It assembles only while something covered the screen
- * (preloader or curtain), so a repeat-visit reload never flashes it apart.
- * `data-refract` is where the Slab reads the letter positions it refracts.
+ * The giant hero name, ink fading down the letters. Its lines rise out of a
+ * mask only while something covered the screen (preloader or page
+ * transition), so a repeat-visit reload never hides it; then the glint
+ * sweeps once (and again on hover). The text is always there without JavaScript.
  */
 export function HeroName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
   const { ready, covered } = useHeroCue();
+  useSweep(ref, { ready });
+
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el || !ready || !covered || prefersReducedMotion()) return;
+      el.setAttribute("data-masking", "");
+      const tween = gsap.from(el.querySelectorAll("[data-line]"), {
+        yPercent: 105,
+        duration: 0.9,
+        ease: "power3.out",
+        stagger: 0.08,
+        onComplete: () => el.removeAttribute("data-masking"),
+      });
+      return () => {
+        tween.kill();
+        el.removeAttribute("data-masking");
+      };
+    },
+    { scope: ref, dependencies: [ready, covered] },
+  );
+
   return (
-    <AssembleText
-      as="h1"
-      text={name.split(" ").join("\n")}
-      play={ready && covered}
-      // The small negative margin sets the letters, not their side bearings, on the column edge.
-      className="t-hero col-span-full -ml-[0.04em] font-display font-extrabold uppercase"
-      data-refract=""
-      id="hero-heading"
-    />
+    <h1 ref={ref} id="hero-heading" aria-label={name} className="hero-name wm-lines-paper t-hero col-span-full font-display font-extrabold uppercase">
+      {name.split(" ").map((line) => (
+        <span key={line} aria-hidden="true" className="line-mask">
+          <span data-line="" data-wm="" className="inline-block">
+            {line}
+          </span>
+        </span>
+      ))}
+    </h1>
   );
 }

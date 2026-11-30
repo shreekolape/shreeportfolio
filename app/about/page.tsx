@@ -12,7 +12,7 @@ import { SitePhoto } from "@/components/about/SitePhoto";
 import { SectionRule } from "@/components/grid/SectionRule";
 import { LocationPill } from "@/components/layout/LocationPill";
 import { AnnotatedStatement } from "@/components/type/AnnotatedStatement";
-import { BlurReveal } from "@/components/type/BlurReveal";
+import { TextRise } from "@/components/type/TextRise";
 import { SectionHead } from "@/components/type/SectionHead";
 import { PageTitle } from "@/components/type/PageTitle";
 
@@ -39,10 +39,10 @@ export default function AboutPage() {
         <div className="wrap sheet gap-y-14 section-y">
           <SitePhoto />
           <div className="col-span-full lg:col-span-7 lg:col-start-6">
-            <BlurReveal text={lead} className="t-lead" />
+            <TextRise text={lead} className="t-lead" />
             <div className="mt-10 grid gap-6 text-muted">
               {rest.map((p) => (
-                <BlurReveal key={p} text={p} />
+                <TextRise key={p} text={p} />
               ))}
             </div>
           </div>

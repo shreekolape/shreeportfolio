@@ -14,6 +14,7 @@ import { SmartLink } from "@/components/ui/SmartLink";
 import { StatusLine } from "@/components/ui/StatusLine";
 import { OutlineFill } from "@/components/type/OutlineFill";
 import { Wordmark } from "./Wordmark";
+import { BladeEdge } from "@/components/blade/BladeEdge";
 
 /** Build date, set in next.config.ts: the drawing's revision. */
 const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
@@ -38,6 +39,7 @@ export function Footer() {
 
   return (
     <footer data-band="ink" className="site-footer band-guides">
+      <BladeEdge />
       <FooterGrid />
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">

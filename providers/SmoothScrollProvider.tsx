@@ -9,15 +9,16 @@ const LenisContext = createContext<Lenis | null>(null);
 
 /**
  * Lenis smooth scroll driven by GSAP's ticker, so Lenis and ScrollTrigger
- * share one frame loop. Disabled entirely under prefers-reduced-motion
- * (native scrolling is used and useLenis() returns null).
+ * share one frame loop. Desktop with a mouse only: touch devices and
+ * prefers-reduced-motion keep native scrolling (useLenis() returns null).
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
-  const { reducedMotion } = useMotionPrefs();
+  const { reducedMotion, finePointer } = useMotionPrefs();
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    // Touch devices keep native scrolling.
+    if (reducedMotion || !finePointer) return;
 
     const instance = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true });
     instance.on("scroll", ScrollTrigger.update);
@@ -34,7 +35,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       instance.destroy();
       setLenis(null);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, finePointer]);
 
   // Trigger positions go stale when the page's height changes (a web font swapping in, rows
   // filtering out): measure again, once scrolling has stopped.

@@ -7,6 +7,7 @@ import { countLabel } from "@/lib/countLabel";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { SectionHead } from "@/components/type/SectionHead";
 import { Chip } from "@/components/ui/Chip";
+import { BladeEdge } from "@/components/blade/BladeEdge";
 import { LoopVideo } from "@/components/ui/LoopVideo";
 
 /**
@@ -18,6 +19,7 @@ export function Lab() {
 
   return (
     <section aria-labelledby="lab-heading" data-band="ink" className="lab relative overflow-hidden" style={style}>
+      <BladeEdge />
       <div className="wrap section-y relative">
         <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} />
         <ul className="sheet mt-16 gap-y-16" onPointerLeave={() => flood(null)}>

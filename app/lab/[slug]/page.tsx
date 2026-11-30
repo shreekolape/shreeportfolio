@@ -13,7 +13,7 @@ import { SectionRule } from "@/components/grid/SectionRule";
 import { LabShotFrame } from "@/components/lab/LabShotFrame";
 import { LiveDemoChip } from "@/components/lab/LiveDemoChip";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { BlurReveal } from "@/components/type/BlurReveal";
+import { TextRise } from "@/components/type/TextRise";
 import { PageTitle } from "@/components/type/PageTitle";
 import { SectionHead } from "@/components/type/SectionHead";
 import { Chip } from "@/components/ui/Chip";
@@ -111,7 +111,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
           <h2 id="idea-heading" className="t-mono col-span-full text-muted lg:col-span-3">
             {t.idea}
           </h2>
-          <BlurReveal text={demo.intro} className="t-lead col-span-full lg:col-span-7" />
+          <TextRise text={demo.intro} className="t-lead col-span-full lg:col-span-7" />
         </div>
       </section>
 
@@ -196,7 +196,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       <section aria-labelledby="want-heading">
         <SectionRule />
         <div className="wrap section-y">
-          <BlurReveal id="want-heading" as="h2" text={t.cta.heading} className="t-h2 font-medium" />
+          <TextRise id="want-heading" as="h2" text={t.cta.heading} className="t-h2 font-medium" />
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-6">
             <CtaLink href={t.cta.href} label={t.cta.label} cursor={site.cursor.sayHi} />
             <LiveDemoChip demo={demo} />
