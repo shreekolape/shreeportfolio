@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "@/lib/typography";
 
 /**
  * The name, closing the page: solid, edge to edge on one line, fading from
- * ink into the paper, between two small mono lines ("Designed & built by"
+ * ink into the paper (on phones, on two lines), between two small mono lines ("Designed & built by"
  * reads straight into it). It rises into view once.
  */
 export function Wordmark() {
@@ -32,8 +32,14 @@ export function Wordmark() {
     <div>
       <p className="t-mono normal-case text-muted">{madeBy}</p>
       <div className="fit-box my-5 sm:my-7">
+        {/* Two lines on phones: SHREE above KOLAPE. */}
         <p ref={ref} className="fit-text wordmark">
-          {site.name}
+          {site.name.split(" ").map((word, i) => (
+            <span key={word}>
+              {i > 0 && " "}
+              <span className="wordmark-line">{word}</span>
+            </span>
+          ))}
         </p>
       </div>
       <p className="t-mono text-right normal-case text-muted">

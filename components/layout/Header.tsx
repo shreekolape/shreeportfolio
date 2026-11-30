@@ -52,7 +52,7 @@ export function Header() {
         <TransitionLink
           href={site.home.href}
           data-sound=""
-          className="col-span-2 whitespace-nowrap font-display text-base font-bold tracking-tight text-ink"
+          className="col-span-2 flex min-h-11 items-center self-center justify-self-start whitespace-nowrap font-display text-base font-bold tracking-tight text-ink"
         >
           {site.name}
         </TransitionLink>
@@ -167,7 +167,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
       className="fixed inset-0 z-[60] flex flex-col bg-paper-deep px-[var(--pad)] pb-8 md:hidden"
     >
       <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
-        <TransitionLink href={site.home.href} onClick={onClose} className="font-display text-base font-bold tracking-tight text-ink">
+        <TransitionLink href={site.home.href} onClick={onClose} className="flex min-h-11 items-center font-display text-base font-bold tracking-tight text-ink">
           {site.name}
         </TransitionLink>
         <Chip variant="status" onClick={onClose} label={site.header.closeLabel} />

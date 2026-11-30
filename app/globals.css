@@ -2097,31 +2097,38 @@ div.brief-row {
    so it starts and ends exactly on the content edges. */
 .wordmark {
   --fit-em: 12.69;
-  margin-left: -0.031em;
   width: max-content;
+  color: transparent;
+}
+/* Each line carries the gradient itself, so it reads the same on one line or two. */
+.wordmark-line {
   background: linear-gradient(var(--ink) 8%, color-mix(in srgb, var(--ink) 35%, var(--paper-deep)) 94%);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+}
+.wordmark > span:first-child .wordmark-line {
+  margin-left: -0.031em;
+}
+/* Phones: SHREE above KOLAPE, one size, KOLAPE's ink spanning the width (its own em and side bearing, measured). */
+@media (max-width: 39.98rem) {
+  .wordmark {
+    --fit-em: 6.621;
+    line-height: 0.86;
+  }
+  .wordmark > span {
+    display: block;
+  }
+  .wordmark-line {
+    display: inline-block;
+  }
+  .wordmark > span + span .wordmark-line {
+    margin-left: -0.0625em;
+  }
 }
 /* Right-aligned tracked text: drop the last letter's tracking. */
 .end-line {
   margin-right: calc(-1 * var(--t-mono-tr));
 }
-/* The ghost word behind the stack strip. */
-.ghost-word {
-  position: absolute;
-  inset-inline: var(--pad);
-  top: 50%;
-  translate: 0 -50%;
-  pointer-events: none;
-  user-select: none;
-  color: rgb(244 247 255 / 0.06);
-}
-.ghost-word .fit-text {
-  margin-left: -0.031em;
-}
-
 /* Footer: quiet mono text links, and the one-row title block. */
 .quiet-link {
   display: inline-flex;
@@ -2211,26 +2218,6 @@ div.brief-row {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-}
-
-/* Infinite marquee: content is rendered twice, track moves by -50%. */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track {
-  animation: marquee 40s linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
 }
 
 @keyframes hint-bob {

@@ -7,7 +7,6 @@ import { TheBuild } from "@/components/build/TheBuild";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Lab } from "@/components/sections/Lab";
 import { WhatIDo } from "@/components/sections/WhatIDo";
-import { StackMarquee } from "@/components/sections/StackMarquee";
 import { SlabStage } from "@/components/hero/SlabStage";
 import { home } from "@/content/home";
 
@@ -25,7 +24,6 @@ export default function Home() {
       <SelectedWork />
       <Lab />
       <WhatIDo />
-      <StackMarquee />
       <SlabStage url={home.hero.slab.url} screens={screens} />
     </>
   );
