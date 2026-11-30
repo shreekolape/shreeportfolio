@@ -11,7 +11,7 @@ export default function NotFound() {
     <div className="page-top wrap pb-24 sm:pb-32">
       <PageTitle title={notFoundPage.code} />
       <p className="t-lead mt-10 text-ink-2">{notFoundPage.line}</p>
-      <TransitionLink href={notFoundPage.link.href} data-sound="" className="text-link mt-6 inline-flex">
+      <TransitionLink href={notFoundPage.link.href} className="text-link mt-6 inline-flex">
         {notFoundPage.link.label}
       </TransitionLink>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { slabStore } from "@/lib/slabStore";
 import { hardwareWebGL } from "@/lib/webgl";
@@ -45,7 +45,8 @@ export function Slab({ screens, nowShowing, sheet }: { screens: readonly SlabScr
   const [failed, setFailed] = useState(false);
   const [tilt, setTilt] = useState<CSSProperties | undefined>(undefined);
   const desktop = useMediaQuery(DESKTOP_3D, false);
-  const [webgl] = useState(hardwareWebGL);
+  // Only probe for WebGL (it creates a context) once the desktop query matches.
+  const webgl = useMemo(() => desktop && hardwareWebGL(), [desktop]);
   const use3d = desktop && webgl && !failed;
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", false);
 

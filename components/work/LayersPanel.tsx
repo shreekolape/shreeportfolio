@@ -48,7 +48,7 @@ export function LayersPanel({
             {r.checked ? <circle cx="10" cy="7" r="2.6" /> : <path d="M3 13L17 1" />}
           </svg>
           <span className="flex-1">{r.name}</span>
-          <input type="checkbox" checked={r.checked} onChange={r.toggle} data-sound="" className="layer-box" />
+          <input type="checkbox" checked={r.checked} onChange={r.toggle} className="layer-box" />
         </label>
       ))}
       <p role="status" className="t-mono border-t border-line px-3 py-2 text-muted">

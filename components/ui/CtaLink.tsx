@@ -5,7 +5,7 @@ import { Magnetic } from "./Magnetic";
 export function CtaLink({ href, label, cursor, className = "" }: { href: string; label: string; cursor?: string; className?: string }) {
   return (
     <Magnetic strength={0.4}>
-      <TransitionLink href={href} data-cursor={cursor} data-sound="" className={`cta ${className}`}>
+      <TransitionLink href={href} data-cursor={cursor} className={`cta ${className}`}>
         <span className="cta-label">{label}</span>
       </TransitionLink>
     </Magnetic>

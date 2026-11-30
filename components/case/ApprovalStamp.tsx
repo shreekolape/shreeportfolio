@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 import { Stamp } from "@/components/ui/Stamp";
 
 /** The outcome's approval stamp: lands once as it scrolls in, rotated about -6°. */
 export function ApprovalStamp({ label }: { label: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useGSAP(
+  useIdleGSAP(
     () => {
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;

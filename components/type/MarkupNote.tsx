@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type RefObject } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion, typeset } from "@/lib/typography";
 
 /** Space left between the note and its arrow, and between the arrowhead and the target. */
@@ -69,7 +69,7 @@ export function MarkupNote({
   const textRef = useRef<HTMLSpanElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       const root = ref.current;
       const text = textRef.current;

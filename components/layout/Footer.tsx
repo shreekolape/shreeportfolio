@@ -55,7 +55,7 @@ export function Footer() {
           <p>
             © {YEAR} · {footer.base.place}
           </p>
-          <button type="button" onClick={toTop} data-sound="" className="footer-top t-mono">
+          <button type="button" onClick={toTop} className="footer-top t-mono">
             {footer.backToTop}
           </button>
         </div>
@@ -82,7 +82,7 @@ function ContactTable() {
         <div className="info-row">
           <dt>{t.email}</dt>
           <dd className="flex items-center justify-end">
-            <SmartLink href={`mailto:${contact.email}`} data-sound="" className="info-link">
+            <SmartLink href={`mailto:${contact.email}`} className="info-link">
               {footer.emailLinkLabel}
             </SmartLink>
             <CopyEmailButton email={contact.email} ariaLabel={footer.copyEmailAriaLabel} copiedLabel={footer.copiedLabel} />
@@ -94,7 +94,7 @@ function ContactTable() {
             {contact.socials.map((s, i) => (
               <span key={s.label}>
                 {i > 0 && <span className="text-muted"> · </span>}
-                <SmartLink href={s.href} data-sound="" className="info-link">
+                <SmartLink href={s.href} className="info-link">
                   {s.label}
                 </SmartLink>
               </span>
@@ -104,7 +104,7 @@ function ContactTable() {
         <div className="info-row">
           <dt>{t.resume}</dt>
           <dd>
-            <SmartLink href={contactPage.resume.href} download data-sound="" className="info-link">
+            <SmartLink href={contactPage.resume.href} download className="info-link">
               {t.resumeValue}
             </SmartLink>
           </dd>

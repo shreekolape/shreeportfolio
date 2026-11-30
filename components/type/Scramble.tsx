@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { scramble } from "@/lib/scramble";
 import { bindRef, prefersReducedMotion, type TextTag } from "@/lib/typography";
 
@@ -15,7 +15,7 @@ export function Scramble({ text, as: Tag = "span", className }: { text: string; 
   const ref = useRef<HTMLElement>(null);
   const visibleRef = useRef<HTMLSpanElement>(null);
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       const el = ref.current;
       const visible = visibleRef.current;

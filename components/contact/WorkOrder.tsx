@@ -154,7 +154,7 @@ export function WorkOrder() {
 
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Magnetic strength={0.4}>
-            <button type="submit" data-sound="" disabled={status === "sending"} className="cta disabled:opacity-60">
+            <button type="submit" disabled={status === "sending"} className="cta disabled:opacity-60">
               <span className="cta-label">{status === "sending" ? form.sending : form.submit}</span>
             </button>
           </Magnetic>

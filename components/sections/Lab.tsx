@@ -33,9 +33,9 @@ export function Lab() {
               onBlur={() => flood(null)}
             >
               <article>
-                <TransitionLink href={`/lab/${demo.slug}`} data-sound="" data-cursor={site.cursor.view} className="lab-card group">
+                <TransitionLink href={`/lab/${demo.slug}`} data-cursor={site.cursor.view} className="lab-card group">
                   <CutReveal>
-                    <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} />
+                    <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} sizes="(min-width: 64rem) 30vw, 100vw" />
                   </CutReveal>
                   <div className="lab-card-body">
                     <p className="t-mono text-muted">{demo.industry}</p>
@@ -51,7 +51,7 @@ export function Lab() {
             </li>
           ))}
         </ul>
-        <TransitionLink href={lab.all.href} data-sound="" className="text-link mt-14 inline-flex">
+        <TransitionLink href={lab.all.href} className="text-link mt-14 inline-flex">
           {lab.all.label} →
         </TransitionLink>
       </div>

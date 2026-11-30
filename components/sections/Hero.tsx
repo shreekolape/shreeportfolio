@@ -34,7 +34,7 @@ export function Hero() {
                 {availability}
               </p>
               <div data-hero-fade="" className="mt-8 flex flex-wrap gap-3">
-                <TransitionLink href={primary.href} data-sound="" className="cta">
+                <TransitionLink href={primary.href} className="cta">
                   <span className="cta-label">{primary.label}</span>
                 </TransitionLink>
                 <a href={secondary.href} className="btn-line">

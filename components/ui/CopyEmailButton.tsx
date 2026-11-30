@@ -20,7 +20,7 @@ export function CopyEmailButton({ email, ariaLabel, copiedLabel }: { email: stri
     <button
       type="button"
       onClick={copy}
-      data-sound=""
+     
       aria-label={ariaLabel}
       className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
     >

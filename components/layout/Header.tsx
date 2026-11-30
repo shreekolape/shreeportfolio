@@ -28,7 +28,7 @@ const BAR_NAV = site.nav.filter((n) => n.href !== "/contact");
 
 function Monogram({ onClick }: { onClick?: () => void }) {
   return (
-    <TransitionLink href={site.home.href} onClick={onClick} data-sound="" aria-label={site.name} className="header-mono">
+    <TransitionLink href={site.home.href} onClick={onClick} aria-label={site.name} className="header-mono">
       {site.header.monogram}
       <Star />
     </TransitionLink>
@@ -133,7 +133,7 @@ export function Header() {
           </nav>
           <div className="col-span-3 flex items-center justify-end gap-6">
             <PuneTime />
-            <TransitionLink href="/contact" data-sound="" className="cta header-cta">
+            <TransitionLink href="/contact" className="cta header-cta">
               <span className="cta-label">{site.footer.cta.label}</span>
             </TransitionLink>
           </div>
@@ -153,7 +153,7 @@ export function Header() {
         <nav aria-label="Main">
           <NavLinks pathname={pathname} slider />
         </nav>
-        <TransitionLink href="/contact" data-sound="" className="cta header-cta">
+        <TransitionLink href="/contact" className="cta header-cta">
           <span className="cta-label">{site.footer.cta.label}</span>
         </TransitionLink>
       </div>
@@ -218,7 +218,7 @@ function NavLinks({ pathname, slider }: { pathname: string; slider?: boolean }) 
           <li key={item.href}>
             <TransitionLink
               href={item.href}
-              data-sound=""
+             
               aria-current={active ? "page" : undefined}
               className="header-link"
               onPointerEnter={slider ? (e) => moveTo(e.currentTarget) : undefined}
@@ -291,7 +291,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             <li key={item.href} className="line-mask">
               <TransitionLink
                 href={item.href}
-                data-sound=""
+               
                 onClick={onClose}
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 data-menu-line=""

@@ -30,10 +30,10 @@ export function LabIndex() {
             onBlur={() => flood(null)}
           >
             <article>
-              <TransitionLink href={`/lab/${demo.slug}`} data-sound="" data-cursor={site.cursor.view} className="sheet items-center gap-y-8">
+              <TransitionLink href={`/lab/${demo.slug}`} data-cursor={site.cursor.view} className="sheet items-center gap-y-8">
                 <div className={`col-span-full lg:col-span-7 ${i % 2 ? "lg:order-2 lg:col-start-6" : ""}`}>
                   <CutReveal className="lab-index-media">
-                    <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} />
+                    <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} sizes="(min-width: 64rem) 55vw, 100vw" priority={i === 0} />
                   </CutReveal>
                 </div>
                 <div className={`col-span-full lg:col-span-4 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-9"}`}>

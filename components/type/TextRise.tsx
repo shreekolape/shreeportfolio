@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { appState } from "@/lib/motion";
 import { bindRef, prefersReducedMotion, typeset, type TextTag } from "@/lib/typography";
 import { AccentText } from "./AccentText";
@@ -29,7 +29,7 @@ export function TextRise({
   const ref = useRef<HTMLElement>(null);
   const rises = RISES.has(Tag);
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       const el = ref.current;
       if (!el || !rises || prefersReducedMotion()) return;

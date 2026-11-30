@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 
 /**
@@ -12,7 +12,7 @@ import { prefersReducedMotion } from "@/lib/typography";
 export function HowRows({ steps }: { steps: ReadonlyArray<{ title: string; body: string }> }) {
   const ref = useRef<HTMLOListElement>(null);
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;

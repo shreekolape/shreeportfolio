@@ -97,7 +97,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
 
         <figure className="mt-20">
           <DrawingFrame>
-            <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} />
+            <LoopVideo src={demo.video} poster={demo.poster} label={`${demo.name}: ${lab.videoLabel}`} sizes="(min-width: 80rem) 75rem, 100vw" />
           </DrawingFrame>
           <figcaption className="t-mono mt-4 text-muted">
             {L.figure} 01 — {demo.name}
@@ -206,7 +206,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
 
       <nav aria-label={t.next}>
         <SectionRule />
-        <TransitionLink href={`/lab/${next.slug}`} data-sound="" data-cursor={site.cursor.view} className="concept-next block">
+        <TransitionLink href={`/lab/${next.slug}`} data-cursor={site.cursor.view} className="concept-next block">
           <span className="wrap section-y block">
             <span className="t-mono block text-muted">
               {labSheet(next.slug)} · {next.name}

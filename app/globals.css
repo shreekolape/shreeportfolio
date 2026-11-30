@@ -887,8 +887,7 @@ a:focus-visible > .star {
   inset: auto 12% 0.5rem;
   height: 34px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(22 21 20 / 0.3), transparent);
-  filter: blur(6px);
+  background: radial-gradient(closest-side, rgb(22 21 20 / 0.26), rgb(22 21 20 / 0.08) 60%, transparent);
   animation: cslab-shadow 7s ease-in-out infinite;
 }
 @keyframes cslab-shadow {
@@ -1643,6 +1642,11 @@ a:is(:hover, :focus-visible) .text-link {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--ink);
+}
+.loop-poster {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 101.5%;
 }
 .loop-video video {
   position: absolute;
@@ -2594,12 +2598,6 @@ div.brief-row {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-}
-
-@keyframes hint-bob {
-  50% {
-    transform: translateY(4px);
-  }
 }
 
 /* Underline that draws in from the left on hover/focus. */

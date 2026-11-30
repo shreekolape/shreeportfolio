@@ -10,12 +10,12 @@ import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
  * Drafting crosshair: two short hairlines and a small centre ring, in ink;
  * over an ink band it turns to paper. Context labels come from `data-cursor`
  * on any ancestor (external links default to "Open ↗"); the ring then grows
- * into a small pill holding the label. Mouse only: hidden on touch and under
- * reduced motion, where the native cursor stays.
+ * into a small pill holding the label. Mouse on a desktop-width screen only:
+ * hidden on touch, on phones and under reduced motion, where the native cursor stays.
  */
 export function CustomCursor() {
-  const { finePointer, reducedMotion } = useMotionPrefs();
-  const enabled = finePointer && !reducedMotion;
+  const { desktop, reducedMotion } = useMotionPrefs();
+  const enabled = desktop && !reducedMotion;
   const rootRef = useRef<HTMLDivElement>(null);
   const crossRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);

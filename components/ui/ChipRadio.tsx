@@ -27,7 +27,7 @@ export function ChipRadio({
         checked={checked}
         onChange={onSelect}
         onClick={() => checked && onClear?.()}
-        data-sound=""
+       
         className="sr-only"
       />
       <span aria-hidden="true" className="chip-dot" />

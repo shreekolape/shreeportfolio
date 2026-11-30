@@ -40,14 +40,14 @@ export function Chip({ label, variant = "tag", live, off, className = "", href, 
 
   if (href !== undefined) {
     return (
-      <SmartLink href={href} download={download} data-sound="" className={classes} {...rest}>
+      <SmartLink href={href} download={download} className={classes} {...rest}>
         {content}
       </SmartLink>
     );
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} onPointerDown={(e) => e.stopPropagation()} data-sound="" className={classes} {...rest}>
+      <button type="button" onClick={onClick} onPointerDown={(e) => e.stopPropagation()} className={classes} {...rest}>
         {content}
       </button>
     );

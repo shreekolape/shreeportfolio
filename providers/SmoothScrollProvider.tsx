@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useMotionPrefs } from "./MotionPrefsProvider";
@@ -9,33 +9,39 @@ const LenisContext = createContext<Lenis | null>(null);
 
 /**
  * Lenis smooth scroll driven by GSAP's ticker, so Lenis and ScrollTrigger
- * share one frame loop. Desktop with a mouse only: touch devices and
- * prefers-reduced-motion keep native scrolling (useLenis() returns null).
+ * share one frame loop. Desktop with a mouse only: phones, touch devices and
+ * prefers-reduced-motion keep native scrolling (useLenis() returns null), and
+ * never download Lenis at all.
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
-  const { reducedMotion, finePointer } = useMotionPrefs();
+  const { reducedMotion, desktop } = useMotionPrefs();
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    // Touch devices keep native scrolling.
-    if (reducedMotion || !finePointer) return;
+    // Phones and touch devices keep native scrolling.
+    if (reducedMotion || !desktop) return;
 
-    const instance = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true });
-    instance.on("scroll", ScrollTrigger.update);
-
-    const raf = (time: number) => instance.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Lenis needs the DOM, so it can only be created after mount.
-    setLenis(instance);
+    let instance: Lenis | null = null;
+    let cancelled = false;
+    const raf = (time: number) => instance?.raf(time * 1000);
+    import("lenis").then(({ default: LenisClass }) => {
+      if (cancelled) return;
+      instance = new LenisClass({ autoRaf: false, lerp: 0.1, smoothWheel: true });
+      instance.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+      setLenis(instance);
+    });
 
     return () => {
+      cancelled = true;
+      if (!instance) return;
       gsap.ticker.remove(raf);
       gsap.ticker.lagSmoothing(500, 33);
       instance.destroy();
       setLenis(null);
     };
-  }, [reducedMotion, finePointer]);
+  }, [reducedMotion, desktop]);
 
   // Trigger positions go stale when the page's height changes (a web font swapping in, rows
   // filtering out): measure again, once scrolling has stopped.

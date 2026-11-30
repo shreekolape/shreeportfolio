@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 import { AccentText } from "./AccentText";
 
@@ -17,7 +17,7 @@ export type StatementItem = { label: string; value: string };
 export function AnnotatedStatement({ items, className = "" }: { items: readonly StatementItem[]; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;
