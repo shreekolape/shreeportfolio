@@ -3,11 +3,14 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { home } from "@/content/home";
+import { getDemo } from "@/content/lab";
+import { getProject } from "@/content/projects";
 import type { WhatIDoRow } from "@/content/types";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { afterReveal, appState } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/typography";
 import { Chip } from "@/components/ui/Chip";
+import { hostname } from "@/components/ui/BrowserFrame";
 
 /** "03.1": the services are section 03 on the home page. */
 const num = (i: number) => `03.${i + 1}`;
@@ -18,6 +21,32 @@ const FOLLOW_AT = 0.45;
 const HYSTERESIS = 24;
 const DESKTOP = "(min-width: 64rem)";
 const FINE = "(min-width: 64rem) and (hover: hover) and (pointer: fine)";
+
+const SIZES = "(min-width: 80rem) 45vw, (min-width: 64rem) 40vw, 100vw";
+
+/**
+ * The browser bar's label: the real hostname when the linked project or demo
+ * is online, otherwise the row's own source line ("KOVA (concept)", "concept mockup").
+ */
+function hostOf(row: WhatIDoRow): string {
+  const [, kind, slug] = row.proof?.href.split("/") ?? [];
+  const url = kind === "work" ? getProject(slug)?.liveUrl : kind === "lab" ? getDemo(slug)?.liveUrl : null;
+  return hostname(url ?? null) ?? row.source;
+}
+
+/** The mini browser bar: three dots and the host, in mono. */
+function Bar({ host }: { host: string }) {
+  return (
+    <div aria-hidden="true" className="ci-bar">
+      <span className="browser-dots">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="ci-host">{host}</span>
+    </div>
+  );
+}
 
 function Shot({ row, sizes, className = "" }: { row: WhatIDoRow; sizes: string; className?: string }) {
   if (!row.mockup.src) return null;
@@ -124,7 +153,7 @@ export function ServiceIndex() {
     <div ref={rootRef} className="cut-index sheet" data-js={js ? "" : undefined}>
       <ol
         ref={listRef}
-        className="ci-list col-span-full lg:col-span-7"
+        className="ci-list col-span-full lg:col-span-7 xl:col-span-6"
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse") hovering.current = true;
         }}
@@ -147,8 +176,10 @@ export function ServiceIndex() {
                   className="ci-head"
                   aria-expanded={on}
                   aria-controls={`service-${i}`}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType === "mouse" && fine) activate(i);
+                  // Real mouse movement only: when a row above collapses, the list slides
+                  // under a still pointer, and that must not open the next row along.
+                  onPointerMove={(e) => {
+                    if (e.pointerType === "mouse" && fine && (e.movementX || e.movementY)) activate(i);
                   }}
                   onFocus={() => desktop && activate(i)}
                   onClick={() => {
@@ -170,7 +201,10 @@ export function ServiceIndex() {
               <div id={`service-${i}`} className="ci-body">
                 <div className="ci-body-inner">
                   <div className="ci-shot">
-                    <Shot row={row} sizes="(min-width: 64rem) 1px, 100vw" />
+                    <Bar host={hostOf(row)} />
+                    <div className="ci-screen">
+                      <Shot row={row} sizes={SIZES} />
+                    </div>
                   </div>
                   <p className="ci-text">{row.body}</p>
                   <p className="t-mono ci-deliverables">{row.deliverables}</p>
@@ -195,18 +229,21 @@ export function ServiceIndex() {
       </ol>
 
       {/* Desktop: the sticky preview. Every image is stacked; the new one is cut in over the last. */}
-      <div aria-hidden="true" className="ci-preview lg:col-span-5 lg:col-start-8">
+      <div aria-hidden="true" className="ci-preview lg:col-span-5 lg:col-start-8 xl:col-span-6 xl:col-start-7">
         <div className="ci-frame">
-          {rows.map((row, i) => (
-            <div key={row.title} className="ci-image" data-on={i === active ? "" : undefined} data-under={i === under && i !== active ? "" : undefined}>
-              <Shot row={row} sizes="(min-width: 64rem) 40vw, 1px" />
-            </div>
-          ))}
-          {cuts > 0 && (
-            <span key={cuts} className="ci-edge-track">
-              <span className="ci-edge" />
-            </span>
-          )}
+          <Bar host={hostOf(rows[active])} />
+          <div className="ci-screen">
+            {rows.map((row, i) => (
+              <div key={row.title} className="ci-image" data-on={i === active ? "" : undefined} data-under={i === under && i !== active ? "" : undefined}>
+                <Shot row={row} sizes={SIZES} />
+              </div>
+            ))}
+            {cuts > 0 && (
+              <span key={cuts} className="ci-edge-track">
+                <span className="ci-edge" />
+              </span>
+            )}
+          </div>
           {[
             ["0%", "0%"],
             ["100%", "0%"],

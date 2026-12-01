@@ -1838,15 +1838,42 @@ a:is(:hover, :focus-visible) .text-link {
 .ci-body-inner > :last-child {
   margin-bottom: 1.75rem;
 }
+/* The mini browser window (preview and opened rows): a slim bar, then the
+   screen at the captures' own ratio (16:9), so no website is cut at the sides. */
+.ci-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 36px;
+  padding-inline: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.ci-host {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.ci-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0 0 13px 13px;
+}
 /* Phones and tablets: the opened row's image, cut in. */
 .ci-shot {
   position: relative;
-  aspect-ratio: 16 / 10;
   margin-bottom: 1.25rem;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
+}
+.ci-shot .ci-screen {
+  border-radius: 0 0 11px 11px;
 }
 .ci-shot img {
   clip-path: inset(0);
@@ -1865,9 +1892,13 @@ a:is(:hover, :focus-visible) .text-link {
     display: none;
   }
   .ci-preview {
+    /* Under the header capsule (14px + its height) with 24px to spare. */
+    --ci-top: calc(14px + 3.25rem + 24px);
     display: block;
     position: sticky;
-    top: 100px;
+    top: var(--ci-top);
+    /* Always fits the screen: the width follows what height is left (bar 36px, meta row ~6rem, 24px spare). */
+    max-width: calc((100svh - var(--ci-top) - 36px - 6rem - 24px) * 16 / 9);
   }
 }
 @media (width < 40rem) {
@@ -1883,16 +1914,13 @@ a:is(:hover, :focus-visible) .text-link {
 /* The preview: a card frame; the new image is cut in over the old one. */
 .ci-frame {
   position: relative;
-  aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--card);
 }
 .ci-image {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: 15px;
   clip-path: inset(0 100% 0 0);
 }
 .ci-image[data-under] {
@@ -1947,7 +1975,7 @@ a:is(:hover, :focus-visible) .text-link {
 }
 .ci-big {
   display: block;
-  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-size: clamp(44px, 5vw, 80px);
   line-height: 0.9;
   letter-spacing: -0.04em;
   background: linear-gradient(#161514, rgb(22 21 20 / 0.14));
