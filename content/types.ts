@@ -109,6 +109,8 @@ export type WhatIDoRow = {
   /** The word (or words) of the title set in Instrument Serif Italic while the row is active. */
   accent: string;
   body: string;
+  /** What the work covers, as a short "A · B · C" line under the description (only what `body` already says). */
+  deliverables: string;
   /** Tag chip for rows backed by a Lab concept or client work. */
   tag?: "concept" | "client";
   /** End of the preview caption: "KOVA (concept)", "VIVIN", "concept mockup" or "coming soon". */
