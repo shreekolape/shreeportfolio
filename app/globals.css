@@ -835,6 +835,13 @@ html[data-pt-hold] :is(main, footer) {
   gap: 1rem;
   margin-top: 0.75rem;
   color: var(--muted);
+  /* One line whatever the font: a fallback face that wraps would shift the hero when the web font lands. */
+  white-space: nowrap;
+}
+.slab-caption > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* CSS Slab: an ink device in perspective. */
 .cslab {
