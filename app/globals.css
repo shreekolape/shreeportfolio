@@ -131,6 +131,13 @@ html {
   background: var(--paper);
   /* Never fake a bold or an italic: only real font files are used. */
   font-synthesis: none;
+  /* No visible page scrollbar; scrolling itself is untouched. */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.mobile-menu::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -651,6 +658,7 @@ a:focus-visible > .star {
   flex-direction: column;
   padding-top: 4.5rem;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 .menu-edge {
   position: absolute;
