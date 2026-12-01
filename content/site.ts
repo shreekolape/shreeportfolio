@@ -81,8 +81,6 @@ export const site = {
       localTime: "Local time",
       localTimePlace: "Pune",
       elsewhere: "Elsewhere",
-      resume: "Résumé",
-      resumeValue: "Download PDF ↓",
     },
     /** Base row: "© 2026 · Pune, IN". */
     base: { place: "Pune, IN" },

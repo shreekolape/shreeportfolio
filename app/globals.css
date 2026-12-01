@@ -2709,6 +2709,13 @@ div.brief-row {
 .info-row + .info-row {
   border-top: 1px solid var(--line);
 }
+/* Two rows (email, elsewhere): taller on desktop, so the table matches the call to action beside it. */
+@media (width >= 64rem) {
+  .info-row {
+    min-height: 4.25rem;
+    padding-inline: 1.4rem;
+  }
+}
 .info-row dt {
   font-family: var(--font-mono);
   font-size: var(--t-mono);

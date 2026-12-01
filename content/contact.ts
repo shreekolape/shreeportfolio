@@ -31,11 +31,4 @@ export const contact = {
 
   details: "Contact details",
   clock: "Pune, IN",
-
-  resume: {
-    label: "Résumé (PDF)",
-    /** The PDF has two pages. */
-    note: "Drawing set · 2 sheets",
-    href: "/resume/Shree-Kolape-Resume.pdf",
-  },
 } as const;

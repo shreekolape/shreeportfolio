@@ -41,10 +41,6 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
-            <div>
-              <Chip variant="link" href={contact.resume.href} download label={contact.resume.label} />
-              <p className="t-mono mt-3 text-muted">{contact.resume.note}</p>
-            </div>
           </div>
           <PuneClock label={contact.clock} className="col-span-full md:col-span-3 lg:col-span-4 lg:col-start-9" />
         </div>

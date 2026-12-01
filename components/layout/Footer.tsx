@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { contact as contactPage } from "@/content/contact";
 import { site } from "@/content/site";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
@@ -99,14 +98,6 @@ function ContactTable() {
                 </SmartLink>
               </span>
             ))}
-          </dd>
-        </div>
-        <div className="info-row">
-          <dt>{t.resume}</dt>
-          <dd>
-            <SmartLink href={contactPage.resume.href} download className="info-link">
-              {t.resumeValue}
-            </SmartLink>
           </dd>
         </div>
       </dl>
