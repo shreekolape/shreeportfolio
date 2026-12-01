@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { scramble } from "@/lib/scramble";
 import { bindRef, prefersReducedMotion, type TextTag } from "@/lib/typography";
+import { afterReveal } from "@/lib/motion";
 
 /**
  * Decodes text through random glyphs into its final form (about 400ms) the
@@ -26,7 +27,9 @@ export function Scramble({ text, as: Tag = "span", className }: { text: string; 
         start: "top 92%",
         once: true,
         onEnter: () => {
-          cancel = scramble(visible, text);
+          cancel = afterReveal(() => {
+            cancel = scramble(visible, text);
+          });
         },
       });
       return () => {

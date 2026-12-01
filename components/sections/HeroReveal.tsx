@@ -2,9 +2,8 @@
 
 import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { appState, duration, ease, stagger } from "@/lib/motion";
+import { afterReveal, appState, duration, ease, stagger } from "@/lib/motion";
 import { PRELOADER_DONE_EVENT } from "@/lib/preloader";
-import { TRANSITION_REVEAL_EVENT } from "@/providers/TransitionProvider";
 
 /**
  * Hero entrance: words of `[data-hero-word]` rise out of their masks, then
@@ -25,6 +24,7 @@ export function HeroReveal({ children, className }: { children: ReactNode; class
       const firstLoad = !appState.navigated;
       const preloaderShowing = firstLoad && !document.documentElement.hasAttribute("data-preloaded");
       if (firstLoad && !preloaderShowing) return;
+      if (!firstLoad && !appState.covered) return; // back/forward: nothing covered the screen
 
       const words = root.querySelectorAll("[data-hero-word]");
       const fades = root.querySelectorAll("[data-hero-fade]");
@@ -40,10 +40,8 @@ export function HeroReveal({ children, className }: { children: ReactNode; class
         window.addEventListener(PRELOADER_DONE_EVENT, play, { once: true });
         return () => window.removeEventListener(PRELOADER_DONE_EVENT, play);
       }
-      // Client navigation: TransitionProvider fires this the instant the curtain starts lifting.
-      const play = () => tl.play();
-      window.addEventListener(TRANSITION_REVEAL_EVENT, play, { once: true });
-      return () => window.removeEventListener(TRANSITION_REVEAL_EVENT, play);
+      // Client navigation: play the instant the panel starts lifting.
+      return afterReveal(() => tl.play());
     },
     { scope: ref },
   );

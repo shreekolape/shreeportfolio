@@ -2,7 +2,7 @@
 
 import { Fragment, useRef } from "react";
 import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
-import { appState } from "@/lib/motion";
+import { appState, afterReveal } from "@/lib/motion";
 import { bindRef, prefersReducedMotion, typeset, type TextTag } from "@/lib/typography";
 import { AccentText } from "./AccentText";
 
@@ -61,7 +61,7 @@ export function TextRise({
           onComplete: () => el.removeAttribute("data-masking"),
         },
       );
-      const trigger = ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: () => tween.play() });
+      const trigger = ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: () => afterReveal(() => tween.play()) });
       return () => {
         trigger.kill();
         tween.kill();

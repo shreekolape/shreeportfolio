@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
-import { duration, ease, stagger } from "@/lib/motion";
+import { duration, ease, stagger, afterReveal } from "@/lib/motion";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 import { usePageTransition } from "@/providers/TransitionProvider";
 
@@ -33,7 +33,7 @@ export function ScrollReveal() {
       ScrollTrigger.batch(targets, {
         start: "top 90%",
         once: true,
-        onEnter: (batch) => gsap.to(batch, { ...revealed, stagger: stagger.base }),
+        onEnter: (batch) => afterReveal(() => gsap.to(batch, { ...revealed, stagger: stagger.base })),
       });
 
       const onFocusIn = (e: FocusEvent) => {

@@ -695,6 +695,29 @@ a:focus-visible > .star {
 }
 
 /* Page transition: the ink panel's edge and the destination's title. */
+/* Page transition: the curtain holds an ink panel that slides up, holds, lifts away. */
+.pt-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pt-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-inline: 1rem;
+  background: var(--ink);
+  transform: translateY(100%);
+  will-change: transform;
+}
+/* A page that lands before the cover is complete stays invisible until it is. */
+html[data-pt-hold] :is(main, footer) {
+  visibility: hidden;
+}
 .pt-edge {
   height: 3px;
   top: -1px;

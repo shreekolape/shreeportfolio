@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { afterReveal } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/typography";
 
 /**
@@ -17,10 +18,11 @@ export function useSweep(ref: RefObject<HTMLElement | null>, { ready = true }: {
       void el.offsetWidth;
       el.classList.add("wordmark-sweep");
     };
+    let cancel = () => {};
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
-        sweep();
+        cancel = afterReveal(sweep);
         io.disconnect();
       },
       { threshold: 0.4 },
@@ -28,6 +30,7 @@ export function useSweep(ref: RefObject<HTMLElement | null>, { ready = true }: {
     io.observe(el);
     el.addEventListener("pointerenter", sweep);
     return () => {
+      cancel();
       io.disconnect();
       el.removeEventListener("pointerenter", sweep);
     };

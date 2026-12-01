@@ -4,6 +4,7 @@ import { Fragment, useRef } from "react";
 import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 import { AccentText } from "./AccentText";
+import { afterReveal } from "@/lib/motion";
 
 export type StatementItem = { label: string; value: string };
 
@@ -49,7 +50,7 @@ export function AnnotatedStatement({ items, className = "" }: { items: readonly 
         paused: true,
         onComplete: unmask,
       });
-      const trigger = ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => tween.play() });
+      const trigger = ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => afterReveal(() => tween.play()) });
       return () => {
         trigger.kill();
         tween.kill();

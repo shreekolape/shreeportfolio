@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
+import { afterReveal } from "@/lib/motion";
 
 /**
  * How I work as four editorial rows. As each row enters, its hairline draws
@@ -19,7 +20,7 @@ export function HowRows({ steps }: { steps: ReadonlyArray<{ title: string; body:
       el.setAttribute("data-armed", "");
       const rows = [...el.children] as HTMLElement[];
       const triggers = rows.map((row) =>
-        ScrollTrigger.create({ trigger: row, start: "top 80%", once: true, onEnter: () => row.setAttribute("data-in", "") }),
+        ScrollTrigger.create({ trigger: row, start: "top 80%", once: true, onEnter: () => afterReveal(() => row.setAttribute("data-in", "")) }),
       );
       return () => {
         triggers.forEach((t) => t.kill());

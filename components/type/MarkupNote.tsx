@@ -2,6 +2,7 @@
 
 import { useRef, type RefObject } from "react";
 import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
+import { afterReveal } from "@/lib/motion";
 import { prefersReducedMotion, typeset } from "@/lib/typography";
 
 /** Space left between the note and its arrow, and between the arrowhead and the target. */
@@ -103,10 +104,11 @@ export function MarkupNote({
           trigger: root,
           start: "top 88%",
           once: true,
-          onEnter: () => {
-            measure();
-            tl.play();
-          },
+          onEnter: () =>
+            afterReveal(() => {
+              measure();
+              tl.play();
+            }),
         });
       }
       return () => {

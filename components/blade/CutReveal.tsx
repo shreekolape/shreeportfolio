@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { appState } from "@/lib/motion";
+import { afterReveal, appState } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/typography";
 
 /**
@@ -43,16 +43,21 @@ export function CutReveal({
     if (!appState.navigated && el.getBoundingClientRect().top < window.innerHeight) return;
     if (appState.sharedHero === window.location.pathname && el.closest("[data-shared-hero]")) return;
     el.setAttribute("data-armed", "");
+    let cancel = () => {};
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
-        el.setAttribute("data-in", "");
+        // Behind the transition panel, wait: the cut plays as the panel lifts.
+        cancel = afterReveal(() => el.setAttribute("data-in", ""));
         io.disconnect();
       },
       { threshold: 0, rootMargin: "0px 0px -15% 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      cancel();
+      io.disconnect();
+    };
   }, [cue]);
 
   return (

@@ -30,9 +30,43 @@ export const stagger = {
  * React's development double effects.
  * `sharedHero`: the path a screenshot is zooming into; that page's hero shows
  * live straight away instead of playing its wireframe wipe.
+ * `covered`: the page-transition panel is over the screen right now (from the
+ * click until it starts to lift). In-page reveals wait for it via afterReveal().
  */
-export const appState: { mounted: boolean; navigated: boolean; sharedHero: string | null } = {
+export const appState: { mounted: boolean; navigated: boolean; sharedHero: string | null; covered: boolean } = {
   mounted: false,
   navigated: false,
   sharedHero: null,
+  covered: false,
 };
+
+let waiting: Array<() => void> = [];
+
+/**
+ * Runs `cb` now, or, while the transition panel covers the screen, the moment
+ * it starts to lift: so text rises and image cuts play where they can be
+ * seen, never behind the panel. Returns a cancel function.
+ */
+export function afterReveal(cb: () => void): () => void {
+  if (!appState.covered) {
+    cb();
+    return () => {};
+  }
+  waiting.push(cb);
+  return () => {
+    waiting = waiting.filter((w) => w !== cb);
+  };
+}
+
+/** The panel covers the screen (TransitionProvider only). */
+export function coverScreen() {
+  appState.covered = true;
+}
+
+/** The panel starts to lift: release everything that was waiting (TransitionProvider only). */
+export function releaseReveal() {
+  appState.covered = false;
+  const run = waiting;
+  waiting = [];
+  run.forEach((cb) => cb());
+}
