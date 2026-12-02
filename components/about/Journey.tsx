@@ -21,17 +21,31 @@ const LOOP = { x: 1190, y: 150 };
 /** Scroll distance of the pin, in viewport heights. */
 const SCROLL = 1.5;
 
-/** How far along the path (in its own units) it passes closest to a point. */
+/**
+ * How far along the path (in its own units) it passes closest to a point.
+ * Coarse, then fine around the three best coarse samples (the path can pass
+ * near a point more than once): getPointAtLength is slow, and sampling every
+ * 2 units held the main thread for most of a second.
+ */
 function lengthAt(path: SVGPathElement, p: { x: number; y: number }): number {
   const total = path.getTotalLength();
+  const dist = (s: number) => {
+    const q = path.getPointAtLength(s);
+    return (q.x - p.x) ** 2 + (q.y - p.y) ** 2;
+  };
+  const COARSE = 24;
+  const coarse: Array<[number, number]> = [];
+  for (let s = 0; s <= total; s += COARSE) coarse.push([s, dist(s)]);
   let best = 0;
   let bestD = Infinity;
-  for (let s = 0; s <= total; s += 2) {
-    const q = path.getPointAtLength(s);
-    const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2;
-    if (d < bestD) {
-      bestD = d;
-      best = s;
+  for (const [c] of coarse.sort((a, b) => a[1] - b[1]).slice(0, 3)) {
+    // Even steps from 0, exactly as a fine pass over the whole path would sample.
+    for (let s = Math.max(0, c - COARSE); s <= Math.min(total, c + COARSE); s += 2) {
+      const d = dist(s);
+      if (d < bestD || (d === bestD && s < best)) {
+        bestD = d;
+        best = s;
+      }
     }
   }
   return best;

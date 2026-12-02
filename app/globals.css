@@ -793,6 +793,87 @@ html[data-pt-hold] :is(main, footer) {
   animation-duration: 1.1s;
 }
 
+/* The Slash (into or out of About): geometry and timing are set from the provider. */
+.pt-slash {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.pt-slash[data-tone="ink"] {
+  --half: var(--ink);
+}
+.pt-slash[data-tone="paper"] {
+  --half: var(--paper);
+}
+.ps-half {
+  position: absolute;
+  inset: 0;
+  background: var(--half);
+  will-change: transform;
+}
+.ps-a {
+  transform: translateX(100%);
+}
+.ps-b {
+  transform: translateX(-100%);
+}
+.ps-seam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 2px;
+  overflow: visible;
+}
+/* The cut: the chrome running down the line, with a soft white glow. */
+.ps-stroke {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #b9c3cc 0%, #f6f2ec 14%, #8e9cab 28%, #ead6cb 42%, #9fc2cf 56%, #f3eee8 70%, #b6abc8 84%, #dfe6ea 100%);
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.75);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.ps-glint {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 4px;
+  height: 140px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #fff 45%, #cfe6ee 55%, transparent);
+  box-shadow: 0 0 12px rgb(255 255 255 / 0.6);
+  transform: translateY(-100%);
+}
+.ps-tip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+.ps-star {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ps-center {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding-inline: 1rem;
+}
+.ps-title {
+  opacity: 0;
+}
+.ps-title.wordmark-sweep {
+  animation-delay: 0.7s;
+  animation-duration: 0.9s;
+}
+
 /* Cursor: a small ink crosshair; over an ink band it turns to paper. */
 .site-cursor {
   --hair: rgb(22 21 20 / 0.5);
