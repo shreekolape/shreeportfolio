@@ -75,6 +75,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#f3f0ea",
   colorScheme: "light",
+  // Edge to edge on notched phones; the header, gutters, menu and footer pad themselves by the safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

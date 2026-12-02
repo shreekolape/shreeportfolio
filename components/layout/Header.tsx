@@ -291,7 +291,6 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             <li key={item.href} className="line-mask">
               <TransitionLink
                 href={item.href}
-               
                 onClick={onClose}
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 data-menu-line=""
@@ -322,6 +321,9 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             </span>
           ))}
         </p>
+        <TransitionLink href="/contact" onClick={onClose} className="cta menu-cta">
+          <span className="cta-label">{site.footer.cta.label}</span>
+        </TransitionLink>
       </div>
     </div>
   );

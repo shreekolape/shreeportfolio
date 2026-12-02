@@ -127,6 +127,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
+/* Nothing may scroll the page sideways (clip, not hidden, so sticky keeps working). */
+html,
+body {
+  overflow-x: clip;
+}
 html {
   background: var(--paper);
   /* Never fake a bold or an italic: only real font files are used. */
@@ -510,7 +515,7 @@ a:focus-visible > .star {
 .header-count {
   margin-left: 0.15rem;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--muted);
   vertical-align: 0.7em;
@@ -548,7 +553,8 @@ a:focus-visible > .star {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  width: min(600px, 100% - 2 * var(--pad));
+  box-sizing: border-box;
+  width: min(600px, calc(100vw - 24px));
   padding: 0.3rem 0.35rem 0.3rem 1.1rem;
   border: 1px solid var(--line-inv);
   border-radius: 999px;
@@ -616,11 +622,21 @@ a:focus-visible > .star {
 }
 
 /* Below 1024px: the slim bar. */
+/* Below 1024px the header is the slim bar (SK ✦ + Menu) only. It comes after the
+   capsule's own rules, which sit outside Tailwind's layers and would beat max-lg:hidden. */
+@media (width < 64rem) {
+  .header-capsule,
+  .header-bar {
+    display: none;
+  }
+}
 .header-slim {
   position: fixed;
   inset: 0 0 auto;
   z-index: 70;
+  box-sizing: content-box;
   height: 3.75rem;
+  padding-top: env(safe-area-inset-top);
   transition:
     translate 0.45s var(--ease-blade),
     background-color 0.3s,
@@ -656,7 +672,8 @@ a:focus-visible > .star {
   z-index: 65;
   display: flex;
   flex-direction: column;
-  padding-top: 4.5rem;
+  padding-top: calc(4.5rem + env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -686,6 +703,13 @@ a:focus-visible > .star {
   vertical-align: 0;
   line-height: 1;
   margin-top: 0.6em;
+}
+/* The button sits in the mono block; it keeps its own sentence case. */
+.menu-cta {
+  justify-self: start;
+  margin-top: 0.75rem;
+  text-transform: none;
+  letter-spacing: normal;
 }
 .menu-small {
   display: inline-flex;
@@ -889,7 +913,7 @@ html[data-pt-hold] :is(main, footer) {
 .cslab-bar span {
   margin-left: 8px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: rgb(243 240 234 / 0.6);
 }
@@ -2716,7 +2740,7 @@ div.brief-row {
 .footer-bands {
   display: grid;
   gap: var(--rhythm);
-  padding-block: var(--rhythm) 1.25rem;
+  padding-block: var(--rhythm) calc(1.25rem + env(safe-area-inset-bottom));
 }
 .footer-heading {
   margin-bottom: 0;
@@ -2766,6 +2790,8 @@ div.brief-row {
 .info-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   text-decoration: underline 1px var(--line-strong);
   text-underline-offset: 0.3em;
@@ -2853,7 +2879,8 @@ div.brief-row {
   margin-inline: auto;
   width: 100%;
   max-width: calc(var(--content-max) + 2 * var(--pad));
-  padding-inline: var(--pad);
+  /* Clear of a notch or rounded corner in landscape (viewport-fit=cover). */
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
 }
 /* The columns themselves. */
 @utility sheet {
