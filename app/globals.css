@@ -2464,6 +2464,10 @@ a:is(:hover, :focus-visible) .text-link {
   padding-left: 2.75rem;
   transition: opacity 0.35s var(--ease-out);
 }
+.rail-title,
+.rail-text {
+  transition: color 0.35s var(--ease-out);
+}
 .rail-node {
   position: absolute;
   top: 0.55rem;
@@ -2505,9 +2509,14 @@ a:is(:hover, :focus-visible) .text-link {
   max-width: 32ch;
   color: var(--text-2);
 }
-/* Armed by the scroll: steps ahead of the line wait at 45%, their squares empty. */
+/* Armed by the scroll: steps ahead of the line wait dimmed, their squares empty.
+   Dimmed by colour and a light fade rather than 45% opacity, which would take
+   the text below AA: muted at 85% is still 4.8:1 on ink. */
 .rail[data-armed] .rail-step:not([data-reached]) {
-  opacity: 0.45;
+  opacity: 0.85;
+}
+.rail[data-armed] .rail-step:not([data-reached]) :is(.rail-title, .rail-text) {
+  color: var(--muted);
 }
 .rail[data-armed] .rail-step:not([data-reached]) .rail-sq {
   scale: 0;

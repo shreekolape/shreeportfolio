@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
 import { afterReveal, appState } from "@/lib/motion";
-import { prefersReducedMotion } from "@/lib/typography";
+import { prefersReducedMotion, typeset } from "@/lib/typography";
 
 /**
  * Off the clock: a hairline list. As it enters, each hairline is cut from the
@@ -48,9 +48,9 @@ export function OffClock({ rows }: { rows: ReadonlyArray<{ title: string; line: 
             <span className="ci-shine" />
           </span>
           <h3 className="oc-mask col-span-full md:col-span-3 lg:col-span-4">
-            <span className="oc-title">{row.title}</span>
+            <span className="oc-title">{typeset(row.title)}</span>
           </h3>
-          <p className="oc-line col-span-full md:col-span-5 lg:col-span-7 lg:col-start-6">{row.line}</p>
+          <p className="oc-line col-span-full md:col-span-5 lg:col-span-7 lg:col-start-6">{typeset(row.line)}</p>
         </li>
       ))}
       <li aria-hidden="true" className="oc-row oc-end" style={{ "--d": `${rows.length * 120}ms` } as CSSProperties}>
