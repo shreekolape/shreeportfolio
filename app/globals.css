@@ -2334,46 +2334,134 @@ a:is(:hover, :focus-visible) .text-link {
     text-underline-offset: 0.3em;
   }
 }
-/* How I work: editorial rows. */
-.how-row {
+/* How I work: the blade rail. Down the left below 1024px, across above. */
+.rail {
   position: relative;
-  padding-block: clamp(2rem, 4vw, 3.5rem);
+  margin-top: 3.5rem;
 }
-.how-line {
+.rail-track {
   position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--line-strong);
-  transform-origin: left;
-  transition:
-    scale 0.9s var(--ease-out),
-    background-color 0.25s;
+  top: 0.55rem;
+  bottom: 0;
+  left: 8px;
+  width: 1px;
+  background: var(--line);
 }
-.how-number {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: var(--t-display);
-  line-height: 0.8;
-  letter-spacing: var(--t-display-tr);
+/* The chrome line: 2px over the 1px rail, drawn with scale only. */
+.rail-fill {
+  position: absolute;
+  inset: 0 auto 0 -0.5px;
+  width: 2px;
+  background: var(--chrome);
+  transform-origin: top;
+}
+.rail-head {
+  position: absolute;
+  top: 0;
+  left: 0.5px;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 8px 2px rgb(255 255 255 / 0.85),
+    0 0 22px 4px rgb(207 230 238 / 0.45);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.rail[data-moving] .rail-head {
+  opacity: 1;
+}
+.rail-steps {
+  display: grid;
+  gap: 2.75rem;
+  list-style: none;
+}
+.rail-step {
+  position: relative;
+  padding-left: 2.75rem;
+  transition: opacity 0.35s var(--ease-out);
+}
+.rail-node {
+  position: absolute;
+  top: 0.55rem;
+  left: 8.5px;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: -50% -50%;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1;
   color: var(--text);
-  -webkit-text-stroke: 1px var(--line-strong);
-  transition: color 0.6s var(--ease-out);
 }
-[data-armed] .how-row:not([data-in]) .how-line {
-  scale: 0 1;
+.rail-node > * {
+  grid-area: 1 / 1;
 }
-[data-armed] .how-row:not([data-in]) .how-number {
-  color: transparent;
+.rail-sq {
+  width: 10px;
+  height: 10px;
+  background: var(--verm);
+  transition: scale 0.35s var(--ease-out);
 }
-.how-text {
-  transition: translate 0.35s var(--ease-out);
+.rail-plus {
+  position: relative;
 }
-@media (hover: hover) {
-  .how-row:hover .how-line {
-    background: var(--verm);
+.rail-label {
+  color: var(--muted);
+}
+.rail-title {
+  margin-top: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.rail-text {
+  margin-top: 0.6rem;
+  max-width: 32ch;
+  color: var(--text-2);
+}
+/* Armed by the scroll: steps ahead of the line wait at 45%, their squares empty. */
+.rail[data-armed] .rail-step:not([data-reached]) {
+  opacity: 0.45;
+}
+.rail[data-armed] .rail-step:not([data-reached]) .rail-sq {
+  scale: 0;
+}
+@media (width >= 64rem) {
+  .rail {
+    margin-top: 4.5rem;
   }
-  .how-row:hover .how-text {
-    translate: 8px 0;
+  .rail-track {
+    inset: 0 0 auto;
+    width: auto;
+    height: 1px;
+  }
+  .rail-fill {
+    inset: -0.5px 0 auto;
+    width: auto;
+    height: 2px;
+    transform-origin: left;
+  }
+  .rail-head {
+    top: 0.5px;
+    left: 0;
+  }
+  .rail-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+    padding-top: 2.5rem;
+  }
+  .rail-step {
+    padding-left: 0;
+  }
+  /* On the rail, which runs above the steps' padding. */
+  .rail-node {
+    top: -2.5rem;
+    left: 0;
   }
 }
 .legend {

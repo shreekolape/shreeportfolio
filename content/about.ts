@@ -80,9 +80,10 @@ export const about = {
     offClock: "Off the *clock*",
   },
   /** The mono labels beside those headings ("01 / Journey"). */
-  labels: { journey: "Journey", howIWork: "Method", skills: "Legend", offClock: "Off the clock" },
+  labels: { journey: "Journey", howIWork: "How I work", skills: "Legend", offClock: "Off the clock" },
 
-  /** Numbered editorial rows. */
+  /** The steps on the How I work rail, each labelled "Step 01 / 04". */
+  stepLabel: "Step",
   howIWork: [
     {
       title: "Understand the business first",

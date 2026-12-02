@@ -5,7 +5,7 @@ import { skillTiers } from "@/content/skills";
 import { workPage } from "@/content/labels";
 import { pageMetadata } from "@/lib/metadata";
 import { pageInfo } from "@/lib/sheets";
-import { HowRows } from "@/components/about/HowRows";
+import { HowRail } from "@/components/about/HowRail";
 import { Journey } from "@/components/about/Journey";
 import { Legend } from "@/components/about/Legend";
 import { OffClock } from "@/components/about/OffClock";
@@ -71,7 +71,7 @@ export default function AboutPage() {
         <SectionRule />
         <div className="wrap section-y">
           <SectionHead id="how-heading" index="02" label={about.labels.howIWork} title={sections.howIWork} />
-          <HowRows steps={howIWork} />
+          <HowRail steps={howIWork} stepLabel={about.stepLabel} />
         </div>
       </section>
 
