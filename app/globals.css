@@ -15,6 +15,8 @@
   --paper-2: #e8e3d9;
   --ink: #161514;
   --ink-card: #1f1e1c;
+  /* The page's own colour: paper, or ink on an ink page (About). */
+  --bg: var(--paper);
 
   /* text */
   --text: #161514;
@@ -110,6 +112,38 @@
   color: var(--text);
 }
 
+/* An ink page (About): the whole page takes the ink tokens. Set from the page's
+   own markup, so it is right on the server render and changes with the route.
+   A route left behind stays in the DOM, hidden by React with an inline
+   display:none, so only a visible ink page counts. */
+:root:has([data-page-theme="ink"]:not([style*="display: none"])) {
+  --bg: var(--ink);
+  --text: var(--text-inv);
+  --text-2: var(--text-inv-2);
+  --muted: var(--muted-inv);
+  --line: var(--line-inv);
+  --line-strong: rgb(243 240 234 / 0.24);
+  --card: var(--ink-card);
+  /* Vermilion text on ink: lighter, 7.1:1 on ink and 6.4:1 on the cards. */
+  --verm-text: #ff7a55;
+  --guide: rgb(243 240 234 / 0.035);
+}
+
+/* A paper band on an ink page (the footer on About): the root's paper values. */
+[data-band="paper"] {
+  --bg: var(--paper);
+  --text: #161514;
+  --text-2: #4d4842;
+  --muted: #6b645c;
+  --line: rgb(22 21 20 / 0.11);
+  --line-strong: rgb(22 21 20 / 0.22);
+  --card: #fbf9f5;
+  --verm-text: #b8330f;
+  --guide: rgb(22 21 20 / 0.04);
+  background-color: var(--paper);
+  color: var(--text);
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-card: var(--card);
@@ -133,7 +167,7 @@ body {
   overflow-x: clip;
 }
 html {
-  background: var(--paper);
+  background: var(--bg);
   /* Never fake a bold or an italic: only real font files are used. */
   font-synthesis: none;
   /* No visible page scrollbar; scrolling itself is untouched. */
@@ -147,7 +181,7 @@ body::-webkit-scrollbar,
 
 body {
   position: relative;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--t-body);
@@ -2145,7 +2179,7 @@ a:is(:hover, :focus-visible) .text-link {
   height: 12px;
   border: 2px solid var(--verm);
   border-radius: 99px;
-  background: var(--paper);
+  background: var(--bg);
   z-index: 1;
 }
 /* The line from one point down to the next; after the last, dashed. */

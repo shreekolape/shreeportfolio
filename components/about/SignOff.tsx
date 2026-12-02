@@ -41,7 +41,7 @@ export function SignOff({ sheet }: { sheet: string }) {
         <div className="mt-6 border-b border-line-strong pb-3">
           {signature.svg ? (
             <svg role="img" aria-label={site.name} viewBox={signature.viewBox} className="h-24 w-auto max-w-full">
-              <path d={signature.svg} pathLength={1} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={signature.svg} pathLength={1} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           ) : (
             <p data-sign="" className="signature">

@@ -19,13 +19,14 @@ const YEAR = REV.slice(0, 4) || String(new Date().getFullYear());
 /**
  * Shared footer, on every page: an ink band under a blade edge, laid out like
  * a drawing's title block: the call to action beside a ruled contact table,
- * the wordmark, and a base row.
+ * the wordmark, and a base row. Under the ink About page it is paper instead.
  */
 export function Footer() {
   const { footer } = site;
   const pathname = usePathname();
   const lenis = useLenis();
   if (pathname.startsWith("/dev")) return null;
+  const paper = pathname === "/about";
 
   const toTop = () => {
     const instant = prefersReducedMotion();
@@ -34,7 +35,7 @@ export function Footer() {
   };
 
   return (
-    <footer data-band="ink" className="site-footer band-guides">
+    <footer data-band={paper ? "paper" : "ink"} className="site-footer band-guides">
       <BladeEdge />
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
@@ -48,7 +49,7 @@ export function Footer() {
           <ContactTable />
         </section>
 
-        <Wordmark />
+        <Wordmark tone={paper ? "paper" : "ink"} />
 
         <div className="footer-base t-mono">
           <p>

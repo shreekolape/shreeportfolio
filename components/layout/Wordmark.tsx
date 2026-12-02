@@ -10,7 +10,7 @@ import { useSweep } from "@/hooks/useSweep";
  * small mono lines ("Designed & built by" reads straight into it). Its glint
  * sweeps once as it enters, and again on hover.
  */
-export function Wordmark() {
+export function Wordmark({ tone = "ink" }: { tone?: "paper" | "ink" }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { madeBy, hours } = site.footer;
   useSweep(ref);
@@ -19,7 +19,7 @@ export function Wordmark() {
     <div>
       <p className="t-mono text-muted">{madeBy}</p>
       <div className="fit-box my-5 sm:my-7">
-        <p ref={ref} className="fit-text wordmark wm-lines-ink">
+        <p ref={ref} className={`fit-text wordmark ${tone === "paper" ? "wm-lines-paper" : "wm-lines-ink"}`}>
           {site.name.split(" ").map((word, i) => (
             <span key={word}>
               {i > 0 && " "}

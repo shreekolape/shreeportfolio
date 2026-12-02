@@ -114,7 +114,7 @@ export function Journey({ heading }: { heading: ReactNode }) {
               <path data-line="" d={LINE} fill="none" stroke="var(--verm)" strokeWidth="2.5" strokeLinecap="round" />
               <path data-tail="" d={TAIL} fill="none" stroke="var(--verm)" strokeWidth="2.5" strokeDasharray="10 10" />
               {NODES.map((n, i) => (
-                <circle key={i} data-point={i} cx={n.x} cy={n.y} r="7" fill="var(--paper)" stroke="var(--verm)" strokeWidth="2.5" />
+                <circle key={i} data-point={i} cx={n.x} cy={n.y} r="7" fill="var(--bg)" stroke="var(--verm)" strokeWidth="2.5" />
               ))}
               <circle data-point={NODES.length} cx={LOOP.x} cy={LOOP.y} r="7" fill="var(--verm)" />
             </svg>

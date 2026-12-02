@@ -54,7 +54,7 @@ function Silhouette({ alt }: { alt: string }) {
       <g stroke="var(--line-strong)" strokeDasharray="5 6" strokeWidth="1">
         <path d="M200 20V480M60 190H340" />
       </g>
-      <g fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         {/* Hair and head */}
         <path d="M138 168C132 104 160 70 203 70c44 0 68 34 62 96" />
         <path d="M138 168c4-26 14-40 34-46 22 12 60 10 78-4 9 12 14 28 15 48" />

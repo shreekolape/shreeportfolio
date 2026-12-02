@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { about } from "@/content/about";
 import { site } from "@/content/site";
 import { skillTiers } from "@/content/skills";
@@ -17,17 +18,19 @@ import { SectionHead } from "@/components/type/SectionHead";
 import { PageTitle } from "@/components/type/PageTitle";
 
 export const metadata = pageMetadata({ title: about.heading, description: site.pitch, path: "/about" });
+/** The browser chrome matches the ink page. */
+export const viewport: Viewport = { themeColor: "#161514", colorScheme: "light" };
 
-/** About, "Engineer's Profile". */
+/** About, "Engineer's Profile": the site's one ink page (`data-page-theme` sets the tokens). */
 export default function AboutPage() {
   const { heading, statement, intro, sections, howIWork } = about;
   const sheet = pageInfo("/about").sheet;
   const [lead, ...rest] = intro.paragraphs;
 
   return (
-    <>
+    <div data-page-theme="ink">
       <div className="page-top wrap pb-24 sm:pb-32">
-        <PageTitle title={heading}>
+        <PageTitle title={heading} tone="ink">
           <LocationPill />
         </PageTitle>
         <AnnotatedStatement items={statement} className="mt-16 sm:mt-24" />
@@ -80,6 +83,6 @@ export default function AboutPage() {
           <SignOff sheet={`${workPage.sheetWord} ${sheet}`} />
         </div>
       </section>
-    </>
+    </div>
   );
 }

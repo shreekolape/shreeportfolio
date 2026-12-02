@@ -63,7 +63,7 @@ export function CustomCursor() {
         const href = interactive.getAttribute("href") ?? "";
         if (interactive.target === "_blank" || isExternalHref(href)) next = site.cursor.open;
       }
-      root.toggleAttribute("data-on-ink", Boolean(target?.closest('[data-band="ink"]')));
+      root.toggleAttribute("data-on-ink", Boolean(target?.closest('[data-band="ink"], [data-page-theme="ink"]')));
       setLabel(next || null);
       setHovering(Boolean(interactive));
     };

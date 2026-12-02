@@ -85,10 +85,10 @@ export function Header() {
         setHidden(y > last && y > 120 && !focusInside);
         last = y;
       }
-      // An ink band under the header's vertical centre?
+      // An ink band (or an ink page) under the header's vertical centre?
       const probe = 14 + 22;
       setOnInk(
-        [...document.querySelectorAll<HTMLElement>('main [data-band="ink"], footer[data-band="ink"]')].some((band) => {
+        [...document.querySelectorAll<HTMLElement>('main :is([data-band="ink"], [data-page-theme="ink"]), footer[data-band="ink"]')].some((band) => {
           if (band.offsetParent === null) return false;
           const r = band.getBoundingClientRect();
           return r.top <= probe && r.bottom >= probe;

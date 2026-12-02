@@ -20,12 +20,15 @@ export function PageTitle({
   title,
   join = " ",
   rest,
+  tone = "paper",
   children,
 }: {
   title: string;
   /** What stands between the title's lines when they share one. */
   join?: string;
   rest?: string;
+  /** The page it sits on: ink letters on paper, or paper letters on an ink page. */
+  tone?: "paper" | "ink";
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -61,7 +64,7 @@ export function PageTitle({
   return (
     <header>
       <div className="fit-box">
-        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className="fit-text fit-title wm-lines-paper" style={style}>
+        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className={`fit-text fit-title ${tone === "ink" ? "wm-lines-ink" : "wm-lines-paper"}`} style={style}>
           {lines.map((line, i) => (
             <span key={line} aria-hidden="true" className="fit-line" style={bearing ? { marginLeft: `${-bearing}em` } : undefined}>
               {i > 0 && join && <span className="max-md:hidden">{join}</span>}
