@@ -24,10 +24,10 @@ export const experience: Experience[] = [
     // The only place UI/UX and Figma appear on the site.
     company: "Being Relevant",
     role: "Web Development & UI/UX Intern",
-    period: "Feb to Mar 2026",
+    period: "May 2025 to Aug 2026",
     points: [
       "Created and refined UI/UX designs in Figma",
-      "Built the Christ TCEA authentication page in HTML, CSS and Tailwind CSS",
+      "Built the Christ TCEA authentication page",
       "Worked on Wix Studio collection pages for a corporate gifting site",
       "Improved CTA placement and page presentation",
     ],

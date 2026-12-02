@@ -1,20 +1,18 @@
 import { education, experience } from "./experience";
 
-/** "Feb to Mar 2026" → "Feb–Mar 2026": an en dash, as dates are set everywhere on the site. */
-const range = (period: string) => period.replace(" to ", "–");
+/**
+ * "May 2025 to Aug 2026" → "May 2025 – Aug 2026": an en dash, spaced because
+ * the ends are themselves two words ("Jun 2026 – Present" likewise).
+ */
+const range = (period: string) => period.replace(" to ", " – ");
 const [thavare, beingRelevant] = experience;
 
-// Work-focused only. No personal-life content.
+// Work first; the only personal notes are the four "Off the clock" lines below.
 export const about = {
   heading: "About",
 
-  /** Annotated statement under the title. */
-  statement: [
-    { label: "Name", value: "Shree Kolape" },
-    { label: "Studying", value: "Computer Engineering, SPPU" },
-    { label: "Working on", value: "Live client websites" },
-    { label: "Based in", value: "Pune, India" },
-  ],
+  /** One plain sentence under the title. */
+  line: "Shree Kolape, Computer Engineering at SPPU, building live client websites from Pune.",
 
   /**
    * Site photo. Set `src` (e.g. "/about/shree.webp", portrait 4:5) and `alt`
@@ -55,21 +53,34 @@ export const about = {
 
   intro: {
     paragraphs: [
-      "I'm Shree, a web developer from Pune and a final-year Computer Engineering student. I started building websites for real businesses while still in college, and that shaped how I work. A website isn't just a design or a codebase. It's something a business depends on to sell, take orders and explain what it does.",
+      "I'm Shree. I study Computer Engineering at SPPU, and the rest of the time (plus a fair bit of the night) I build websites for real businesses.",
       "So I start with the business, not the tech. Who are your customers, what should they be able to do, and what's slowing your team down today? Then I build the simplest thing that solves it well, keep you in the loop as it takes shape, and make sure it's easy to run once it's live.",
-      "What I enjoy most is the moment a messy process becomes simple: a spreadsheet turns into a dashboard, an enquiry turns into an order, a confusing page turns into one people actually use.",
       "Right now I'm finishing my degree, working on a live e-commerce store and taking on freelance projects. Alongside that, I'm learning to build with AI properly (LLMs, retrieval and AI agents) and studying system design, so the next things I build are smarter and still well engineered. And yes, a lot of it happens late at night.",
     ],
+    /** Set between the second and third paragraphs, under its own small label. */
+    love: { label: "What I love", text: "Crafting sites. The slow part where spacing, motion and words finally click." },
   },
+
+  /** Four short lines, each under a title: a hairline list. */
+  offClock: [
+    { title: "Music", line: "Silence and code don't mix for me." },
+    { title: "Football", line: "The best debugging tool I know." },
+    { title: "Building", line: "Websites mostly, but I'll happily tinker with anything." },
+    { title: "Late nights", line: "Debugged at unreasonable hours." },
+  ],
+
+  /** The last line of the page, before the footer. */
+  closing: { line: "Got an idea and a deadline? I'm *listening*.", cta: { label: "Start a brief →", href: "/contact" } },
 
   sections: {
     intro: "Profile",
     journey: "*Experience*",
     skills: "*Skills*",
     howIWork: "How I *work*",
+    offClock: "Off the *clock*",
   },
   /** The mono labels beside those headings ("01 / Journey"). */
-  labels: { journey: "Journey", howIWork: "Method", skills: "Legend" },
+  labels: { journey: "Journey", howIWork: "Method", skills: "Legend", offClock: "Off the clock" },
 
   /** Numbered editorial rows. */
   howIWork: [
