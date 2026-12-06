@@ -1,16 +1,7 @@
-import type { Media } from "./types";
-
 // Freelance only. Do not mention jobs or internships here.
 export const contact = {
-  /** Still of the night `phone` scene, shown wherever 3D doesn't load. */
-  sceneFallback: {
-    type: "image",
-    src: "/scenes/contact-night.webp",
-    alt: "Illustration of Shree at his desk at night, looking at his phone.",
-    label: "Contact · Night",
-  } satisfies Media,
-
-  heading: "Let's build something.",
+  /** `*word*` = accent word; the line break only applies on small screens. */
+  heading: "Start a\n*brief*.",
   subline: "I'm available for freelance projects: websites, web apps and e-commerce stores.",
 
   form: {
@@ -26,16 +17,18 @@ export const contact = {
         options: ["Website", "Web App", "E-commerce", "Something else"],
         required: "Please choose a project type.",
       },
+      timeline: { label: "Timeline", optional: "Optional", invalid: "Please choose one of the timelines, or leave it empty.", options: ["ASAP", "1–2 months", "Flexible"] },
       message: { label: "Message", required: "Please add a short message." },
     },
-    submit: "Send",
+    submit: "Send brief",
     sending: "Sending…",
     success: "Thanks, your message is on its way.",
+    /** Added after the success line. */
+    received: "Brief received. Your job number is {job}.",
+    sheet: { title: "Work order", job: "Job No.", date: "Date", received: "Received" },
     error: "Something went wrong sending that. Please email me instead.",
   },
 
-  resume: {
-    label: "Download résumé",
-    href: "/resume/Shree-Kolape-Resume.pdf",
-  },
+  details: "Contact details",
+  clock: "Pune, IN",
 } as const;

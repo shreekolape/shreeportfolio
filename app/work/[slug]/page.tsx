@@ -3,13 +3,31 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getNextProject, getProject, projects } from "@/content/projects";
 import { caseStudyLabels as L } from "@/content/labels";
-import type { WorkStatus } from "@/content/types";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
-import { MediaFrame } from "@/components/ui/MediaFrame";
-import { ProjectCover } from "@/components/ui/ProjectCover";
-import { SmartLink } from "@/components/ui/SmartLink";
-import { Tag } from "@/components/ui/Tag";
+import { isLive, statusWord } from "@/lib/projectStatus";
+import { projectSheet } from "@/lib/sheets";
+import { typeset } from "@/lib/typography";
+import { ApprovalStamp } from "@/components/case/ApprovalStamp";
+import { Callouts } from "@/components/case/Callouts";
+import { CalloutSync } from "@/components/case/CalloutSync";
+import { DrawingFrame } from "@/components/case/DrawingFrame";
+import { Schedule } from "@/components/case/Schedule";
+import { SectionRule } from "@/components/grid/SectionRule";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { Annotation } from "@/components/type/Annotation";
+import { TextRise } from "@/components/type/TextRise";
+import { DimensionLine } from "@/components/type/DimensionLine";
+import { PageTitle } from "@/components/type/PageTitle";
+import { Chip } from "@/components/ui/Chip";
+import { MediaFrame } from "@/components/ui/MediaFrame";
+import { TypographicCover } from "@/components/ui/TypographicCover";
+import Image from "next/image";
+import { CutReveal } from "@/components/blade/CutReveal";
+
+// Every case study is prerendered, and the page curtain covers the navigation:
+// a streamed placeholder would never be seen.
+export const instant = false;
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -21,187 +39,222 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   return pageMetadata({ title: project.title, description: project.oneLiner, path: `/work/${project.slug}` });
 }
 
+/** One section of the sheet: its mono label in the first three columns, the content in the rest. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section data-reveal="" className="grid gap-4 border-t border-line py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-12">
-      <h2 className="font-mono text-xs uppercase tracking-widest text-muted">{title}</h2>
-      <div className="min-w-0">{children}</div>
+    <section>
+      <SectionRule />
+      <div className="wrap sheet section-y gap-y-6">
+        <h2 className="t-mono col-span-full text-muted lg:col-span-3">{title}</h2>
+        <div className="col-span-full min-w-0 lg:col-span-9">{children}</div>
+      </div>
     </section>
   );
 }
 
-function StatusBadge({ status }: { status: WorkStatus }) {
-  return (
-    <Tag className={status === "Shipped" ? "border-accent text-accent" : undefined}>{status}</Tag>
-  );
-}
-
+/** Case study, "Detail Drawing". */
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   const project = getProject((await params).slug);
   if (!project) notFound();
 
   const cs = project.caseStudy;
   const next = getNextProject(project.slug);
-  const meta = [
-    { label: L.type, value: cs.meta?.type ?? project.type },
-    { label: L.role, value: cs.meta?.role ?? project.role },
-    { label: L.stack, value: (cs.meta?.stack ?? project.stack).join(", ") },
-    { label: L.status, value: project.status },
-  ];
-  const showRepo = Boolean(project.repoUrl);
-  const hasLinks = project.liveUrl !== null || showRepo || Boolean(project.sourcePrivate);
+  const status = statusWord(project);
+  // "VIVIN · A custom B2B wholesale platform": the title is already set huge, so only the rest is the subhead.
+  const subhead = cs.headline?.split(" · ").slice(1).join(" · ") || project.oneLiner;
+  const cell = "flex flex-col gap-1.5 bg-card px-4 py-3.5";
 
   return (
-    <article className="wrap pb-16 pt-[calc(var(--header-h)+5rem)] sm:pt-[calc(var(--header-h)+8rem)]">
-      {/* Header */}
-      <header>
-        <p className="font-mono text-xs text-muted">
-          {project.category}
-          {project.label && <span className="text-subtle"> · {project.label}</span>}
-        </p>
-        <h1 className="mt-4 max-w-5xl text-5xl font-semibold leading-[0.98] tracking-[-0.04em] sm:text-7xl lg:text-8xl">
-          {cs.headline ?? project.title}
-        </h1>
-        {!cs.headline && <p className="mt-6 max-w-3xl text-lg text-muted sm:text-xl">{project.oneLiner}</p>}
+    // Clipped sideways only: the approval stamp lands from larger than its size.
+    <article className="overflow-x-clip">
+      <CalloutSync>
+        <div className="page-top wrap">
+          <PageTitle title={project.title.replaceAll(" ", "\n")}>
+            <Chip variant="status" live={isLive(project)} label={status} />
+          </PageTitle>
 
-        <dl className="mt-12 grid gap-6 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
-          {meta.map((m) => (
-            <div key={m.label}>
-              <dt className="font-mono text-[11px] uppercase tracking-widest text-subtle">{m.label}</dt>
-              <dd className="mt-2 text-sm leading-relaxed text-fg">{m.value}</dd>
+          <div className="sheet mt-8 gap-y-4">
+            <p className="t-mono col-span-full text-muted lg:col-span-3">
+              {project.category}
+              {project.label && <span className="mt-1 block">{project.label}</span>}
+            </p>
+            <p className="t-lead col-span-full md:col-span-7 lg:col-span-7">{typeset(subhead)}</p>
+          </div>
+
+          {cs.note && (
+            <div className="sheet mt-10">
+              <p className="t-small col-span-full border-l border-verm bg-card px-5 py-4 text-ink lg:col-span-7 lg:col-start-4">{cs.note}</p>
             </div>
-          ))}
-        </dl>
+          )}
 
-        {hasLinks && (
-          <ul aria-label={L.links} className="mt-8 flex flex-wrap items-center gap-3">
-            <li className="mr-2 font-mono text-[11px] uppercase tracking-widest text-subtle" aria-hidden="true">
-              {L.links}
-            </li>
-            {project.liveUrl !== null && (
-              <li>
-                <SmartLink
-                  href={project.liveUrl}
-                  className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent"
-                >
-                  {L.liveSite} ↗
-                </SmartLink>
-              </li>
+          {/* The hero image, cut open as it arrives. */}
+          <figure className="mt-16">
+            {project.cover.src ? (
+              <>
+                <DimensionLine label={L.heroDimensions} className="mb-4" />
+                <DrawingFrame shared>
+                  <CutReveal className="absolute inset-0">
+                    <Image src={project.cover.src} alt={project.cover.alt} fill priority sizes="(min-width: 1504px) 1440px, 100vw" className="object-cover object-top" />
+                  </CutReveal>
+                  {cs.challenges && <Callouts challenges={cs.challenges} />}
+                </DrawingFrame>
+              </>
+            ) : (
+              <DrawingFrame>
+                <TypographicCover title={project.title} subtitle={project.category} aspect="16 / 9" className="!rounded-none !border-0" />
+              </DrawingFrame>
             )}
-            {showRepo && (
-              <li>
-                <SmartLink
-                  href={project.repoUrl}
-                  className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-accent hover:text-accent"
-                >
-                  {L.repo} ↗
-                </SmartLink>
-              </li>
-            )}
-            {project.sourcePrivate && <li className="text-sm text-muted">{L.privateSource}</li>}
-          </ul>
-        )}
-      </header>
+            <figcaption className="mt-4">
+              <Annotation text={`${L.figure} 01 — ${project.title}`} />
+            </figcaption>
+          </figure>
 
-      {cs.note && (
-        <p className="mt-12 max-w-3xl rounded-xl border border-line bg-bg-elevated px-5 py-4 text-sm leading-relaxed text-muted">
-          {cs.note}
-        </p>
-      )}
+          {/* The title block: client type, role, stack, status and links. */}
+          <dl className="title-block mt-10">
+            <div className={`${cell} lg:col-span-3`}>
+              <dt className="t-mono text-muted">{L.type}</dt>
+              <dd className="t-small">{cs.meta?.type ?? project.type}</dd>
+            </div>
+            <div className={`${cell} lg:col-span-4`}>
+              <dt className="t-mono text-muted">{L.role}</dt>
+              <dd className="t-small">{cs.meta?.role ?? project.role}</dd>
+            </div>
+            <div className={`${cell} lg:col-span-5`}>
+              <dt className="t-mono text-muted">{L.status}</dt>
+              <dd className="t-small">{project.status}</dd>
+            </div>
+            <div className={`${cell} lg:col-span-7`}>
+              <dt className="t-mono text-muted">{L.stack}</dt>
+              <dd>
+                <ul className="flex flex-wrap gap-1.5 pt-1">
+                  {(cs.meta?.stack ?? project.stack).map((item) => (
+                    <li key={item}>
+                      <Chip label={item} />
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div className={`${cell} lg:col-span-5`}>
+              <dt className="t-mono text-muted">{L.links}</dt>
+              <dd className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
+                {project.liveUrl !== null && <Chip variant="link" href={project.liveUrl} label={`${L.liveSite} ↗`} />}
+                {project.repoUrl && <Chip variant="link" href={project.repoUrl} label={`${L.repo} ↗`} />}
+                {project.sourcePrivate && <span className="t-small text-muted">{L.privateSource}</span>}
+                {project.liveUrl === null && !project.repoUrl && !project.sourcePrivate && <span className="t-small text-muted">—</span>}
+              </dd>
+            </div>
+          </dl>
+        </div>
 
-      <ProjectCover project={project} priority sizes="(min-width: 1280px) 1216px, 100vw" className="mt-12 sm:mt-16" />
-
-      <div className="mt-12 sm:mt-20">
-        <Section title={L.overview}>
-          <p className="max-w-3xl text-lg leading-relaxed sm:text-xl">{cs.overview}</p>
-        </Section>
-
-        {cs.brief && (
-          <Section title={L.brief}>
-            <p className="max-w-3xl text-lg leading-relaxed text-muted">{cs.brief}</p>
+        <div className="mt-16 sm:mt-24">
+          <Section title={L.overview}>
+            <TextRise text={cs.overview} className="t-lead lg:pr-[25%]" />
           </Section>
-        )}
 
-        <Section title={cs.whatIDidHeading ?? L.whatIDid}>
-          <ul className="max-w-3xl divide-y divide-line">
-            {cs.whatIDid.map((item) => (
-              <li key={item.title ?? item.body} className="flex flex-col gap-2 py-4 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                <p className="leading-relaxed text-muted">
-                  {item.title && <strong className="font-semibold text-fg">{item.title}: </strong>}
-                  {item.body}
-                </p>
-                {item.status && (
-                  <span className="shrink-0">
-                    <StatusBadge status={item.status} />
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Section>
+          {cs.brief && (
+            <Section title={L.brief}>
+              <TextRise text={cs.brief} className="t-lead text-muted lg:pr-[25%]" />
+            </Section>
+          )}
 
-        {cs.challenges && cs.challenges.length > 0 && (
-          <Section title={L.challenges}>
-            <ol className="grid max-w-3xl gap-10">
-              {cs.challenges.map((c, i) => (
-                <li key={c.title}>
-                  <h3 className="flex gap-3 text-xl font-semibold tracking-tight sm:text-2xl">
-                    <span aria-hidden="true" className="pt-1.5 font-mono text-xs text-accent">
-                      {String(i + 1).padStart(2, "0")}
+          <Section title={cs.whatIDidHeading ?? L.whatIDid}>
+            <Schedule items={cs.whatIDid} caption={cs.whatIDidHeading ?? L.whatIDid} />
+          </Section>
+
+          {cs.challenges && cs.challenges.length > 0 && (
+            <Section title={L.challenges}>
+              <ol className="grid gap-12">
+                {cs.challenges.map((c, i) => (
+                  <li key={c.title} id={`challenge-${i + 1}`} tabIndex={-1} data-callout={i + 1} className="challenge">
+                    <span aria-hidden="true" className="challenge-numeral">
+                      {i + 1}
                     </span>
-                    {c.title}
-                  </h3>
-                  <dl className="mt-4 grid gap-4 sm:pl-8">
                     <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-widest text-subtle">{L.challenge}</dt>
-                      <dd className="mt-1.5 leading-relaxed text-muted">{c.challenge}</dd>
+                      <h3 className="t-h3 font-medium">{c.title}</h3>
+                      <dl className="mt-6 grid gap-6 md:grid-cols-2 md:gap-[var(--gutter)]">
+                        <div>
+                          <dt className="t-mono text-accent">{L.challenge}</dt>
+                          <dd className="mt-2 text-muted">{typeset(c.challenge)}</dd>
+                        </div>
+                        <div>
+                          <dt className="t-mono text-accent">{L.approach}</dt>
+                          <dd className="mt-2 text-muted">{typeset(c.approach)}</dd>
+                        </div>
+                      </dl>
                     </div>
-                    <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-widest text-subtle">{L.approach}</dt>
-                      <dd className="mt-1.5 leading-relaxed text-muted">{c.approach}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
-            </ol>
-          </Section>
-        )}
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
 
-        {cs.learned && (
-          <Section title={L.learned}>
-            <p className="max-w-3xl text-lg leading-relaxed">{cs.learned}</p>
-          </Section>
-        )}
+          {cs.learned && (
+            <Section title={L.learned}>
+              <p className="t-lead lg:pr-[25%]">{typeset(cs.learned)}</p>
+            </Section>
+          )}
 
-        {project.gallery.length > 0 && (
-          <Section title={L.gallery}>
-            <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2">
-              {project.gallery.map((media) => (
-                <li key={media.src ?? media.label}>
-                  <figure>
-                    <MediaFrame media={media} aspect="16 / 9" sizes="(min-width: 768px) 40vw, 100vw" />
-                    <figcaption className="mt-3 font-mono text-xs text-muted">{media.alt}</figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
+          {project.gallery.length > 0 && (
+            <section aria-labelledby="gallery-heading">
+              <SectionRule />
+              <div className="wrap section-y">
+                <h2 id="gallery-heading" className="t-mono text-muted">
+                  {L.gallery}
+                </h2>
+                <ul className="mt-14 grid gap-24">
+                  {project.gallery.map((media, i) => (
+                    <li key={media.src ?? media.label}>
+                      <figure>
+                        <DrawingFrame>
+                          <CutReveal className="absolute inset-0">
+                            <MediaFrame media={media} aspect="16 / 9" sizes="(min-width: 1504px) 1440px, 100vw" className="!rounded-none !border-0" />
+                          </CutReveal>
+                        </DrawingFrame>
+                        <figcaption className="t-mono mt-4 text-muted">
+                          {L.figure} {String(i + 2).padStart(2, "0")} — {media.alt}
+                        </figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
 
-        {cs.outcome && (
-          <Section title={L.outcome}>
-            <p className="max-w-3xl text-lg leading-relaxed">{cs.outcome}</p>
-          </Section>
-        )}
-      </div>
+          {cs.outcome && (
+            <Section title={L.outcome}>
+              <p className="t-lead lg:pr-[25%]">{typeset(cs.outcome)}</p>
+              <div className="mt-10">
+                <ApprovalStamp label={status} />
+              </div>
+            </Section>
+          )}
+        </div>
+      </CalloutSync>
 
-      <nav aria-label="Next project" className="mt-8 border-t border-line pt-12 sm:pt-16">
-        <TransitionLink href={`/work/${next.slug}`} data-cursor="View" className="group block">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted">{L.nextProject}</span>
-          <span className="mt-3 block text-5xl font-semibold tracking-[-0.04em] transition-colors group-hover:text-accent sm:text-7xl">
-            {next.title}
+      <nav aria-label={L.nextNav}>
+        <SectionRule />
+        <TransitionLink href={`/work/${next.slug}`} data-cursor={site.cursor.view} className="next-sheet group">
+          <span className="wrap section-y !pb-0 block">
+            <span className="t-mono block text-muted">
+              {next.title} · {next.category}
+            </span>
+            <span className="t-h2 mt-5 block font-medium">
+              {L.continueTo} {projectSheet(next.slug)} →
+            </span>
           </span>
-          <span className="mt-2 block font-mono text-xs text-muted">{next.category}</span>
+          <span className="wrap mt-12 block">
+            <span className="next-peek sheet">
+              <span className="relative col-span-full block h-full md:col-span-6 md:col-start-2 lg:col-span-8 lg:col-start-3">
+                {next.cover.src ? (
+                  <Image src={next.cover.src} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-top" />
+                ) : (
+                  <TypographicCover title={next.title} subtitle={next.category} aspect="16 / 9" className="!rounded-none" />
+                )}
+              </span>
+            </span>
+          </span>
         </TransitionLink>
       </nav>
     </article>

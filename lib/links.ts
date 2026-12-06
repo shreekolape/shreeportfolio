@@ -7,7 +7,7 @@ export function isExternalHref(href: string): boolean {
   return /^(https?:)?\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:");
 }
 
-/** A static file (e.g. "/resume/cv.pdf"), not a page route: opened as a plain link, never routed. */
+/** A static file (e.g. "/files/brochure.pdf"), not a page route: opened as a plain link, never routed. */
 export function isFileHref(href: string): boolean {
   return /\.[a-z0-9]{2,5}$/i.test(href.split(/[?#]/)[0]);
 }

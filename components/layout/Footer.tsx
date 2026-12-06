@@ -2,70 +2,106 @@
 
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
-import { Magnetic } from "@/components/ui/Magnetic";
+import { prefersReducedMotion } from "@/lib/typography";
+import { useLenis } from "@/providers/SmoothScrollProvider";
+import { BladeEdge } from "@/components/blade/BladeEdge";
+import { TextRise } from "@/components/type/TextRise";
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { StatusLine } from "@/components/ui/StatusLine";
-import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { Wordmark } from "./Wordmark";
 
-const linkClass = "link-underline text-muted transition-colors hover:text-accent";
+/** Build date, set in next.config.ts. */
+const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
+const YEAR = REV.slice(0, 4) || String(new Date().getFullYear());
 
-/** Shared footer CTA, on every page. `data-scene="footer"` is the 3D wave trigger (Phase 4). */
+/**
+ * Shared footer, on every page: an ink band under a blade edge, laid out like
+ * a drawing's title block: the call to action beside a ruled contact table,
+ * the wordmark, and a base row. Under the ink About page it is paper instead.
+ */
 export function Footer() {
-  const { footer, contact } = site;
+  const { footer } = site;
   const pathname = usePathname();
+  const lenis = useLenis();
   if (pathname.startsWith("/dev")) return null;
+  const paper = pathname === "/about";
+
+  const toTop = () => {
+    const instant = prefersReducedMotion();
+    if (lenis && !instant) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" });
+  };
 
   return (
-    <footer data-scene="footer" className="relative border-t border-line">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-8 sm:pt-32">
-        <section aria-labelledby="footer-cta-heading" className="flex flex-col items-start gap-10">
-          <h2
-            id="footer-cta-heading"
-            data-reveal=""
-            className="max-w-3xl text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl"
-          >
-            {footer.heading}
-          </h2>
-
-          {/* Reveal wraps Magnetic so the two never fight over the same transform. */}
-          <div data-reveal="">
-            <Magnetic strength={0.4}>
-              <TransitionLink
-                href={footer.cta.href}
-                data-cursor={footer.cta.label}
-                data-sound=""
-                className="inline-flex h-16 items-center rounded-full bg-accent px-10 text-lg font-medium text-bg shadow-glow transition-transform duration-300 ease-[var(--ease-out)] hover:scale-[1.04] active:scale-[0.97] sm:h-20 sm:px-12 sm:text-xl"
-              >
-                {footer.cta.label}
-              </TransitionLink>
-            </Magnetic>
+    <footer data-band={paper ? "paper" : "ink"} className="site-footer band-guides">
+      <BladeEdge />
+      <div className="wrap footer-bands">
+        <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
+          <div className="col-span-full lg:col-span-7">
+            <TextRise id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading" />
+            <div className="mt-8">
+              <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} />
+            </div>
+            <StatusLine className="footer-status mt-6" />
           </div>
-
-          <div data-reveal="">
-            <StatusLine />
-          </div>
+          <ContactTable />
         </section>
 
-        <div className="mt-20 flex flex-col gap-6 border-t border-line pt-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <li className="flex items-center gap-1.5">
-              <SmartLink href={`mailto:${contact.email}`} data-sound="" className={linkClass}>
-                {footer.emailLinkLabel}
-              </SmartLink>
-              <CopyEmailButton email={contact.email} ariaLabel={footer.copyEmailAriaLabel} copiedLabel={footer.copiedLabel} />
-            </li>
-            {contact.socials.map((social) => (
-              <li key={social.label}>
-                <SmartLink href={social.href} data-sound="" className={linkClass}>
-                  {social.label}
-                </SmartLink>
-              </li>
-            ))}
-          </ul>
-          <p className="font-mono text-xs text-muted">{footer.credit}</p>
+        <Wordmark tone={paper ? "paper" : "ink"} />
+
+        <div className="footer-base t-mono">
+          <p>
+            © {YEAR} · {footer.base.place}
+          </p>
+          <button type="button" onClick={toTop} className="footer-top t-mono">
+            {footer.backToTop}
+          </button>
         </div>
       </div>
     </footer>
+  );
+}
+
+/** The ruled contact table, like a title block's cells: label left, value right. */
+function ContactTable() {
+  const { footer, contact } = site;
+  const t = footer.info;
+  return (
+    <div className="info-table col-span-full lg:col-span-5 lg:col-start-8">
+      {[
+        ["0%", "0%"],
+        ["100%", "0%"],
+        ["0%", "100%"],
+        ["100%", "100%"],
+      ].map(([left, top]) => (
+        <span key={left + top} aria-hidden="true" className="reg-mark frame-mark" style={{ left, top }} />
+      ))}
+      <dl>
+        <div className="info-row">
+          <dt>{t.email}</dt>
+          <dd className="flex items-center justify-end">
+            <SmartLink href={`mailto:${contact.email}`} className="info-link">
+              {footer.emailLinkLabel}
+            </SmartLink>
+            <CopyEmailButton email={contact.email} ariaLabel={footer.copyEmailAriaLabel} copiedLabel={footer.copiedLabel} />
+          </dd>
+        </div>
+        <div className="info-row">
+          <dt>{t.elsewhere}</dt>
+          <dd>
+            {contact.socials.map((s, i) => (
+              <span key={s.label}>
+                {i > 0 && <span className="text-muted"> · </span>}
+                <SmartLink href={s.href} className="info-link">
+                  {s.label}
+                </SmartLink>
+              </span>
+            ))}
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }

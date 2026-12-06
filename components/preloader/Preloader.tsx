@@ -3,35 +3,31 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { site } from "@/content/site";
 import { gsap } from "@/lib/gsap";
-import { duration, ease, stagger } from "@/lib/motion";
-import { PRELOADED_KEY, PRELOADER_DONE_EVENT } from "@/lib/preloader";
-import { sceneState } from "@/lib/sceneStore";
+import { PRELOADED_KEY, PRELOADER_DONE_EVENT, PRELOADER_QUERY } from "@/lib/preloader";
+import { slabProgress } from "@/lib/slabStore";
 import { readStorage, writeStorage } from "@/lib/storage";
-import { formatPuneDateTime, puneDateTimeScript } from "@/lib/time";
-import { usePuneClock } from "@/hooks/usePuneClock";
+import { typeset } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
-import { InlineScript } from "@/components/ui/InlineScript";
+import { Star } from "@/components/blade/Star";
 
-const TIME_ID = "preloader-time";
-/** Never finish faster than this, so the counter reads as a count, not a flash. */
-const MIN_SECONDS = 1.3;
-/** Never block longer than this, even if the 3D scene stalls. */
-const MAX_SECONDS = 9;
+/** The whole thing stays within about 1.2 s: a short count, then the panel lifts. */
+const COUNT_DEADLINE_SECONDS = 0.8;
+const MIN_COUNT_SECONDS = 0.45;
 
 const noopSubscribe = () => () => {};
-const wasPreloaded = () => readStorage(PRELOADED_KEY, "session") === "1";
+const skipped = () => readStorage(PRELOADED_KEY, "session") === "1" || !window.matchMedia(PRELOADER_QUERY).matches;
 
 /**
- * First visit per session: live Pune date/time, a 0–100 counter tied to fonts,
- * page load and the 3D scene's loading progress, then a curtain-up reveal.
- * Repeat visits are hidden before paint by the <head> script (data-preloaded).
+ * Desktop only, first visit per session: an ink sheet with the turning star
+ * and a count tied to fonts, page load and the Slab, then it lifts away with
+ * a blade edge along its bottom. Phones never get it. Repeat visits are
+ * hidden before paint by the <head> script (data-preloaded).
  */
 export function Preloader() {
-  const skip = useSyncExternalStore(noopSubscribe, wasPreloaded, () => false);
+  const skip = useSyncExternalStore(noopSubscribe, skipped, () => false);
   const [finished, setFinished] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
-  const time = usePuneClock(formatPuneDateTime);
   const lenis = useLenis();
   const showing = !skip && !finished;
 
@@ -64,48 +60,38 @@ export function Preloader() {
     const onLoad = () => (page = 1);
     window.addEventListener("load", onLoad);
 
-    const start = performance.now();
+    const began = performance.now();
+    const seconds = () => (performance.now() - began) / 1000;
     let shown = 0;
     let exiting = false;
     let exitTween: gsap.core.Timeline | gsap.core.Tween | null = null;
+    const star = root.querySelector(".preloader-star");
+    const spin = reduced ? null : gsap.to(star, { rotate: 180, duration: 1.1, ease: "power2.inOut" });
 
     const announce = () => window.dispatchEvent(new Event(PRELOADER_DONE_EVENT));
     const done = () => {
       html.classList.remove("is-preloading");
       setFinished(true);
     };
-
     const exit = () => {
       writeStorage(PRELOADED_KEY, "1", "session");
       if (reduced) {
-        exitTween = gsap.to(root, { opacity: 0, duration: duration.fast, onComplete: () => (announce(), done()) });
+        exitTween = gsap.to(root, { opacity: 0, duration: 0.2, onComplete: () => (announce(), done()) });
         return;
       }
       exitTween = gsap
         .timeline({ onComplete: done })
-        .to(root.querySelectorAll("[data-pl-fade]"), {
-          opacity: 0,
-          y: -16,
-          duration: 0.4,
-          stagger: stagger.tight,
-          ease: "power2.in",
-        })
-        .to(root, { yPercent: -100, duration: duration.slow, ease: ease.inOutStrong }, "-=0.15")
-        // Start the hero entrance while the panel is still clearing the top of the screen.
-        .add(announce, "-=0.45");
+        .add(announce, 0.05)
+        .to(root, { yPercent: -100, duration: 0.42, ease: "power3.inOut" }, 0);
     };
 
     const tick = () => {
-      const elapsed = (performance.now() - start) / 1000;
-      const scene = sceneState.expected ? (sceneState.ready ? 1 : sceneState.progress * 0.9) : 1;
-      let target = 0.2 * fonts + 0.2 * page + 0.6 * scene;
-      if (elapsed > MAX_SECONDS) target = 1;
-      const goal = Math.min(target, reduced ? 1 : elapsed / MIN_SECONDS);
-
-      shown = reduced ? goal : shown + (goal - shown) * 0.12;
-      if (goal >= 1 && shown > 0.995) shown = 1;
-      counter.textContent = String(Math.round(shown * 100));
-
+      let target = 0.35 * fonts + 0.35 * page + 0.3 * slabProgress();
+      if (seconds() > COUNT_DEADLINE_SECONDS) target = 1;
+      const goal = reduced ? target : Math.min(target, seconds() / MIN_COUNT_SECONDS);
+      shown = reduced ? goal : shown + (goal - shown) * 0.4;
+      if (goal >= 1 && shown > 0.97) shown = 1;
+      counter.textContent = String(Math.round(shown * 100)).padStart(3, "0");
       if (shown === 1 && !exiting) {
         exiting = true;
         exit();
@@ -117,6 +103,7 @@ export function Preloader() {
       gsap.ticker.remove(tick);
       window.removeEventListener("load", onLoad);
       exitTween?.kill();
+      spin?.kill();
       html.classList.remove("is-preloading");
     };
   }, [showing]);
@@ -124,29 +111,15 @@ export function Preloader() {
   if (!showing) return null;
 
   return (
-    <div
-      ref={rootRef}
-      aria-hidden="true"
-      className="preloader fixed inset-0 z-[120] flex flex-col justify-between bg-bg px-4 py-6 sm:px-8 sm:py-8"
-    >
-      <p data-pl-fade="" className="font-mono text-xs text-muted sm:text-sm">
-        <span id={TIME_ID} suppressHydrationWarning>
-          {time ? `${time} ${site.preloader.locationSuffix}` : ""}
-        </span>
-      </p>
-      <InlineScript html={puneDateTimeScript(TIME_ID, site.preloader.locationSuffix)} />
-
-      <div>
-        <p
-          data-pl-fade=""
-          className="text-[clamp(6rem,24vw,20rem)] font-semibold leading-[0.8] tracking-[-0.05em] tabular-nums"
-        >
-          <span ref={counterRef}>0</span>
+    <div ref={rootRef} aria-hidden="true" data-band="ink" className="preloader fixed inset-0 z-[120] grid place-items-center">
+      <div className="grid justify-items-center gap-6">
+        <Star className="preloader-star h-14 w-14" />
+        <p className="t-mono tabular-nums text-muted">
+          <span ref={counterRef}>000</span>
         </p>
-        <p data-pl-fade="" className="mt-6 font-mono text-xs text-muted sm:text-sm">
-          {site.preloader.line}
-        </p>
+        <p className="t-mono normal-case text-muted">{typeset(site.preloader.line)}</p>
       </div>
+      <span className="preloader-edge" />
     </div>
   );
 }

@@ -40,3 +40,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# planning / prompt files (local only)
+*PROMPT*.md
+claude-code-prompt.md
+PHASE-*.md
+PLACEHOLDER-FIXES.md
+CONTENT_TODO.md
+CONTACT_SETUP.md
+design-ref/
+
+# AI assistant config (local only)
+CLAUDE.md
+AGENTS.md
+.claude/

@@ -28,6 +28,11 @@ export type Challenge = {
   title: string;
   challenge: string;
   approach: string;
+  /**
+   * Where its numbered callout sits on the hero screenshot, and the spot its
+   * leader line points at, as percentages of the image. Optional.
+   */
+  callout?: { x: number; y: number; toX: number; toY: number };
 };
 
 export type CaseStudy = {
@@ -56,6 +61,8 @@ export type Project = {
   title: string;
   category: string;
   oneLiner: string;
+  /** Plain-language text for the home Selected Work only: a bold lead-in, then the rest. */
+  homeBlurb?: { lead: string; body: string };
   tags: ProjectFilter[];
   stack: string[];
   role: string;
@@ -99,10 +106,18 @@ export type SkillTier = {
 
 export type WhatIDoRow = {
   title: string;
+  /** The word (or words) of the title set in Instrument Serif Italic while the row is active. */
+  accent: string;
   body: string;
-  /** Extra credibility link for the few rows backed by a real case study. */
+  /** What the work covers, as a short "A · B · C" line under the description (only what `body` already says). */
+  deliverables: string;
+  /** Tag chip for rows backed by a Lab concept or client work. */
+  tag?: "concept" | "client";
+  /** End of the preview caption: "KOVA (concept)", "VIVIN", "concept mockup" or "coming soon". */
+  source: string;
+  /** Link for the rows backed by a case study or a Lab concept. */
   proof?: { label: string; href: string };
-  /** Shown on the 3D monitor (desktop) or inline (mobile) on hover/focus. */
+  /** The preview image (desktop) or the opened row's image (smaller screens). */
   mockup: Media;
   comingSoon?: boolean;
 };

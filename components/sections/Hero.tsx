@@ -1,54 +1,48 @@
-import { Fragment } from "react";
 import { home } from "@/content/home";
-import { site } from "@/content/site";
-import { MediaFrame } from "@/components/ui/MediaFrame";
+import { AccentText } from "@/components/type/AccentText";
+import { HeroName } from "@/components/hero/HeroName";
+import { Slab } from "@/components/hero/Slab";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { HeroReveal } from "./HeroReveal";
 
-/** Home hero. 3D state: asleep at the desk (the scene reads data-scene). */
+/**
+ * Home hero: the giant name with the Slab floating over it, then the role
+ * line, a plain availability sentence and the two buttons. Every word is
+ * server-rendered, and the Slab's first screen paints with the page.
+ */
 export function Hero() {
-  const { name, pitch, smallLine, scrollHint } = home.hero;
+  const { name, line, availability, primary, secondary, slab } = home.hero;
+  const screens = slab.cycle.map((s) => ({ src: s.src, alt: s.alt, host: s.host, caption: s.concept ? `${s.title} · ${slab.concept}` : s.title }));
 
   return (
-    <section
-      data-scene="hero"
-      aria-labelledby="hero-heading"
-      className="relative flex min-h-dvh flex-col justify-end pb-10 pt-[var(--header-h)] sm:pb-14"
-    >
-      <div className="wrap">
-        {/* Static still of the desk scene wherever the 3D canvas doesn't load. */}
-        <MediaFrame
-          media={site.sceneFallback}
-          aspect="16 / 10"
-          priority
-          sizes="(min-width: 768px) 48rem, 100vw"
-          className="no3d-only mb-10 max-w-3xl"
-        />
-        <HeroReveal className="scene-aside">
-          <p data-hero-fade="" className="font-mono text-xs text-muted sm:text-sm">
-            {smallLine}
-          </p>
-          <h1
-            id="hero-heading"
-            className="mt-5 text-[clamp(3.25rem,11vw,10rem)] font-semibold leading-[0.92] tracking-[-0.04em]"
-          >
-            {/* Each word sits in a mask so it can rise into place. */}
-            {name.split(" ").map((word, i) => (
-              <Fragment key={i}>
-                {i > 0 && " "}
-                <span className="inline-block overflow-hidden pb-[0.08em] align-top">
-                  <span data-hero-word="" className="inline-block">
-                    {word}
-                  </span>
-                </span>
-              </Fragment>
-            ))}
-          </h1>
-          <p data-hero-fade="" className="mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-2xl sm:leading-snug">
-            {pitch}
-          </p>
-          <p data-hero-fade="" aria-hidden="true" className="mt-16 font-mono text-xs text-subtle sm:mt-24">
-            <span className="inline-block [animation:hint-bob_2.4s_ease-in-out_infinite]">{scrollHint}</span>
-          </p>
+    <section aria-labelledby="hero-heading" className="hero relative isolate">
+      <div className="wrap relative flex min-h-[100svh] flex-col justify-center pb-12 pt-[calc(var(--header-h)+2rem)]">
+        <HeroReveal>
+          <div className="hero-stage sheet">
+            <HeroName name={name} />
+            <div className="slab-box">
+              <Slab screens={screens} nowShowing={slab.nowShowing} sheet={slab.sheet} />
+            </div>
+          </div>
+
+          <div className="sheet hero-copy">
+            <div className="col-span-full md:col-span-6 lg:col-span-5">
+              <p data-hero-fade="" className="hero-line">
+                <AccentText text={line} />
+              </p>
+              <p data-hero-fade="" className="mt-4 text-ink-2">
+                {availability}
+              </p>
+              <div data-hero-fade="" className="mt-8 flex flex-wrap gap-3">
+                <TransitionLink href={primary.href} className="cta">
+                  <span className="cta-label">{primary.label}</span>
+                </TransitionLink>
+                <a href={secondary.href} className="btn-line">
+                  {secondary.label}
+                </a>
+              </div>
+            </div>
+          </div>
         </HeroReveal>
       </div>
     </section>

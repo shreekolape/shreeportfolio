@@ -20,9 +20,9 @@ export function CopyEmailButton({ email, ariaLabel, copiedLabel }: { email: stri
     <button
       type="button"
       onClick={copy}
-      data-sound=""
+     
       aria-label={ariaLabel}
-      className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:text-accent"
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
     >
       {copied ? (
         <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5">
@@ -46,7 +46,7 @@ export function CopyEmailButton({ email, ariaLabel, copiedLabel }: { email: stri
       {copied && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-fg px-2 py-0.5 font-mono text-[10px] text-bg"
+          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] text-paper"
         >
           {copiedLabel}
         </span>

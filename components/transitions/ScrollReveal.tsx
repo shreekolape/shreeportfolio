@@ -1,7 +1,7 @@
 "use client";
 
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { duration, ease, stagger } from "@/lib/motion";
+import { gsap, ScrollTrigger, useIdleGSAP } from "@/lib/gsap";
+import { duration, ease, stagger, afterReveal } from "@/lib/motion";
 import { useMotionPrefs } from "@/providers/MotionPrefsProvider";
 import { usePageTransition } from "@/providers/TransitionProvider";
 
@@ -19,7 +19,7 @@ export function ScrollReveal() {
   const { pathname } = usePageTransition();
   const { reducedMotion } = useMotionPrefs();
 
-  useGSAP(
+  useIdleGSAP(
     () => {
       if (reducedMotion) return;
       const firstScreen = window.innerHeight * 0.92;
@@ -33,7 +33,7 @@ export function ScrollReveal() {
       ScrollTrigger.batch(targets, {
         start: "top 90%",
         once: true,
-        onEnter: (batch) => gsap.to(batch, { ...revealed, stagger: stagger.base }),
+        onEnter: (batch) => afterReveal(() => gsap.to(batch, { ...revealed, stagger: stagger.base })),
       });
 
       const onFocusIn = (e: FocusEvent) => {
@@ -43,7 +43,7 @@ export function ScrollReveal() {
       document.addEventListener("focusin", onFocusIn);
       return () => document.removeEventListener("focusin", onFocusIn);
     },
-    { dependencies: [pathname, reducedMotion], revertOnUpdate: true },
+    { dependencies: [pathname, reducedMotion] },
   );
 
   return null;

@@ -6,6 +6,7 @@ function cover(slug: string, title: string, category: string): Media {
   return { type: "image", src: `/projects/${slug}/cover.webp`, alt: `${title} — ${category}`, label: `${title} · Cover` };
 }
 
+
 // Gallery screenshot of the public live site (1600×900); the caption is the alt text.
 function shot(slug: string, n: number, caption: string): Media {
   return { type: "image", src: `/projects/${slug}/gallery-${n}.webp`, alt: caption, label: caption };
@@ -21,6 +22,10 @@ export const projects: Project[] = [
     category: "B2B Wholesale Platform",
     oneLiner:
       "A custom wholesale platform with a category-first storefront, bulk Excel imports across thousands of products, and PDF catalogues generated from all of it.",
+    homeBlurb: {
+      lead: "VIVIN · Wholesale ordering platform.",
+      body: "Retailers browse 2,000+ products by category, order in cartons and download the full catalogue as a PDF. The team manages products and orders from one admin panel.",
+    },
     tags: ["Client", "E-commerce"],
     stack: [
       "TanStack Start",
@@ -108,6 +113,7 @@ export const projects: Project[] = [
       challenges: [
         {
           title: "Importing thousands of products from Excel",
+          callout: { x: 62, y: 88, toX: 42, toY: 95 },
           challenge:
             "Product data arrives in spreadsheets with thousands of rows, and every row has to be validated and matched to its images in storage by SKU. Bad rows and mismatched images need to be caught and fixed without breaking the whole import.",
           approach:
@@ -115,6 +121,7 @@ export const projects: Project[] = [
         },
         {
           title: "Generating PDF catalogues at scale",
+          callout: { x: 80, y: 17, toX: 70, toY: 3.6 },
           challenge:
             "Building catalogues with product details and images across a large dataset ran into pagination, image processing and memory limits, all inside the constraints of a serverless deployment.",
           approach:
@@ -122,6 +129,7 @@ export const projects: Project[] = [
         },
         {
           title: "Keeping production deployments healthy",
+          callout: { x: 94, y: 84, toX: 94, toY: 99.4 },
           challenge:
             "Shipping to Vercel meant working through environment configuration, build failures, package compatibility issues and platform resource limits.",
           approach:

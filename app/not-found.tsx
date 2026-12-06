@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
 import { notFoundPage } from "@/content/labels";
+import { PageTitle } from "@/components/type/PageTitle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 
-export const metadata: Metadata = { title: notFoundPage.heading, robots: { index: false } };
+export const metadata: Metadata = { title: notFoundPage.title, robots: { index: false } };
 
+/** 404: the code, big, in the wordmark gradient; one line; a way home. */
 export default function NotFound() {
   return (
-    <section className="wrap flex min-h-[70dvh] flex-col justify-end pb-16 pt-[calc(var(--header-h)+5rem)]">
-      <p className="font-mono text-xs text-muted">{notFoundPage.code}</p>
-      <h1 className="mt-4 text-6xl font-semibold tracking-[-0.04em] sm:text-8xl">{notFoundPage.heading}</h1>
-      <TransitionLink
-        href={notFoundPage.link.href}
-        data-sound=""
-        className="link-underline mt-10 inline-block self-start font-mono text-sm text-accent"
-      >
+    <div className="page-top wrap pb-24 sm:pb-32">
+      <PageTitle title={notFoundPage.code} />
+      <p className="t-lead mt-10 text-ink-2">{notFoundPage.line}</p>
+      <TransitionLink href={notFoundPage.link.href} className="text-link mt-6 inline-flex">
         {notFoundPage.link.label}
       </TransitionLink>
-    </section>
+    </div>
   );
 }

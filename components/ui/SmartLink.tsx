@@ -1,5 +1,6 @@
 "use client";
 
+import { site } from "@/content/site";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { isExternalHref, isFileHref, isPlaceholderHref } from "@/lib/links";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
@@ -39,7 +40,7 @@ export function SmartLink({ href, children, ...props }: SmartLinkProps) {
       <a
         href={url}
         {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        data-cursor="Open"
+        data-cursor={site.cursor.open}
         {...props}
       >
         {children}

@@ -52,20 +52,3 @@ export const skillTiers: SkillTier[] = [
     ],
   },
 ];
-
-/** Home page marquee. Figma is intentionally not here. */
-export const stackStrip: string[] = [
-  "React",
-  "TypeScript",
-  "Tailwind CSS",
-  "TanStack Start",
-  "Supabase",
-  "MySQL",
-  "Cloudflare R2",
-  "Firebase",
-  "Vercel",
-  "GitHub",
-  "Shopify",
-  "WordPress",
-  "Wix Studio",
-];

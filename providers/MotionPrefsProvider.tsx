@@ -8,6 +8,8 @@ export type MotionPrefs = {
   reducedMotion: boolean;
   /** Mouse/trackpad with hover (custom cursor + magnetic effects are allowed). */
   finePointer: boolean;
+  /** A fine pointer on a screen at least 64rem wide: smooth scroll and the custom cursor. Phones never get them. */
+  desktop: boolean;
   /** Below 768px. */
   smallScreen: boolean;
   /** Low device memory or few CPU cores. */
@@ -36,11 +38,12 @@ export function MotionPrefsProvider({ children }: { children: ReactNode }) {
   // Server values are the most conservative choice: reduced motion, no fancy pointer, no 3D.
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", true);
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)", false);
+  const desktop = useMediaQuery("(hover: hover) and (pointer: fine) and (min-width: 64rem)", false);
   const smallScreen = useMediaQuery("(max-width: 767.98px)", true);
   const lowPower = useSyncExternalStore(noopSubscribe, detectLowPower, () => true);
 
   // Small screens and reduced motion are handled by CSS media queries; low power
-  // can only be detected in JS, so flag it for the `.no3d-only` fallbacks.
+  // can only be detected in JS, so flag it on <html> for CSS fallbacks.
   useEffect(() => {
     const html = document.documentElement;
     if (lowPower) html.setAttribute("data-no3d", "");
@@ -51,11 +54,12 @@ export function MotionPrefsProvider({ children }: { children: ReactNode }) {
     () => ({
       reducedMotion,
       finePointer,
+      desktop,
       smallScreen,
       lowPower,
       allow3D: !reducedMotion && !smallScreen && !lowPower,
     }),
-    [reducedMotion, finePointer, smallScreen, lowPower],
+    [reducedMotion, finePointer, desktop, smallScreen, lowPower],
   );
 
   return <MotionPrefsContext.Provider value={value}>{children}</MotionPrefsContext.Provider>;
