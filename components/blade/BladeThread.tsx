@@ -17,6 +17,8 @@ const HOME_SECTIONS = [
   { key: "work", selector: ".cutzone" },
   { key: "lab", selector: "section.lab" },
   { key: "services", selector: "section.services" },
+  // Only on the page once testimonials are switched on.
+  { key: "words", selector: "section.testimonials" },
   { key: "footer", selector: "footer.site-footer" },
 ] as const;
 

@@ -7,10 +7,16 @@ import { CutZone } from "@/components/sections/CutZone";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Lab } from "@/components/sections/Lab";
 import { WhatIDo } from "@/components/sections/WhatIDo";
+import { Testimonials } from "@/components/sections/Testimonials";
+import { showTestimonials, testimonials } from "@/content/testimonials";
 
 export const metadata: Metadata = pageMetadata({ description: site.pitch, path: "/" });
 
-/** Hero (paper) → proof strip → Selected Work (paper) → the Lab (ink, cutting over Work) → Services (paper) → footer (ink). */
+/**
+ * Hero (paper) → proof strip → Selected Work (paper) → the Lab (ink, cutting
+ * over Work) → Services (paper) → Kind words (paper; only once switched on in
+ * content/testimonials.ts) → footer (ink).
+ */
 export default function Home() {
   return (
     <>
@@ -18,6 +24,7 @@ export default function Home() {
       <ProofStrip />
       <CutZone work={<SelectedWork />} lab={<Lab />} />
       <WhatIDo />
+      {showTestimonials && testimonials.length > 0 && <Testimonials />}
     </>
   );
 }

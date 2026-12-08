@@ -110,7 +110,7 @@ export const site = {
   thread: {
     label: "Sections",
     goTo: "Go to {name}",
-    names: { hero: "Top", work: "Work", lab: "Lab", services: "Services", footer: "Contact" },
+    names: { hero: "Top", work: "Work", lab: "Lab", services: "Services", words: "Kind words", footer: "Contact" },
   },
 
   /** First visit per session, desktop only. */

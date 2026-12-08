@@ -36,7 +36,7 @@ export function GiantHead({
   tone?: "paper" | "ink";
   labels: readonly GiantLabel[];
   /** `*word*` = the one serif italic word. */
-  sub: string;
+  sub?: string;
   intro?: string;
   emerge?: boolean;
 }) {
@@ -90,9 +90,11 @@ export function GiantHead({
           </li>
         ))}
       </ul>
-      <p className="giant-sub">
-        <AccentText text={sub} />
-      </p>
+      {sub && (
+        <p className="giant-sub">
+          <AccentText text={sub} />
+        </p>
+      )}
       {intro && <p className="giant-intro">{intro}</p>}
     </header>
   );

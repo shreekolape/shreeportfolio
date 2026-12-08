@@ -2412,10 +2412,119 @@ a:is(:hover, :focus-visible) .text-link {
 }
 
 /* Services sit above anything sticky before them, on opaque paper. */
-.services {
+.services,
+.testimonials {
   position: relative;
   z-index: 3;
   background: var(--paper);
+}
+
+/* ---- Kind words (hidden until content/testimonials.ts switches it on) ---- */
+.quote-block {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.cut-quote[data-armed][data-in] > :first-child {
+  transition-duration: 0.7s, 0.7s;
+}
+.cut-quote[data-armed][data-in]::after {
+  animation-duration: 0.7s;
+}
+.quote-text {
+  max-width: 30ch;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 52px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.quote-by {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+}
+.quote-avatar {
+  border-radius: 999px;
+}
+.quote-name {
+  display: block;
+  font-weight: 500;
+}
+.quote-name a {
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 0.25em;
+}
+.quote-name a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--text);
+}
+.quote-role {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+.quote-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.quote-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  transition:
+    border-color 0.2s,
+    transform 0.3s var(--ease-blade);
+}
+.quote-btn:is(:hover, :focus-visible) {
+  border-color: var(--text);
+}
+.quote-count {
+  color: var(--muted);
+}
+/* "In good company.": the names in one static row, quiet until hovered. */
+.company {
+  margin-top: clamp(4.5rem, 9vw, 8rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.company-title {
+  font-size: var(--t-lead);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.company-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-top: 1.5rem;
+}
+@media (width >= 64rem) {
+  .company-row {
+    justify-content: space-between;
+  }
+}
+.company-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+a.company-item:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.company-logo {
+  width: auto;
+  height: 2rem;
 }
 
 /* ---- About ---- */
