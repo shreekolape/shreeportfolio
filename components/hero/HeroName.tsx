@@ -7,12 +7,13 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
 
 /**
- * The giant hero name, ink fading down the letters. Its lines rise out of a
+ * The giant hero word (SHREE), ink fading down the letters. It is decorative:
+ * the <h1> itself reads the full heading from a visually hidden span. Its lines rise out of a
  * mask only while something covered the screen (preloader or page
  * transition), so a repeat-visit reload never hides it; then the glint
  * sweeps once (and again on hover). The text is always there without JavaScript.
  */
-export function HeroName({ name }: { name: string }) {
+export function HeroName({ word, heading }: { word: string; heading: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const { ready, covered } = useHeroCue();
   useSweep(ref, { ready });
@@ -38,14 +39,13 @@ export function HeroName({ name }: { name: string }) {
   );
 
   return (
-    <h1 ref={ref} id="hero-heading" aria-label={name} className="hero-name wm-lines-paper t-hero col-span-full font-display font-extrabold uppercase">
-      {name.split(" ").map((line) => (
-        <span key={line} aria-hidden="true" className="line-mask">
-          <span data-line="" data-wm="" className="inline-block">
-            {line}
-          </span>
+    <h1 ref={ref} id="hero-heading" className="hero-name wm-lines-paper col-span-full font-display font-extrabold uppercase">
+      <span className="sr-only">{heading}</span>
+      <span aria-hidden="true" className="line-mask">
+        <span data-line="" data-wm="" className="inline-block">
+          {word}
         </span>
-      ))}
+      </span>
     </h1>
   );
 }

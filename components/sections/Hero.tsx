@@ -1,17 +1,18 @@
 import { home } from "@/content/home";
-import { AccentText } from "@/components/type/AccentText";
 import { HeroName } from "@/components/hero/HeroName";
+import { RoleScramble } from "@/components/hero/RoleScramble";
 import { Slab } from "@/components/hero/Slab";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { HeroReveal } from "./HeroReveal";
 
 /**
- * Home hero: the giant name with the Slab floating over it, then the role
- * line, a plain availability sentence and the two buttons. Every word is
- * server-rendered, and the Slab's first screen paints with the page.
+ * Home hero: the giant SHREE with the Slab floating over it, then the role
+ * line ("I'm your" + a scrambling word), the support line and the two
+ * buttons. Every word is server-rendered, and the Slab's first screen paints
+ * with the page. The <h1> reads the full name from a visually hidden span.
  */
 export function Hero() {
-  const { name, line, availability, primary, secondary, slab } = home.hero;
+  const { word, heading, role, support, primary, secondary, slab } = home.hero;
   const screens = slab.cycle.map((s) => ({ src: s.src, alt: s.alt, host: s.host, caption: s.concept ? `${s.title} · ${slab.concept}` : s.title }));
 
   return (
@@ -19,19 +20,19 @@ export function Hero() {
       <div className="wrap relative flex min-h-[100svh] flex-col justify-center pb-12 pt-[calc(var(--header-h)+2rem)]">
         <HeroReveal>
           <div className="hero-stage sheet">
-            <HeroName name={name} />
+            <HeroName word={word} heading={heading} />
             <div className="slab-box">
               <Slab screens={screens} nowShowing={slab.nowShowing} sheet={slab.sheet} />
             </div>
           </div>
 
           <div className="sheet hero-copy">
-            <div className="col-span-full md:col-span-6 lg:col-span-5">
-              <p data-hero-fade="" className="hero-line">
-                <AccentText text={line} />
-              </p>
-              <p data-hero-fade="" className="mt-4 text-ink-2">
-                {availability}
+            <div className="col-span-full">
+              <div data-hero-fade="">
+                <RoleScramble lead={role.lead} words={role.words} still={role.still} spoken={role.spoken} />
+              </div>
+              <p data-hero-fade="" className="hero-support">
+                {support}
               </p>
               <div data-hero-fade="" className="mt-8 flex flex-wrap gap-3">
                 <TransitionLink href={primary.href} className="cta">

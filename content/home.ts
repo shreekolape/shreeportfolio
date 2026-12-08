@@ -26,10 +26,25 @@ export const home = {
   hero: {
     name: site.name,
     pitch: site.pitch,
-    /** The role line under the name (`*word*` = the one serif italic word). */
+    /** The giant word in the hero (decorative: screen readers get `heading`). */
+    word: "Shree",
+    /** The hero's <h1>, visually hidden: the full name for search and screen readers. */
+    heading: "Shree Kolape, web developer in Pune",
+    /**
+     * The role line under the name: "I'm your" + a word that scrambles to the
+     * next every couple of seconds, in this order, looping. Reduced motion
+     * shows `still`. Screen readers hear `spoken` once instead.
+     */
+    role: {
+      lead: "I'm your",
+      words: ["designer.", "developer.", "store builder.", "systems guy.", "launch partner.", "on-call fixer."],
+      still: "developer.",
+      spoken: "I'm your designer, developer, store builder, systems guy, launch partner and on-call fixer.",
+    },
+    /** Under the role line. */
+    support: "I build websites that bring businesses customers, and the systems that handle what comes next.",
+    /** Used by the share image (`*word*` = the one serif italic word). */
     line: "I build websites, and the *systems* behind them, for real businesses.",
-    /** A plain sentence, never a dot-and-label kicker. */
-    availability: "Available for freelance projects from Pune.",
     primary: { label: "Start a brief →", href: "/contact" },
     secondary: { label: "See the work", href: "#work" },
     /** Used by the share image. */
