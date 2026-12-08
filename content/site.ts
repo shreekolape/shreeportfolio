@@ -64,8 +64,12 @@ export const site = {
 
   footer: {
     /** `*word*` = accent word. */
+    /** A standalone line well above the heading (not a kicker glued to it). */
+    aside: "Still scrolling? Good sign.",
     heading: "Let's build it *sharp*.",
     cta: { label: "Start a brief", href: "/contact" },
+    /** Beside the button. */
+    reply: "I usually reply within a day.",
     /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */
     madeBy: "Designed & built by",
     hours: "Debugged at unreasonable hours.",

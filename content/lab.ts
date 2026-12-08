@@ -55,6 +55,8 @@ export const lab = {
   countWord: "demos",
   heading: "The Lab",
   line: "Concept sites I design and build to show what's *possible* for different industries.",
+  /** Under the line on the home page. */
+  intro: "Concepts I built to show what your brand could look like.",
   viewConcept: "View concept",
   mobileReady: "Mobile-ready",
   all: { label: "All concepts", href: "/lab" },

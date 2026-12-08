@@ -2996,6 +2996,13 @@ div.brief-row {
 .section-head-count {
   color: var(--muted);
 }
+/* The plain line under a section's heading. */
+.section-head-intro {
+  max-width: 46ch;
+  font-size: var(--t-lead);
+  line-height: var(--t-lead-lh);
+  color: var(--text-2);
+}
 @media (width >= 64rem) {
   .section-head {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -3005,7 +3012,8 @@ div.brief-row {
     grid-column: 1 / span 3;
     padding-top: 0.6em;
   }
-  .section-head h2 {
+  .section-head h2,
+  .section-head-intro {
     grid-column: 4 / span 7;
   }
   .section-head-count {
@@ -3125,7 +3133,13 @@ div.brief-row {
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
-.footer-status {
+/* "Still scrolling? Good sign.": its own line, well clear of the heading under it. */
+.footer-aside {
+  margin-bottom: 3.5rem;
+  color: var(--muted);
+}
+.footer-reply {
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 .info-table {

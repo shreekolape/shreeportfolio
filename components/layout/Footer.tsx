@@ -9,7 +9,6 @@ import { TextRise } from "@/components/type/TextRise";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { StatusLine } from "@/components/ui/StatusLine";
 import { Wordmark } from "./Wordmark";
 
 /** Build date, set in next.config.ts. */
@@ -40,11 +39,12 @@ export function Footer() {
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
           <div className="col-span-full lg:col-span-7">
+            <p className="footer-aside t-mono">{footer.aside}</p>
             <TextRise id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading" />
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} />
+              <p className="footer-reply">{footer.reply}</p>
             </div>
-            <StatusLine className="footer-status mt-6" />
           </div>
           <ContactTable />
         </section>

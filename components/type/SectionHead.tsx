@@ -12,6 +12,7 @@ export function SectionHead({
   label,
   title,
   count,
+  intro,
   className = "",
 }: {
   id: string;
@@ -21,6 +22,8 @@ export function SectionHead({
   title: string;
   /** "04 projects": shown at the far right on desktop. */
   count?: string;
+  /** A plain line under the heading. */
+  intro?: string;
   className?: string;
 }) {
   return (
@@ -30,6 +33,7 @@ export function SectionHead({
       </p>
       <TextRise id={id} as="h2" text={title} className="t-h2" />
       {count && <p className="section-head-count t-mono max-lg:hidden">{count}</p>}
+      {intro && <p className="section-head-intro">{intro}</p>}
     </div>
   );
 }

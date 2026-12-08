@@ -22,7 +22,7 @@ export function Lab() {
     <section aria-labelledby="lab-heading" data-band="ink" className="lab band-guides relative" style={style}>
       <BladeEdge />
       <div className="wrap section-y relative">
-        <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} />
+        <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} intro={lab.intro} />
         <ul className="sheet mt-14 gap-y-4" onPointerLeave={() => flood(null)}>
           {lab.demos.map((demo) => (
             <li
