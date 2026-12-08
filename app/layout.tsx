@@ -9,6 +9,7 @@ import { Preloader } from "@/components/preloader/Preloader";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import { GridColumns } from "@/components/grid/GridColumns";
 import { StarDefs } from "@/components/blade/Star";
+import { BladeThread } from "@/components/blade/BladeThread";
 import { preloadedHeadScript } from "@/lib/preloader";
 import { siteUrl } from "@/lib/siteUrl";
 import { Providers } from "./providers";
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             {children}
           </main>
           <Footer />
+          <BladeThread />
           <CustomCursor />
           <ScrollReveal />
         </Providers>

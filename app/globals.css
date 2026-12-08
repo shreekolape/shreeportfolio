@@ -94,6 +94,8 @@
 @media (width >= 64rem) {
   :root {
     --cols: 12;
+    /* Room on the left for the blade thread (fixed at 20px), clear of every column. */
+    --pad: 56px;
   }
 }
 
@@ -467,6 +469,105 @@ a:focus-visible > .star {
   }
 }
 
+/* The blade thread (desktop): a 1px track down the left edge, a 2px chrome fill that
+   draws with scroll progress, a star at its tip and, on the home page, a tick where
+   each section starts. Clear of the header capsule and of the content (--pad is 56px). */
+.thread {
+  position: fixed;
+  top: 96px;
+  bottom: 32px;
+  left: 20px;
+  z-index: 45;
+  width: 1px;
+  pointer-events: none;
+}
+.thread-track {
+  position: absolute;
+  inset: 0;
+  background: var(--line-strong);
+  transition: background-color 0.3s;
+}
+.thread[data-on-ink] .thread-track {
+  background: var(--line-inv);
+}
+.thread-fill {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 2px;
+  height: 100%;
+  background: var(--chrome);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+.thread-star {
+  position: absolute;
+  top: 0;
+  left: 0.5px;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -6px);
+}
+.thread-star .star {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+.thread-tick {
+  position: absolute;
+  left: 0;
+  translate: 0 -50%;
+}
+/* A 24×24 hit area centred on the track. */
+.thread-tick button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 4px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.thread-mark {
+  width: 8px;
+  height: 1px;
+  margin-left: 12px;
+  background: var(--muted);
+  transition: background-color 0.3s;
+}
+.thread[data-on-ink] .thread-mark {
+  background: var(--muted-inv);
+}
+.thread-tick[data-passed] .thread-mark {
+  height: 2px;
+  background: var(--verm);
+}
+.thread-name {
+  position: absolute;
+  left: 28px;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+  translate: -4px 0;
+  transition:
+    opacity 0.2s,
+    translate 0.3s var(--ease-out);
+  pointer-events: none;
+}
+.thread[data-on-ink] .thread-name {
+  background: var(--ink);
+  color: var(--text-inv);
+}
+.thread-tick button:is(:hover, :focus-visible) .thread-name {
+  opacity: 1;
+  translate: 0 0;
+}
+
 /* Image cut: a straight wipe from the left with a chrome line riding the edge.
    (In a layer, so a caller's position utility, like "absolute inset-0", wins.) */
 @layer components {
@@ -605,6 +706,7 @@ a:focus-visible > .star {
   min-height: 2.5rem;
   padding-inline: 1rem;
   font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 /* Desktop, state A: transparent, on the page. */

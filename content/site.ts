@@ -91,6 +91,13 @@ export const site = {
     backToTop: "Back to top ↑",
   },
 
+  /** The blade thread down the left edge (desktop): its ticks on the home page. */
+  thread: {
+    label: "Sections",
+    goTo: "Go to {name}",
+    names: { hero: "Top", work: "Work", lab: "Lab", services: "Services", footer: "Contact" },
+  },
+
   /** First visit per session, desktop only. */
   preloader: {
     line: "Loading pixels. Please don't refresh, they're shy.",
