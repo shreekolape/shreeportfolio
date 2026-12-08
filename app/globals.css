@@ -3420,6 +3420,26 @@ div.brief-row {
   border-top: 1px solid var(--line);
   color: var(--muted);
 }
+/* "PUNE 14:20 IST · [Open for new projects] · Replies within a day". The time is
+   mono with tabular figures, so "--:--" and the live time take the same width. */
+.footer-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+.footer-time {
+  color: var(--text);
+}
+.footer-pill {
+  color: var(--text);
+}
+/* Phones: the three parts stack, so the separators would only dangle. */
+@media (width < 40rem) {
+  .footer-status-line > [aria-hidden="true"] {
+    display: none;
+  }
+}
 .footer-top {
   margin-left: auto;
   min-height: 2.75rem;

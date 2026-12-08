@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
+import { usePuneClock } from "@/hooks/usePuneClock";
 import { BladeEdge } from "@/components/blade/BladeEdge";
 import { EmberGlow } from "@/components/blade/EmberGlow";
 import { TextRise } from "@/components/type/TextRise";
@@ -11,10 +12,6 @@ import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Wordmark } from "./Wordmark";
-
-/** Build date, set in next.config.ts. */
-const REV = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
-const YEAR = REV.slice(0, 4) || String(new Date().getFullYear());
 
 /**
  * Shared footer, on every page: an ink band under a blade edge, laid out like
@@ -54,9 +51,7 @@ export function Footer() {
         <Wordmark tone={paper ? "paper" : "ink"} />
 
         <div className="footer-base t-mono">
-          <p>
-            © {YEAR} · {footer.base.place}
-          </p>
+          <FooterStatus />
           <button type="button" onClick={toTop} className="footer-top t-mono">
             {footer.backToTop}
           </button>
@@ -105,5 +100,32 @@ function ContactTable() {
         </div>
       </dl>
     </div>
+  );
+}
+
+/**
+ * The base row's status line: "PUNE 14:20 IST · Open for new projects ·
+ * Replies within a day". The time is live in Pune (client-only, with its
+ * width reserved, so the server HTML never holds a stale time and nothing
+ * shifts when it appears). The availability pill follows site.availability.
+ */
+function FooterStatus() {
+  const { base } = site.footer;
+  const { status, bookedUntil } = site.availability;
+  const time = usePuneClock();
+  const booked = status === "booked";
+  return (
+    <p className="footer-status-line">
+      <span suppressHydrationWarning>
+        {base.place} <time className="footer-time">{time ?? "--:--"}</time> {base.zone}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span className="chip footer-pill">
+        <span aria-hidden="true" className={`chip-dot ${booked ? "chip-dot-off" : ""}`} />
+        {booked ? base.booked.replace("{date}", bookedUntil ?? "") : base.open}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>{base.replies}</span>
+    </p>
   );
 }

@@ -4,12 +4,21 @@
 
 export type NavItem = { label: string; href: string };
 export type SocialLink = { label: string; href: string };
+/** "open", or "booked" until a month: drives the footer's status pill. */
+export type Availability = { status: "open" | "booked"; bookedUntil?: string };
 
 export const site = {
   name: "Shree Kolape",
   shortName: "Shree",
   pitch:
     "Web developer building websites and web apps for real businesses, and keeping them running after launch.",
+
+  /**
+   * Availability, in one place. "open": the footer pill reads "Open for new
+   * projects" (vermilion dot). "booked": it reads "Booked until {bookedUntil}"
+   * (muted dot), e.g. { status: "booked", bookedUntil: "Jan 2027" }.
+   */
+  availability: { status: "open" } as Availability,
 
   /** The name in the header links home; the nav is the numbered sequence after it. */
   home: { label: "Home", href: "/" } satisfies NavItem,
@@ -86,8 +95,14 @@ export const site = {
       localTimePlace: "Pune",
       elsewhere: "Elsewhere",
     },
-    /** Base row: "© 2026 · Pune, IN". */
-    base: { place: "Pune, IN" },
+    /** Base row: "PUNE 14:20 IST · Open for new projects · Replies within a day" (time live, in Pune). */
+    base: {
+      place: "Pune",
+      zone: "IST",
+      open: "Open for new projects",
+      booked: "Booked until {date}",
+      replies: "Replies within a day",
+    },
     backToTop: "Back to top ↑",
   },
 
