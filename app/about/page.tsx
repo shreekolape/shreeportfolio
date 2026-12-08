@@ -11,6 +11,7 @@ import { Legend } from "@/components/about/Legend";
 import { OffClock } from "@/components/about/OffClock";
 import { SignOff } from "@/components/about/SignOff";
 import { SitePhoto } from "@/components/about/SitePhoto";
+import { EmberGlow } from "@/components/blade/EmberGlow";
 import { SectionRule } from "@/components/grid/SectionRule";
 import { LocationPill } from "@/components/layout/LocationPill";
 import { TextRise } from "@/components/type/TextRise";
@@ -30,11 +31,14 @@ export default function AboutPage() {
 
   return (
     <div data-page-theme="ink">
-      <div className="page-top wrap pb-24 sm:pb-32">
-        <PageTitle title={heading} tone="ink">
-          <LocationPill />
-        </PageTitle>
-        <p className="about-line mt-16 sm:mt-24">{line}</p>
+      <div className="relative">
+        <EmberGlow className="ember-page" />
+        <div className="page-top wrap relative pb-24 sm:pb-32">
+          <PageTitle title={heading} tone="ink">
+            <LocationPill />
+          </PageTitle>
+          <p className="about-line mt-16 sm:mt-24">{line}</p>
+        </div>
       </div>
 
       {/* Clipped sideways: the taped photo is rotated past the margins. */}

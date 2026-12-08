@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
 import { BladeEdge } from "@/components/blade/BladeEdge";
+import { EmberGlow } from "@/components/blade/EmberGlow";
 import { TextRise } from "@/components/type/TextRise";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaLink } from "@/components/ui/CtaLink";
@@ -36,6 +37,7 @@ export function Footer() {
   return (
     <footer data-band={paper ? "paper" : "ink"} className="site-footer band-guides">
       <BladeEdge />
+      {!paper && <EmberGlow />}
       <div className="wrap footer-bands">
         <section aria-labelledby="footer-cta-heading" className="sheet items-start gap-y-14">
           <div className="col-span-full lg:col-span-7">

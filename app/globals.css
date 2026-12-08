@@ -427,6 +427,46 @@ a:focus-visible > .star {
   }
 }
 
+/* The ember: warm light rising from the top of an ink band (the Lab, the footer, the
+   top of About). The only gradient besides the wordmarks: stacked radial layers with
+   many stops (no blur, no noise), brightest just under the blade edge and gone by the
+   middle of the band. It sits under the content and the edge, and never takes a click. */
+.ember-clip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* At the top of a page (About) the glow starts under the header, so the nav keeps plain ink behind it. */
+.ember-clip.ember-page {
+  top: var(--header-h);
+  /* No blade edge here: the light fades in instead of starting on a hard line. */
+  -webkit-mask-image: linear-gradient(transparent, #000 4rem);
+  mask-image: linear-gradient(transparent, #000 4rem);
+}
+.ember {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 45vh;
+  margin-left: -50vw;
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(ellipse 30% 34% at 50% 0%, rgb(224 64 28 / 0.55) 0%, rgb(230 76 39 / 0.455) 10%, rgb(236 87 51 / 0.368) 20%, rgb(243 99 62 / 0.289) 30%, rgb(249 110 74 / 0.219) 40%, rgb(255 122 85 / 0.158) 50%, rgb(255 122 85 / 0.106) 60%, rgb(255 122 85 / 0.063) 70%, rgb(255 122 85 / 0.03) 80%, rgb(255 122 85 / 0.009) 90%, rgb(255 122 85 / 0) 100%),
+    radial-gradient(ellipse 46% 70% at 50% 0%, rgb(240 95 60 / 0.22) 0%, rgb(243 100 65 / 0.174) 10%, rgb(246 106 70 / 0.135) 20%, rgb(249 111 75 / 0.1) 30%, rgb(252 117 80 / 0.072) 40%, rgb(255 122 85 / 0.048) 50%, rgb(255 122 85 / 0.029) 60%, rgb(255 122 85 / 0.016) 70%, rgb(255 122 85 / 0.006) 80%, rgb(255 122 85 / 0.001) 90%, rgb(255 122 85 / 0) 100%),
+    radial-gradient(ellipse 50% 100% at 50% 0%, rgb(255 122 85 / 0.08) 0%, rgb(247 108 71 / 0.065) 12%, rgb(240 93 56 / 0.05) 25%, rgb(232 78 42 / 0.038) 38%, rgb(224 64 28 / 0.026) 50%, rgb(224 64 28 / 0.017) 62%, rgb(224 64 28 / 0.009) 75%, rgb(224 64 28 / 0.003) 88%, rgb(224 64 28 / 0) 100%);
+}
+@media (width >= 64rem) {
+  .ember {
+    width: 120vw;
+    height: 70vh;
+    margin-left: -60vw;
+  }
+}
+
 /* Image cut: a straight wipe from the left with a chrome line riding the edge.
    (In a layer, so a caller's position utility, like "absolute inset-0", wins.) */
 @layer components {
@@ -3122,9 +3162,14 @@ div.brief-row {
   isolation: isolate;
 }
 .footer-bands {
+  position: relative;
   display: grid;
   gap: var(--rhythm);
   padding-block: var(--rhythm) calc(1.25rem + env(safe-area-inset-bottom));
+}
+/* Under the ember the text starts lower, clear of the glow's hot core (AA). */
+.site-footer[data-band="ink"] .footer-bands {
+  padding-top: clamp(7.5rem, 11vw, 10rem);
 }
 .footer-heading {
   margin-bottom: 0;

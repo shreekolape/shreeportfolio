@@ -8,6 +8,7 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { SectionHead } from "@/components/type/SectionHead";
 import { Chip } from "@/components/ui/Chip";
 import { BladeEdge } from "@/components/blade/BladeEdge";
+import { EmberGlow } from "@/components/blade/EmberGlow";
 import { CutReveal } from "@/components/blade/CutReveal";
 import { LoopVideo } from "@/components/ui/LoopVideo";
 
@@ -21,6 +22,7 @@ export function Lab() {
   return (
     <section aria-labelledby="lab-heading" data-band="ink" className="lab band-guides relative" style={style}>
       <BladeEdge />
+      <EmberGlow />
       <div className="wrap section-y relative">
         <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} intro={lab.intro} />
         <ul className="sheet mt-14 gap-y-4" onPointerLeave={() => flood(null)}>
