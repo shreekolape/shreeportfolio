@@ -52,6 +52,8 @@ const stack = ["React", "TypeScript", "Three.js", "GSAP", "Tailwind CSS"] as con
 export const lab = {
   /** Home section head: "02 / The Lab", the line as its heading, the count at the right. */
   label: "The Lab",
+  /** The giant title across the home section (its <h2>); the label row lists the demos. */
+  title: "Lab",
   countWord: "demos",
   heading: "The Lab",
   line: "Concept sites I design and build to show what's *possible* for different industries.",

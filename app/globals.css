@@ -962,10 +962,11 @@ html[data-pt-hold] :is(main, footer) {
 .hero {
   overflow-x: clip;
 }
-/* The word is fitted to the content width (SHREE is 4.073em wide in Unbounded 800 at
-   -0.04em), so the stage is a size container and nothing is measured in script. */
+/* The word's ink is fitted to the content width (SHREE's ink is 4.03em wide in
+   Unbounded 800 at -0.04em, starting 0.04em in: see giantFit), so the stage is a
+   size container and nothing is measured in script. */
 .hero-stage {
-  --hero-em: 4.08;
+  --hero-em: 4.036;
   position: relative;
   container-type: inline-size;
 }
@@ -982,6 +983,9 @@ html[data-pt-hold] :is(main, footer) {
 }
 .hero-name .line-mask {
   display: block;
+}
+.hero-name [data-line] {
+  margin-left: -0.04em;
 }
 /* Phones and tablets: the Slab sits under the word, its top edge over the letters' feet. */
 .slab-box {
@@ -3039,6 +3043,75 @@ div.brief-row {
 /* The plain line under a section's heading. */
 .section-head-intro {
   max-width: 46ch;
+  font-size: var(--t-lead);
+  line-height: var(--t-lead-lh);
+  color: var(--text-2);
+}
+
+/* Giant section titles (home: WORK, LAB, SERVICES): the word's ink runs edge to
+   edge across the content width. --giant-em is its measured ink width and
+   --giant-lead the space before the first letter (see giantFit), so the size
+   comes from the container alone and is right from the first paint. */
+.giant-title {
+  font-family: var(--font-display);
+  font-size: calc(100cqw / var(--giant-em));
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.giant-word {
+  display: inline-block;
+  margin-left: calc(-1em * var(--giant-lead));
+  /* The fill is clipped to this box, and the tight tracking lets the last letter's
+     ink run past its advance: give the box room on the right without moving anything. */
+  padding-right: 0.1em;
+  margin-right: -0.1em;
+}
+/* The label row: names spread across the grid; on phones they wrap, left-aligned. */
+.giant-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  color: var(--muted);
+}
+@media (width >= 64rem) {
+  .giant-labels {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .giant-labels > :last-child {
+    margin-right: calc(-1 * var(--t-mono-tr));
+  }
+}
+.giant-label-link,
+.giant-label-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+.giant-label-link {
+  transition: color 0.2s;
+}
+.giant-label-link:is(:hover, :focus-visible) {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.giant-sub {
+  max-width: 28ch;
+  margin-top: clamp(2.75rem, 6vw, 4.5rem);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.giant-intro {
+  max-width: 46ch;
+  margin-top: 0.75rem;
   font-size: var(--t-lead);
   line-height: var(--t-lead-lh);
   color: var(--text-2);

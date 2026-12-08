@@ -3,9 +3,8 @@
 import { lab } from "@/content/lab";
 import { site } from "@/content/site";
 import { useFlood } from "@/hooks/useFlood";
-import { countLabel } from "@/lib/countLabel";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { SectionHead } from "@/components/type/SectionHead";
+import { GiantHead } from "@/components/type/GiantHead";
 import { Chip } from "@/components/ui/Chip";
 import { BladeEdge } from "@/components/blade/BladeEdge";
 import { EmberGlow } from "@/components/blade/EmberGlow";
@@ -24,7 +23,15 @@ export function Lab() {
       <BladeEdge />
       <EmberGlow />
       <div className="wrap section-y relative">
-        <SectionHead id="lab-heading" index="02" label={lab.label} title={lab.line} count={countLabel(lab.demos.length, lab.countWord)} intro={lab.intro} />
+        <GiantHead
+          id="lab-heading"
+          title={lab.title}
+          tone="ink"
+          labels={lab.demos.map((d) => ({ label: d.name, href: `/lab/${d.slug}` }))}
+          sub={lab.line}
+          intro={lab.intro}
+          emerge
+        />
         <ul className="sheet mt-14 gap-y-4" onPointerLeave={() => flood(null)}>
           {lab.demos.map((demo) => (
             <li

@@ -69,3 +69,28 @@ export function fitEm(text: string): number {
   }
   return +(em * SAFETY).toFixed(3);
 }
+
+/**
+ * Giant section titles (Unbounded 800, uppercase, -0.04em tracking): each
+ * word's ink width, the empty space before its first letter, and its advance
+ * (the layout box), in em, measured from the rendered font. CSS sizes the
+ * word from its container (100cqw / ink) and pulls the lead out, so the ink
+ * runs exactly edge to edge from the first paint. useGiantFit checks the
+ * advance in the browser and corrects only if the font renders differently.
+ */
+const GIANT: Record<string, { ink: number; lead: number; adv: number }> = {
+  WORK: { ink: 3.9425, lead: 0.01, adv: 3.906 },
+  LAB: { ink: 2.47, lead: 0.065, adv: 2.524 },
+  SERVICES: { ink: 6.0425, lead: 0.035, adv: 6.0692 },
+  "KIND WORDS": { ink: 7.9025, lead: 0.065, adv: 7.9604 },
+  SHREE: { ink: 4.03, lead: 0.04, adv: 4.073 },
+};
+
+export function giantFit(text: string): { ink: number; lead: number; adv: number } {
+  const known = GIANT[text.toUpperCase()];
+  // Measured ink is exact: a hair of room (0.15%) is enough.
+  if (known) return { ...known, ink: +(known.ink * 1.0015).toFixed(4) };
+  // Unknown word: the -0.02em estimate, less the extra tracking.
+  const adv = +(fitEm(text) - 0.02 * text.length).toFixed(4);
+  return { ink: adv, lead: leftBearing(text), adv };
+}

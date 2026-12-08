@@ -98,7 +98,8 @@ export const home = {
   },
 
   selectedWork: {
-    /** Section head: "01 / Work", then the heading; the count ("04 projects") sits at the right. */
+    /** The giant title across the section (its <h2>); the label row under it lists the featured projects. */
+    title: "Work",
     label: "Work",
     countWord: "projects",
     heading: "Client projects I've *worked* on",
@@ -111,7 +112,10 @@ export const home = {
   },
 
   whatIDo: {
-    /** Section head: "03 / Services"; the count ("10 types") comes from the rows. */
+    /** The giant title across the section (its <h2>); the label row lists the first four services, then "+N more". */
+    title: "Services",
+    /** `{n}`: how many more services there are. */
+    more: "+{n} more",
     label: "Services",
     countWord: "types",
     /** `*word*` = accent word. */
