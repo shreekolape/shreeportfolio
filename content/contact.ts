@@ -5,28 +5,74 @@ export const contact = {
   subline: "I'm available for freelance projects: websites, web apps and e-commerce stores.",
 
   form: {
+    /** In the order they appear. Limits live in lib/contact-schema.ts. */
     fields: {
-      name: { label: "Name", required: "Please enter your name." },
+      name: {
+        label: "Name",
+        required: "Please enter your name.",
+        tooShort: "Please enter at least 2 characters.",
+        tooLong: "Please keep your name under 80 characters.",
+      },
       email: {
         label: "Email",
         required: "Please enter your email.",
         invalid: "Please enter a valid email address.",
       },
-      projectType: {
-        label: "Project type",
-        options: ["Website", "Web App", "E-commerce", "Something else"],
-        required: "Please choose a project type.",
+      phone: {
+        label: "Phone",
+        required: "Please enter your phone number.",
+        invalid: "Please enter a valid phone number.",
       },
-      timeline: { label: "Timeline", optional: "Optional", invalid: "Please choose one of the timelines, or leave it empty.", options: ["ASAP", "1–2 months", "Flexible"] },
-      message: { label: "Message", required: "Please add a short message." },
+      business: {
+        label: "Business / brand",
+        optional: "Optional",
+        tooLong: "Please keep this under 120 characters.",
+      },
+      website: {
+        label: "Website",
+        optional: "Optional",
+        placeholder: "yourbrand.com",
+        invalid: "Please enter a valid web address, or leave it empty.",
+      },
+      projectType: {
+        label: "What do you need?",
+        options: [
+          { value: "website", label: "Website" },
+          { value: "ecommerce", label: "E-commerce" },
+          { value: "web_app", label: "Web app" },
+          { value: "redesign", label: "Redesign" },
+          { value: "other", label: "Other" },
+        ],
+        required: "Please choose one.",
+      },
+      brief: {
+        label: "Your brief",
+        placeholder: "What are you building, and who is it for? Add any links or deadlines.",
+        required: "Please tell me a little about the project.",
+        tooShort: "A few more words, please (at least 20 characters).",
+        tooLong: "Please keep the brief under 3000 characters.",
+        /** The quiet counter under the field: "{count} / {max}". */
+        counter: "{count} / {max}",
+      },
     },
+    /** Shown on the hidden honeypot field to anything that reads it. */
+    honeypot: "Leave this empty",
     submit: "Send brief",
     sending: "Sending…",
-    success: "Thanks, your message is on its way.",
-    /** Added after the success line. */
-    received: "Brief received. Your job number is {job}.",
+
+    /** Replaces the form once Kassly has the brief. `*word*` = accent word. */
+    success: {
+      heading: "Brief *received*.",
+      line: "Thanks — I'll get back to you as early as possible. A copy of your brief is on its way to your inbox.",
+    },
+    /** Inline, above the button. The fallbacks follow every message. */
+    error: "Something went wrong sending that. Your brief is still here: try again, or reach me directly.",
+    rateLimited: "That's a lot of messages in a short while. Please try again later, or message me on WhatsApp.",
+    verificationFailed: "Verification failed — please try again.",
+    invalid: "Please check the highlighted fields.",
+    fallback: { whatsapp: "WhatsApp", email: "Email" },
+
     sheet: { title: "Work order", job: "Job No.", date: "Date", received: "Received" },
-    error: "Something went wrong sending that. Please email me instead.",
   },
 
   details: "Contact details",

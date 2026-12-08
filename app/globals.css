@@ -2667,6 +2667,53 @@ div.brief-row {
   outline: 2px solid var(--verm);
   outline-offset: 3px;
 }
+.chip-radio[data-disabled] {
+  cursor: default;
+}
+/* Two short fields side by side from 768px. */
+@media (width >= 48rem) {
+  .brief-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+}
+.brief-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.brief-input:read-only {
+  cursor: default;
+}
+/* The quiet character count under the brief. */
+.brief-count {
+  margin-top: 0.5rem;
+  text-align: right;
+  color: var(--muted);
+}
+.brief-count[data-over] {
+  color: var(--verm-text);
+}
+/* Honeypot: off screen rather than display:none, which some bots detect. */
+.brief-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* Turnstile is invisible unless it needs a click; then it takes its own room. */
+.brief-turnstile:not(:empty) {
+  margin-top: 1.5rem;
+}
+.brief-alert {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.brief-done {
+  min-height: 16rem;
+}
 .job-sheet {
   position: relative;
   padding: 1.5rem;

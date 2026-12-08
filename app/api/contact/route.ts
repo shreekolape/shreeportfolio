@@ -1,99 +1,133 @@
-import { toContactPayload, validateContact } from "@/lib/contactSchema";
+import { createHash } from "node:crypto";
+import { contactRequestSchema, FIELD_ORDER, fieldErrorsOf, MIN_FILL_MS, type ContactField } from "@/lib/contact-schema";
 
 /**
- * Contact form endpoint: validates the enquiry and emails it via Resend.
- * Setup (local and Vercel): see CONTACT_SETUP.md. Env vars, never hard-coded:
- *   RESEND_API_KEY      Resend API key
- *   CONTACT_TO_EMAIL    where enquiries are delivered
- *   CONTACT_FROM_EMAIL  sender (defaults to Resend's shared test sender, which
- *                       only delivers to the Resend account's own address)
- * Any failure returns a non-2xx status, so the form shows its fallback
- * message ("please email me instead"); the page itself never breaks.
+ * The contact form's endpoint. Every brief goes to Kassly, Shree's dashboard,
+ * which saves the lead and sends the visitor their copy: this route sends no
+ * email and stores nothing. Setup: CONTACT_SETUP.md. Order of checks:
+ *   1. the shared schema (400 with field errors)
+ *   2. honeypot or a sub-3-second submit: a fake success, nothing forwarded
+ *   3. Cloudflare Turnstile (400 verification_failed)
+ *   4. the visitor's IP, only ever as a salted SHA-256 hash
+ *   5. forward to Kassly (8 s timeout) and map its answer
+ * Missing configuration answers 503, so the form offers WhatsApp and email.
+ * Nothing secret or internal (keys, Kassly's URL, error details) reaches the browser.
  */
 
-const DEFAULT_FROM = "Portfolio <onboarding@resend.dev>";
+// Runs on Node.js, the default: `export const runtime` isn't allowed with cacheComponents,
+// and node:crypto above would fail on the edge anyway. POST handlers are never cached,
+// and every answer also carries Cache-Control: no-store.
 
-// Best-effort rate limit: 5 enquiries per 10 minutes per IP. In-memory, so
-// it applies per server instance (enough to stop casual spam on a portfolio).
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TIMEOUT_MS = 8000;
+const dev = process.env.NODE_ENV !== "production";
 
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear(); // keep memory bounded
-  return recent.length > MAX_PER_WINDOW;
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+function config() {
+  const env = {
+    inboundUrl: process.env.KASSLY_INBOUND_URL,
+    inboundSecret: process.env.KASSLY_INBOUND_SECRET,
+    siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    turnstileSecret: process.env.TURNSTILE_SECRET_KEY,
+    salt: process.env.IP_HASH_SALT,
+  };
+  const missing = Object.entries(env)
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+  return { env: env as Record<keyof typeof env, string>, missing };
+}
+
+function visitorIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip")?.trim() || "";
+}
+
+/** true: passed; false: Cloudflare said no; null: Cloudflare couldn't be asked. */
+async function turnstileOk(token: string, secret: string, ip: string): Promise<boolean | null> {
+  if (!token) return false;
+  const form = new URLSearchParams({ secret, response: token });
+  if (ip) form.set("remoteip", ip);
+  try {
+    const res = await fetch(SITEVERIFY, { method: "POST", body: form, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { success?: boolean };
+    return data.success === true;
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (rateLimited(ip)) {
-    return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
-  }
-
+  // 1. The shared schema.
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    return json({ error: "invalid" }, 400);
+  }
+  const parsed = contactRequestSchema.safeParse(body);
+  if (!parsed.success) return json({ error: "invalid", fieldErrors: fieldErrorsOf(parsed.error) }, 400);
+  const { company_url, elapsedMs, turnstileToken, ...brief } = parsed.data;
+
+  // 2. Bots get a fake success and nothing is forwarded.
+  if (company_url.trim() || elapsedMs < MIN_FILL_MS) {
+    if (dev) console.info(`[contact] Dropped as spam (${company_url.trim() ? "honeypot filled" : `sent after ${elapsedMs}ms`}).`);
+    return json({ ok: true });
   }
 
-  // Honeypot: real users never fill the hidden "website" field.
-  if ((body as Record<string, unknown>)?.website) {
-    return Response.json({ ok: true });
+  const { env, missing } = config();
+  if (missing.length) {
+    console.error(`[contact] Not configured, missing: ${missing.join(", ")}. See CONTACT_SETUP.md.`);
+    return json({ error: "unavailable" }, 503);
   }
 
-  const payload = toContactPayload(body);
-  const errors = validateContact(payload);
-  if (Object.keys(errors).length > 0) {
-    return Response.json({ ok: false, error: "validation", errors }, { status: 422 });
+  // 3. Turnstile.
+  const ip = visitorIp(request);
+  const verified = await turnstileOk(turnstileToken, env.turnstileSecret, ip);
+  if (verified === null) {
+    console.error("[contact] Turnstile siteverify could not be reached.");
+    return json({ error: "unavailable" }, 502);
   }
+  if (!verified) return json({ error: "verification_failed" }, 400);
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
-  if (!apiKey || !to) {
-    console.error(
-      `[contact] Not sent: ${!apiKey ? "RESEND_API_KEY" : "CONTACT_TO_EMAIL"} is not set. See CONTACT_SETUP.md.`,
-    );
-    return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
-  }
+  // 4. The IP itself is never forwarded or kept.
+  const ipHash = createHash("sha256").update(env.salt + ip).digest("hex");
 
-  // Strip line breaks so a name can't alter the subject line.
-  const name = payload.name.replace(/[\r\n]+/g, " ");
-  const text = [
-    `Name: ${name}`,
-    `Email: ${payload.email}`,
-    `Project type: ${payload.projectType}`,
-    `Timeline: ${payload.timeline || "Not given"}`,
-    `Job number: ${payload.jobNumber || "Not given"}`,
-    "",
-    payload.message,
-  ].join("\n");
-
+  // 5. Kassly.
+  let res: Response;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    res = await fetch(env.inboundUrl, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: payload.email,
-        subject: `New project enquiry from ${name}${payload.jobNumber ? ` · ${payload.jobNumber}` : ""}`,
-        text,
-      }),
+      headers: { Authorization: `Bearer ${env.inboundSecret}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ ...brief, ipHash }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
     });
-    if (!res.ok) {
-      console.error(`[contact] Resend rejected the message: ${res.status} ${await res.text()}`);
-      return Response.json({ ok: false, error: "send_failed" }, { status: 502 });
-    }
   } catch (error) {
-    console.error("[contact] Could not reach Resend:", error);
-    return Response.json({ ok: false, error: "send_failed" }, { status: 502 });
+    console.error(`[contact] Kassly unreachable: ${error instanceof Error ? error.name : "unknown error"}.`);
+    return json({ error: "unavailable" }, 502);
   }
 
-  return Response.json({ ok: true });
+  if (res.status === 201) return json({ ok: true });
+  if (res.status === 429) return json({ error: "rate_limited" }, 429);
+  if (res.status === 400) {
+    const data = (await res.json().catch(() => ({}))) as { fieldErrors?: unknown; errors?: unknown };
+    return json({ error: "invalid", fieldErrors: pickFieldErrors(data.fieldErrors ?? data.errors) }, 400);
+  }
+  console.error(`[contact] Kassly answered ${res.status}.`);
+  return json({ error: "unavailable" }, 502);
+}
+
+/** Kassly's field errors, kept to the form's own fields and plain strings. */
+function pickFieldErrors(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!FIELD_ORDER.includes(key as ContactField)) continue;
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string" && first) out[key] = first.slice(0, 200);
+  }
+  return out;
 }

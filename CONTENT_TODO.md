@@ -19,11 +19,11 @@ When you send the link:
    (same rules as the other projects: never log in, no admin/account pages or personal data).
 3. Point `cover` and `previewMedia` at `cover.webp`, and fill `gallery` with a short caption each.
 
-## 2. Resend setup (contact form)
+## 2. Contact form → Kassly
 
-The sending code is done. Follow `CONTACT_SETUP.md` to create a Resend API key and set
-`RESEND_API_KEY` and `CONTACT_TO_EMAIL` locally (`.env.local`) and on Vercel. Until then the
-form shows its fallback message and asks people to email instead.
+The form and its API route are done. Follow `CONTACT_SETUP.md` to set the Kassly and
+Turnstile variables (and `IP_HASH_SALT`) locally (`.env.local`) and on Vercel. Until then
+the form shows its fallback message with WhatsApp and email links.
 
 ## 3. Custom domain
 

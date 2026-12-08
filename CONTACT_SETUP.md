@@ -1,79 +1,67 @@
-# Contact form setup (Resend)
+# Contact form setup (Kassly + Turnstile)
 
-The contact form sends each enquiry to your inbox through [Resend](https://resend.com).
-The code is already in place (`app/api/contact/route.ts`); it only needs an API key and
-your email address. Until those are set, the form shows its fallback message
-("Something went wrong sending that. Please email me instead.") and never breaks the page.
+Every brief from `/contact` goes to **Kassly**, which saves the lead and sends the visitor
+their copy. The portfolio itself sends no email and stores nothing
+(`app/api/contact/route.ts` only validates, checks for spam and forwards).
 
-Each email arrives with:
+Until all five variables below are set, the form answers with its fallback: an error
+message with a WhatsApp link and an email link. The page never breaks.
 
-- **Subject:** `New project enquiry from {name}`
-- **Reply-to:** the visitor's email, so you can just hit Reply
-- **Body:** name, email, project type and message
+## Variables
 
-Spam protection that's already built in: field validation, a hidden honeypot field, and a
-limit of 5 enquiries per 10 minutes per visitor.
+| Name | What it is |
+| --- | --- |
+| `KASSLY_INBOUND_URL` | Kassly's inbound endpoint, e.g. `https://<kassly-domain>/api/inbound` |
+| `KASSLY_INBOUND_SECRET` | The shared secret; must match the value set in Kassly. Sent as `Authorization: Bearer …` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public, used in the browser) |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret key (server only) |
+| `IP_HASH_SALT` | Random salt for hashing visitor IPs: `openssl rand -hex 32` |
 
----
+Set them in `.env.local` for local development, and in Vercel → Project → Settings →
+Environment Variables for production. Redeploy after changing them on Vercel
+(`NEXT_PUBLIC_TURNSTILE_SITE_KEY` is built into the page, so it needs a fresh build).
 
-## 1. Create a Resend account and API key
+## 1. Turnstile
 
-1. Sign up at https://resend.com, using the email address you want enquiries sent to.
-2. Go to **API Keys** → **Create API Key**.
-3. Name it (e.g. `portfolio`), set permission to **Sending access**, and create it.
-4. Copy the key (it starts with `re_`). Resend shows it only once.
+1. Cloudflare dashboard → Turnstile → Add widget.
+2. Hostnames: your production domain (and the `*.vercel.app` domain if you use it). Add
+   `localhost` only if you want to test with the real keys locally.
+3. Widget mode: **Managed** (or Invisible). The form renders it with
+   `appearance: "interaction-only"`, so it stays hidden unless Cloudflare needs a click.
+4. Copy the site key and the secret key into the two variables above.
 
-## 2. Run it locally
+For local development, Cloudflare publishes always-pass test keys: see the "Testing" page
+of the Turnstile docs (a test site key that always passes, and a test secret key that
+always passes).
 
-1. In the project folder, copy `.env.example` to `.env.local`.
-2. Fill in:
+## 2. Kassly
 
-   ```
-   RESEND_API_KEY=re_your_key_here
-   CONTACT_TO_EMAIL=the-email-you-signed-up-to-resend-with@example.com
-   ```
+1. In Kassly, set the inbound secret, then put the same value in `KASSLY_INBOUND_SECRET`.
+2. Put Kassly's inbound URL in `KASSLY_INBOUND_URL`.
 
-   Leave `CONTACT_FROM_EMAIL` empty for now (see "About the sender" below).
-3. Restart the dev server (`npm run dev`) so it picks up the new variables.
-4. Open http://localhost:3000/contact, send a test message, and check your inbox
-   (and spam folder the first time).
+What the portfolio sends (JSON, `POST`):
 
-`.env.local` is ignored by Git, so your key is never committed.
+```json
+{ "name": "", "email": "", "phone": "", "business": "", "website": "https://…",
+  "projectType": "website | ecommerce | web_app | redesign | other", "brief": "", "ipHash": "…" }
+```
 
-## 3. Set it up on Vercel
+`website` is normalised to start with `https://` (or is empty). `ipHash` is
+`sha256(IP_HASH_SALT + ip)` in hex; the raw IP is never sent or kept.
 
-1. Open your project on Vercel → **Settings** → **Environment Variables**.
-2. Add each variable for the **Production** environment (and **Preview** too if you
-   want the form to work on preview deployments):
+How Kassly's answers reach the visitor:
 
-   | Name               | Value                                      |
-   | ------------------ | ------------------------------------------ |
-   | `RESEND_API_KEY`   | your `re_…` key                            |
-   | `CONTACT_TO_EMAIL` | your Resend account's email address        |
-   | `CONTACT_FROM_EMAIL` | *(optional; see below)*                  |
+| Kassly | Visitor sees |
+| --- | --- |
+| `201` | Success ("Brief received.") |
+| `400` with field errors | The errors on the matching fields |
+| `429` | "Try again later, or message me on WhatsApp" |
+| anything else, or no answer in 8 s | The error message with WhatsApp and email links |
 
-3. Redeploy (Deployments → the latest one → **Redeploy**). Environment variables only
-   apply to new deployments.
-4. Send a test message from the live Contact page.
+## Spam protection (already built in)
 
-## About the sender (`CONTACT_FROM_EMAIL`)
-
-- **Without a custom domain** (the default): leave `CONTACT_FROM_EMAIL` unset. Emails are sent
-  from `Portfolio <onboarding@resend.dev>`. Resend only allows this shared sender to deliver to
-  **your own Resend account's email**, so `CONTACT_TO_EMAIL` must be that address.
-- **With your own domain:** in Resend, go to **Domains** → **Add Domain**, add the DNS records it
-  shows at your domain registrar, and wait for it to verify. Then set, for example,
-  `CONTACT_FROM_EMAIL=Portfolio <hello@yourdomain.com>`. You can then deliver to any address.
-
-## Troubleshooting
-
-- **The form says "Something went wrong…"**: check the server logs (locally, the terminal
-  running `npm run dev`; on Vercel, the project's **Logs** tab). Every failure logs a line
-  starting with `[contact]` that says what's wrong:
-  - `RESEND_API_KEY is not set` / `CONTACT_TO_EMAIL is not set`: add the variable, then restart
-    or redeploy.
-  - `Resend rejected the message: 403 …`: usually the default sender sending to an address other
-    than your Resend account's email. Use that email, or verify a domain.
-  - `Resend rejected the message: 401 …`: the API key is wrong or was deleted; create a new one.
-- **Nothing arrives, but no error:** check your spam folder, and Resend's **Emails** page,
-  which lists every message it accepted.
+- Shared validation (`lib/contact-schema.ts`) in the browser and on the server.
+- A hidden honeypot field (`company_url`) and a 3-second minimum on the form. Either one
+  answers with a fake success and forwards nothing (logged in development only).
+- Cloudflare Turnstile, verified on the server for every brief.
+- Rate limiting is Kassly's: its `429` is passed on to the visitor.

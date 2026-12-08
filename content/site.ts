@@ -95,6 +95,8 @@ export const site = {
 
   contact: {
     email: "workwidshree@gmail.com",
+    /** Fallback on the contact form when a brief can't be sent. */
+    whatsapp: "https://wa.me/918805102004",
     socials: [
       { label: "GitHub", href: "https://github.com/shreekolape" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/pranavkolape/" },
