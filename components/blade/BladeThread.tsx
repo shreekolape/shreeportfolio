@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -158,7 +158,7 @@ function Thread() {
           <nav aria-label={site.thread.label}>
             <ul>
               {ticks.map((t) => (
-                <li key={t.key} className="thread-tick" style={{ top: t.y }} data-passed={progress + 0.0005 >= t.at ? "" : undefined}>
+                <li key={t.key} className="thread-tick" style={{ "--tick-y": `${t.y}px` } as CSSProperties} data-passed={progress + 0.0005 >= t.at ? "" : undefined}>
                   <button type="button" aria-label={site.thread.goTo.replace("{name}", t.name)} onClick={() => go(t.key)}>
                     <span aria-hidden="true" className="thread-mark" />
                     <span aria-hidden="true" className="thread-name t-mono">

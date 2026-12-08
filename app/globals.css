@@ -568,10 +568,12 @@ a:focus-visible > .star {
   width: 12px;
   height: 12px;
 }
+/* Placed with translate rather than top, so re-measuring never counts as a layout shift. */
 .thread-tick {
   position: absolute;
+  top: 0;
   left: 0;
-  translate: 0 -50%;
+  translate: 0 calc(var(--tick-y, 0px) - 50%);
 }
 /* A 24×24 hit area centred on the track. */
 .thread-tick button {
