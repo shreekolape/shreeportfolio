@@ -115,7 +115,7 @@ export const site = {
 
   /** First visit per session, desktop only. */
   preloader: {
-    line: "Loading pixels. Please don't refresh, they're shy.",
+    label: "Shree Kolape · Portfolio",
   },
 
 

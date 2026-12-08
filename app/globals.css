@@ -298,11 +298,66 @@ html[data-preloaded] .preloader {
 html.is-preloading {
   overflow: hidden;
 }
-.preloader-edge {
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+/* Two paper halves; the count sits in the bottom one, at the grid's left edge. */
+.pl-half {
   position: absolute;
-  inset: auto 0 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--paper);
+  transition: transform 0.6s var(--ease-blade);
+}
+.pl-top {
+  top: 0;
+}
+.pl-bottom {
+  bottom: 0;
+}
+.preloader[data-split] .pl-top {
+  transform: translateY(-100%);
+}
+.preloader[data-split] .pl-bottom {
+  transform: translateY(100%);
+}
+.pl-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2rem, 6vh, 4.5rem);
+}
+.pl-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.pl-number {
+  font-family: var(--font-mono);
+  font-size: clamp(64px, 9vw, 140px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* The blade cut across the middle, drawn left to right before the halves part. */
+.pl-cut {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 1px);
+  width: 100%;
   height: 2px;
   background: var(--chrome);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: opacity 0.3s ease;
+}
+.preloader[data-split] .pl-cut {
+  opacity: 0;
 }
 
 /* The star mark: turns a quarter on hover of its link. */
