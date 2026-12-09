@@ -42,7 +42,7 @@ export const home = {
       spoken: "I'm your designer, developer, store builder, systems guy, launch partner and on-call fixer.",
     },
     /** Under the role line. */
-    support: "I build websites that bring businesses customers, and the systems that handle what comes next.",
+    support: "Storefronts, ordering platforms and the systems behind them, designed and built end to end.",
     /** Used by the share image (`*word*` = the one serif italic word). */
     line: "I build websites, and the *systems* behind them, for real businesses.",
     primary: { label: "Start a brief →", href: "/contact" },
