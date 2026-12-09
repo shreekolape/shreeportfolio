@@ -3,13 +3,14 @@ import { HeroName } from "@/components/hero/HeroName";
 import { RoleScramble } from "@/components/hero/RoleScramble";
 import { Slab } from "@/components/hero/Slab";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { CtaArrow } from "@/components/ui/CtaArrow";
 import { HeroReveal } from "./HeroReveal";
 
 /**
  * Home hero: the giant SHREE with the Slab floating over it, then the role
- * line ("I'm your" + a scrambling word), the support line and the two
- * buttons. Every word is server-rendered, and the Slab's first screen paints
- * with the page. The <h1> reads the full name from a visually hidden span.
+ * line ("I'm your" + a scrambling word), the support line, the primary
+ * button and the "See the work" text link. Every word is server-rendered,
+ * and the Slab's first screen paints with the page. The <h1> reads the full name from a visually hidden span.
  */
 export function Hero() {
   const { word, heading, role, support, primary, secondary, slab } = home.hero;
@@ -34,12 +35,16 @@ export function Hero() {
               <p data-hero-fade="" className="hero-support">
                 {support}
               </p>
-              <div data-hero-fade="" className="mt-8 flex flex-wrap gap-3">
+              <div data-hero-fade="" className="hero-actions">
                 <TransitionLink href={primary.href} className="cta">
                   <span className="cta-label">{primary.label}</span>
+                  <CtaArrow />
                 </TransitionLink>
-                <a href={secondary.href} className="btn-line">
-                  {secondary.label}
+                <a href={secondary.href} className="cta-text">
+                  <span className="cta-text-label">{secondary.label}</span>
+                  <span aria-hidden="true" className="cta-text-arrow">
+                    {secondary.arrow}
+                  </span>
                 </a>
               </div>
             </div>

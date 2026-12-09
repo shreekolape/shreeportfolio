@@ -76,7 +76,7 @@ export const site = {
     /** A standalone line well above the heading (not a kicker glued to it). */
     aside: "Still scrolling? Good sign.",
     heading: "Let's build it *sharp*.",
-    cta: { label: "Start a brief", href: "/contact" },
+    cta: { label: "Start a project", href: "/contact" },
     /** Beside the button. */
     reply: "I usually reply within a day.",
     /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */

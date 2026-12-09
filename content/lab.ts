@@ -86,7 +86,7 @@ export const lab = {
     phase: "Phase",
     sample: "Sample data",
     gallery: "Gallery",
-    cta: { heading: "Want one for your business?", label: "Start a brief", href: "/contact" },
+    cta: { heading: "Want one for your business?", label: "Start a project", href: "/contact" },
     next: "Next concept",
   },
 

@@ -25,6 +25,8 @@
   --text-inv: #f3f0ea;
   --text-inv-2: #bdb5aa;
   --muted-inv: #9c958c;
+  /* What reads on a fill of --text (the primary button): paper on ink text, ink on paper text. */
+  --text-on: var(--text-inv);
 
   /* lines */
   --line: rgb(22 21 20 / 0.11);
@@ -102,6 +104,7 @@
 /* An ink band (the Lab, the footer, the menu): the same tokens, inverted. */
 [data-band="ink"] {
   --text: var(--text-inv);
+  --text-on: var(--ink);
   --text-2: var(--text-inv-2);
   --muted: var(--muted-inv);
   --line: var(--line-inv);
@@ -121,6 +124,7 @@
 :root:has([data-page-theme="ink"]:not([style*="display: none"])) {
   --bg: var(--ink);
   --text: var(--text-inv);
+  --text-on: var(--ink);
   --text-2: var(--text-inv-2);
   --muted: var(--muted-inv);
   --line: var(--line-inv);
@@ -135,6 +139,7 @@
 [data-band="paper"] {
   --bg: var(--paper);
   --text: #161514;
+  --text-on: var(--text-inv);
   --text-2: #4d4842;
   --muted: #6b645c;
   --line: rgb(22 21 20 / 0.11);
@@ -679,20 +684,7 @@ a:focus-visible > .star {
   }
 }
 
-/* Button glint: the primary button catches the light once on hover. */
-.cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--glint);
-  background-size: 250% 100%;
-  background-position: 160% 0;
-  opacity: 0.55;
-  pointer-events: none;
-}
-.cta:is(:hover, :focus-visible)::after {
-  animation: glint-sweep 0.8s var(--ease-blade) forwards;
-}
+/* A glint that crosses once (the header capsule's border, the slab). */
 @keyframes glint-sweep {
   from {
     background-position: 160% 0;
@@ -759,11 +751,24 @@ a:focus-visible > .star {
   color: var(--text-2);
   white-space: nowrap;
 }
+/* Below 1152px the clock and the button don't both fit beside the nav; the footer keeps the time. */
+@media (width < 72rem) {
+  .header-bar .header-time {
+    display: none;
+  }
+}
+/* The header's button is 40px to the eye, but its box keeps 44px to tap:
+   2px of transparent border above and below, the fill clipped inside it
+   (the radius is 2px across, 4px down, so the inner corners stay 2px). */
 .cta.header-cta {
-  min-height: 2.5rem;
-  padding-inline: 1rem;
-  font-size: 0.875rem;
-  white-space: nowrap;
+  --cta-h: 40px;
+  height: 44px;
+  border-block: 2px solid transparent;
+  border-radius: 2px / 4px;
+  background-clip: padding-box;
+}
+.cta.header-cta:focus-visible {
+  outline-offset: 1px;
 }
 
 /* Desktop, state A: transparent, on the page. */
@@ -776,6 +781,7 @@ a:focus-visible > .star {
 /* Desktop, state B: the floating capsule. */
 .header-capsule {
   --text: var(--text-inv);
+  --text-on: var(--ink);
   --text-2: var(--text-inv-2);
   --muted: var(--muted-inv);
   position: fixed;
@@ -806,6 +812,7 @@ a:focus-visible > .star {
 }
 .header-capsule[data-on-ink] {
   --text: var(--ink);
+  --text-on: var(--text-inv);
   --text-2: var(--text-2-paper, #4d4842);
   --muted: #6b645c;
   border-color: rgb(22 21 20 / 0.11);
@@ -883,6 +890,7 @@ a:focus-visible > .star {
 }
 .header-slim[data-on-ink] {
   --text: var(--text-inv);
+  --text-on: var(--ink);
   --line: var(--line-inv);
   background: rgb(22 21 20 / 0.92);
   color: var(--text-inv);
@@ -1229,6 +1237,20 @@ html[data-pt-hold] :is(main, footer) {
   font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
   line-height: 1.5;
   color: var(--text-2);
+}
+/* The button, 28px, then the text link, on one row; stacked on the narrowest phones. */
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 2rem;
+}
+@media (width < 380px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }
 
 /* The Slab: the frame both versions share, and the caption under it. */
@@ -1997,6 +2019,7 @@ a:is(:hover, :focus-visible) .text-link {
   --flood-text: var(--text-inv);
   --flood-accent: var(--verm);
   --text: var(--flood-text);
+  --text-on: var(--flood-bg);
   --text-2: color-mix(in srgb, var(--flood-text) 82%, transparent);
   --muted: color-mix(in srgb, var(--flood-text) 72%, transparent);
   --line: color-mix(in srgb, var(--flood-text) 16%, transparent);
@@ -3192,51 +3215,143 @@ div.brief-row {
     background: var(--muted);
   }
 
-  /* Buttons. Primary: vermilion fill, the only large vermilion on the page. */
+  /*
+   * The primary button: a sharp rectangle in the text colour (ink on paper,
+   * paper on ink), the label, then a vermilion square with a white arrow,
+   * flush to the right edge. On hover or focus the square floods the whole
+   * button from right to left, a 2px chrome edge riding its front.
+   */
   .cta {
+    --cta-h: 52px;
+    /* How much of the button is vermilion, from the right: the arrow's square at rest, all of it on hover. */
+    --cta-fill: var(--cta-h);
     position: relative;
     display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-height: 3rem;
-    padding-inline: 1.375rem;
+    flex: none;
+    align-items: stretch;
+    height: var(--cta-h);
+    padding-left: 20px;
     overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--verm);
-    color: #fff;
+    border-radius: 2px;
+    /* Both colours in one layer, so no ink can fringe the vermilion's edges. */
+    background: linear-gradient(to right, var(--text) calc(100% - var(--cta-fill)), var(--verm) 0);
+    color: var(--text-on);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     font-weight: 500;
-    transition: transform 0.3s var(--ease-blade);
+    line-height: 1;
+    white-space: nowrap;
+    transition: --cta-fill 0.45s var(--ease-blade);
   }
-  .cta:hover,
-  .cta:focus-visible {
-    transform: translateY(-2px);
+  /* The chrome edge on the flood's front; it shows only while it moves in. */
+  .cta::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(100% - var(--cta-fill));
+    width: 2px;
+    margin-left: -1px;
+    background: var(--chrome);
+    opacity: 0;
+    pointer-events: none;
   }
   .cta-label {
-    position: relative;
+    display: flex;
+    align-items: center;
+    padding-right: 20px;
+    transition: color 0.45s var(--ease-blade);
   }
-  /* Secondary: a hairline pill, no glint. */
-  .btn-line {
+  .cta-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--cta-h);
+    color: #fff;
+  }
+  .cta-arrow svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.45s var(--ease-blade);
+  }
+  .cta:is(:hover, :focus-visible) {
+    --cta-fill: 100%;
+  }
+  .cta:is(:hover, :focus-visible)::after {
+    animation: cta-edge-fade 0.45s linear forwards;
+  }
+  .cta:is(:hover, :focus-visible) .cta-label {
+    color: #fff;
+  }
+  .cta:is(:hover, :focus-visible) .cta-arrow svg {
+    transform: translateX(4px);
+  }
+  .cta:active {
+    transform: translateY(1px);
+  }
+  .cta:focus-visible {
+    outline: 2px solid var(--verm);
+    outline-offset: 3px;
+  }
+
+  /* The secondary action: a text link whose underline draws in on hover. */
+  .cta-text {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    min-height: 3rem;
-    padding-inline: 1.375rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    gap: 0.4em;
+    min-height: 44px;
     color: var(--text);
     font-size: 0.9375rem;
     font-weight: 500;
-    transition:
-      transform 0.3s var(--ease-blade),
-      border-color 0.2s;
+    line-height: 1.2;
   }
-  .btn-line:hover,
-  .btn-line:focus-visible {
-    transform: translateY(-2px);
-    border-color: var(--text);
+  .cta-text-label {
+    padding-bottom: 3px;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+    transition: background-size 0.4s var(--ease-blade);
+  }
+  .cta-text-arrow {
+    display: inline-block;
+    transition: transform 0.4s var(--ease-blade);
+  }
+  .cta-text:is(:hover, :focus-visible) .cta-text-label {
+    background-size: 100% 1px;
+  }
+  .cta-text:is(:hover, :focus-visible) .cta-text-arrow {
+    transform: translateY(2px);
+  }
+
+  /* Reduced motion: the colours swap at once; nothing wipes, rides or nudges. */
+  @media (prefers-reduced-motion: reduce) {
+    .cta,
+    .cta-label,
+    .cta-arrow svg,
+    .cta-text-label,
+    .cta-text-arrow {
+      transition: none;
+    }
+    .cta:is(:hover, :focus-visible)::after {
+      animation: none;
+    }
+    .cta:is(:hover, :focus-visible) .cta-arrow svg,
+    .cta-text:is(:hover, :focus-visible) .cta-text-arrow {
+      transform: none;
+    }
+  }
+}
+
+/* Registered, so the fill can transition (the edge's position follows it). */
+@property --cta-fill {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+@keyframes cta-edge-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

@@ -11,6 +11,7 @@ import { PUNE_TIME_ZONE } from "@/lib/time";
 import { prefersReducedMotion } from "@/lib/typography";
 import { AccentText } from "@/components/type/AccentText";
 import { ChipRadio } from "@/components/ui/ChipRadio";
+import { CtaArrow } from "@/components/ui/CtaArrow";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { Stamp } from "@/components/ui/Stamp";
 
@@ -371,6 +372,7 @@ export function WorkOrder() {
               {/* aria-disabled, not disabled: a disabled button drops keyboard focus mid-send. onSubmit ignores repeats. */}
               <button type="submit" aria-disabled={sending} className="cta aria-disabled:cursor-wait aria-disabled:opacity-60">
                 <span className="cta-label">{sending ? form.sending : form.submit}</span>
+                <CtaArrow />
               </button>
             </Magnetic>
           </div>

@@ -45,8 +45,9 @@ export const home = {
     support: "Storefronts, ordering platforms and the systems behind them, designed and built end to end.",
     /** Used by the share image (`*word*` = the one serif italic word). */
     line: "I build websites, and the *systems* behind them, for real businesses.",
-    primary: { label: "Start a brief →", href: "/contact" },
-    secondary: { label: "See the work", href: "#work" },
+    primary: { label: "Start a project", href: "/contact" },
+    /** A text link, not a button; `arrow` nudges down on hover. */
+    secondary: { label: "See the work", arrow: "↓", href: "#work" },
     /** Used by the share image. */
     smallLine: "Computer Engineering · Savitribai Phule Pune University · 2027",
     /** The Slab: an ink device floating over the name. */

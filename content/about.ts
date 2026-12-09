@@ -70,7 +70,7 @@ export const about = {
   ],
 
   /** The last line of the page, before the footer. */
-  closing: { line: "Got an idea and a deadline? I'm *listening*.", cta: { label: "Start a brief →", href: "/contact" } },
+  closing: { line: "Got an idea and a deadline? I'm *listening*.", cta: { label: "Start a project", href: "/contact" } },
 
   sections: {
     intro: "Profile",
