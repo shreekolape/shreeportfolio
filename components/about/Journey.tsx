@@ -55,9 +55,10 @@ function lengthAt(path: SVGPathElement, p: { x: number; y: number }): number {
  * Experience: one vermilion line through the dated points of my education and work.
  * On roomy desktop windows the section pins while it draws, and the drawn
  * length is exactly the scroll progress: each point stays faint until the line
- * reaches it. After "Now" it loops once around what I'm learning, then runs on
- * dashed. Hovering or focusing a point shows its details. Everywhere else (and
- * without JavaScript or motion): a vertical timeline, fully visible.
+ * reaches it. After the last entry (Freelance) it loops once around what
+ * I'm learning, then runs on dashed. Hovering or focusing a point shows its
+ * details. Everywhere else (and without JavaScript or motion): a vertical
+ * timeline, fully visible.
  */
 export function Journey({ heading }: { heading: ReactNode }) {
   const { entries, learning } = about.journey;

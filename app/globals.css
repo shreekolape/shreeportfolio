@@ -2786,6 +2786,14 @@ a.company-item:is(:hover, :focus-visible) {
 }
 .journey-pinned .journey-entry:nth-child(5) {
   grid-column: 11 / span 2;
+  /* Only as tall as its two lines, so it never sits over Freelance's widened details. */
+  align-self: start;
+}
+/* Freelance (the fourth entry) has the most details: they run on under
+   "Currently learning", across both its columns, so they fit the pinned screen. */
+.journey-pinned .journey-entry:nth-child(4) .journey-points {
+  width: calc(200% + var(--gutter));
+  max-width: none;
 }
 /* Faint until the line reaches it. */
 .journey-pinned [data-point] {

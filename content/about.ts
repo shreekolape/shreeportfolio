@@ -1,4 +1,4 @@
-import { education, experience } from "./experience";
+import { education, experience, freelance } from "./experience";
 
 /**
  * "May 2025 to Aug 2026" → "May 2025 – Aug 2026": an en dash, spaced because
@@ -36,7 +36,7 @@ export const about = {
       },
       { date: range(beingRelevant.period), title: beingRelevant.company, detail: beingRelevant.role, points: beingRelevant.points },
       { date: range(thavare.period), title: thavare.company, detail: thavare.role, points: thavare.points },
-      { date: "Now", title: "Freelance", detail: "Websites, web apps & stores", points: [] as readonly string[] },
+      { date: `${freelance.since} – Present`, title: freelance.title, detail: freelance.detail, points: freelance.points },
     ],
     learning: { label: "Currently learning", text: "AI engineering & system design" },
   },
