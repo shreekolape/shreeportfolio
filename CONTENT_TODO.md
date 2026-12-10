@@ -21,9 +21,9 @@ When you send the link:
 
 ## 2. Contact form → Kassly
 
-The form and its API route are done. Follow `CONTACT_SETUP.md` to set the Kassly and
-Turnstile variables (and `IP_HASH_SALT`) locally (`.env.local`) and on Vercel. Until then
-the form shows its fallback message with WhatsApp and email links.
+The form and its API route are done. Follow `CONTACT_SETUP.md` to set the two Kassly
+variables and `IP_HASH_SALT` locally (`.env.local`) and on Vercel. Until then the form shows
+its fallback message with WhatsApp and email links. The Turnstile keys are optional.
 
 ## 3. Custom domain
 

@@ -1,6 +1,7 @@
 import { contact } from "@/content/contact";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { turnstileKeys } from "@/lib/turnstile";
 import { WorkOrder } from "@/components/contact/WorkOrder";
 import { PuneClock } from "@/components/contact/PuneClock";
 import { SectionRule } from "@/components/grid/SectionRule";
@@ -22,7 +23,7 @@ export default function ContactPage() {
         <div className="sheet mt-8">
           <p className="t-lead col-span-full text-muted md:col-span-6 lg:col-span-7">{contact.subline}</p>
         </div>
-        <WorkOrder />
+        <WorkOrder turnstileSiteKey={turnstileKeys()?.siteKey} />
       </div>
 
       <section aria-label={contact.details}>

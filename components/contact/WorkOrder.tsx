@@ -30,7 +30,6 @@ declare global {
   }
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 /** How long a submit waits for Turnstile to hand over its token. */
 const TOKEN_WAIT_MS = 6000;
@@ -59,11 +58,12 @@ const today = () =>
  * The brief form and the job sheet beside it, which fills in as the visitor
  * types. A brief goes to /api/contact (and from there to Kassly); this
  * component only collects, validates and reports. Spam checks are invisible:
- * a honeypot field, a minimum time on the form and Cloudflare Turnstile,
- * whose script loads only here. Errors appear after a field is left or on
- * submit; on success the form gives way to a confirmation.
+ * a honeypot field, a minimum time on the form and, when the server passes
+ * its site key, Cloudflare Turnstile, whose script loads only here. Errors
+ * appear after a field is left or on submit; on success the form gives way
+ * to a confirmation.
  */
-export function WorkOrder() {
+export function WorkOrder({ turnstileSiteKey: siteKey }: { turnstileSiteKey?: string }) {
   const { fields: f, ...form } = contact.form;
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
@@ -99,9 +99,9 @@ export function WorkOrder() {
   // Turnstile: rendered once the script is ready, removed with the form.
   const renderWidget = useCallback(() => {
     const box = widgetBox.current;
-    if (!SITE_KEY || !box || !window.turnstile || widgetId.current) return;
+    if (!siteKey || !box || !window.turnstile || widgetId.current) return;
     widgetId.current = window.turnstile.render(box, {
-      sitekey: SITE_KEY,
+      sitekey: siteKey,
       theme: "light",
       appearance: "interaction-only",
       size: "flexible",
@@ -115,7 +115,7 @@ export function WorkOrder() {
         token.current = "";
       },
     });
-  }, []);
+  }, [siteKey]);
   const resetWidget = useCallback(() => {
     token.current = "";
     if (widgetId.current) window.turnstile?.reset(widgetId.current);
@@ -128,9 +128,9 @@ export function WorkOrder() {
     [],
   );
 
-  /** The current token, waiting briefly while Turnstile is still working. */
+  /** The current token, waiting briefly while Turnstile is still working; empty at once when it is off. */
   const awaitToken = async () => {
-    if (!SITE_KEY) return "";
+    if (!siteKey) return "";
     const until = Date.now() + TOKEN_WAIT_MS;
     while (!token.current && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
     return token.current;
@@ -174,7 +174,7 @@ export function WorkOrder() {
 
     setStatus("sending");
     const turnstileToken = await awaitToken();
-    if (SITE_KEY && !turnstileToken) {
+    if (siteKey && !turnstileToken) {
       setStatus("verification_failed");
       resetWidget();
       return;
@@ -269,7 +269,7 @@ export function WorkOrder() {
 
   return (
     <div className="sheet mt-16 items-start gap-y-16">
-      {SITE_KEY && <Script src={TURNSTILE_SRC} strategy="afterInteractive" onReady={renderWidget} />}
+      {siteKey && <Script src={TURNSTILE_SRC} strategy="afterInteractive" onReady={renderWidget} />}
 
       {/* Announces every state change; the visible messages sit where they apply. */}
       <p role="status" aria-live="polite" className="sr-only">
@@ -349,7 +349,7 @@ export function WorkOrder() {
           </div>
 
           {/* Turnstile: invisible unless Cloudflare needs the visitor to click. */}
-          {SITE_KEY && <div ref={widgetBox} className="brief-turnstile" />}
+          {siteKey && <div ref={widgetBox} className="brief-turnstile" />}
 
           {alert && (
             <div className="brief-alert">
