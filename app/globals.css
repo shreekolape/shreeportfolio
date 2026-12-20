@@ -1235,43 +1235,65 @@ html[data-pt-hold] :is(main, footer) {
   display: block;
   line-height: inherit;
 }
-/* Right-aligned under the wordmark, its right edge on the content edge. */
+/* Left-aligned directly under the wordmark, clear of the Slab. */
 .hero-tagline {
   grid-column: 1 / -1;
   grid-row: 2;
-  justify-self: end;
+  justify-self: start;
+  align-self: start;
+  max-width: 47%;
   margin-top: clamp(0.5rem, 1.2vw, 1rem);
   font-size: clamp(20px, 2.2vw, 32px);
   line-height: 1.2;
-  text-align: right;
   color: var(--text-2);
 }
+/* The Slab hangs from the wordmark's lower right: its device's top edge sits on the
+   letters' baseline (0.07em above the line box's foot), so it never covers a letter.
+   The box's top is on the baseline; the device starts a few pixels below, and its float
+   (up to 12px) never lifts it above the line. */
 .slab-box {
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-  grid-row: 3;
-  margin-top: clamp(1.5rem, 4vw, 2.5rem);
-}
-@media (width >= 48rem) {
-  .slab-box {
-    grid-column: 2 / span 6;
-  }
+  grid-row: 2;
+  justify-self: end;
+  align-self: start;
+  width: 53%;
+  margin-top: calc(-100cqw / var(--hero-em) * 0.07);
 }
 .hero-copy {
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 3;
   margin-top: clamp(1.75rem, 4vw, 2.5rem);
 }
-/* Desktop: the copy on the left (six columns), the Slab beside it at columns 7–11, both
-   starting under the tagline. */
+/* Tablets: the tagline over three columns, the Slab over the other five. */
+@media (width >= 48rem) {
+  .hero-tagline {
+    grid-column: 1 / span 3;
+    max-width: none;
+  }
+  /* Wider here, so its tilted near corner rises further as it floats: start it lower. */
+  .slab-box {
+    grid-column: 4 / -1;
+    width: auto;
+    margin-top: calc(-100cqw / var(--hero-em) * 0.07 + 16px);
+  }
+}
+/* Desktop: the tagline and then the copy on the left (six columns); the Slab at
+   columns 7–11 beside both. */
 @media (width >= 64rem) {
-  /* The device sits inside the canvas's tilt room: lift it so its top meets the role line. */
+  /* Height the Slab adds beyond the tagline goes to the copy's row, not the tagline's. */
+  .hero-stage {
+    grid-template-rows: auto auto 1fr;
+  }
+  .hero-tagline {
+    grid-column: 1 / span 6;
+  }
   .slab-box {
     grid-column: 7 / span 5;
-    grid-row: 3;
-    align-self: start;
-    margin-top: -8%;
+    grid-row: 2 / span 2;
+    justify-self: stretch;
+    margin-top: calc(-100cqw / var(--hero-em) * 0.07);
   }
   .hero-copy {
     grid-column: 1 / span 6;
@@ -1445,9 +1467,11 @@ html[data-pt-hold] :is(main, footer) {
   }
 }
 /* 3D Slab: the canvas bleeds past the box so the shadow and the tilt fit. */
+/* The device is centred in the canvas: the canvas reaches further up than down so the
+   3D device starts where the CSS one does, and the swap between them doesn't jump. */
 .slab3d {
   position: absolute;
-  inset: -12% -25% -30%;
+  inset: -30% -25% -12%;
   pointer-events: none;
 }
 .slab3d > div {
