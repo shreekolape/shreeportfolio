@@ -8,14 +8,14 @@ import { CtaArrow } from "@/components/ui/CtaArrow";
 import { HeroReveal } from "./HeroReveal";
 
 /**
- * Home hero: the giant k.shree wordmark with the tagline right-aligned under
- * it, then the role line ("I'm your" + a scrambling word), the support line,
- * the primary button and the "See the work" text link, with the Slab beside
- * them on desktop (under the tagline on phones). Every word is server-rendered,
+ * Home hero: the giant k.shree wordmark with the Slab hanging from its lower
+ * right and the tagline under it on the left, then the role line ("I'm your" +
+ * a scrambling word), the two-line intro, the primary button and the "See the
+ * work" text link. Every word is server-rendered,
  * and the Slab's first screen paints with the page. The <h1> reads the full name from a visually hidden span.
  */
 export function Hero() {
-  const { heading, role, support, primary, secondary, slab } = home.hero;
+  const { heading, role, intro, primary, secondary, slab } = home.hero;
   const screens = slab.cycle.map((s) => ({ src: s.src, alt: s.alt, host: s.host, caption: s.concept ? `${s.title} · ${slab.concept}` : s.title }));
 
   return (
@@ -34,8 +34,11 @@ export function Hero() {
               <div data-hero-fade="">
                 <RoleScramble lead={role.lead} words={role.words} still={role.still} spoken={role.spoken} />
               </div>
-              <p data-hero-fade="" className="hero-support">
-                {support}
+              <p data-hero-fade="" className="hero-intro-lead">
+                {intro.lead}
+              </p>
+              <p data-hero-fade="" className="hero-intro-line">
+                {intro.line}
               </p>
               <div data-hero-fade="" className="hero-actions">
                 <TransitionLink href={primary.href} className="cta">

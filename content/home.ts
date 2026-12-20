@@ -42,9 +42,12 @@ export const home = {
       still: "developer.",
       spoken: "I'm your designer, developer, store builder, systems guy, launch partner and on-call fixer.",
     },
-    /** Under the role line. */
-    support: "Storefronts, ordering platforms and the systems behind them, designed and built end to end.",
-    primary: { label: "Start a project", href: "/contact" },
+    /** Under the role line: who it's for, then what I do for them. */
+    intro: {
+      lead: "Running a café, a clinic, a store or a growing brand?",
+      line: "I design and build the website and the systems behind it, around how your customers reach you.",
+    },
+    primary: { label: "See how I can help", href: "/contact#fit" },
     /** A text link, not a button; `arrow` nudges down on hover. */
     secondary: { label: "See the work", arrow: "↓", href: "#work" },
     /** The Slab: an ink device beside the role line, under the wordmark. */

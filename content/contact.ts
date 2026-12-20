@@ -1,7 +1,7 @@
 // Freelance only. Do not mention jobs or internships here.
 export const contact = {
-  /** `*word*` = accent word; the line break only applies on small screens. */
-  heading: "Start a\n*project*.",
+  /** The page's giant title. */
+  heading: "Contact",
   subline: "I'm available for freelance projects: websites, web apps and e-commerce stores.",
 
   form: {

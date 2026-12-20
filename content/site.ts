@@ -45,6 +45,8 @@ export const site = {
   ] satisfies NavItem[],
 
   header: {
+    /** The header's button (bar, capsule and mobile menu). */
+    cta: { label: "Let's talk", href: "/contact" },
     menuLabel: "Menu",
     closeLabel: "Close",
     /** Live time: "PUNE 16:23 IST". */
@@ -89,7 +91,7 @@ export const site = {
     /** A standalone line well above the heading (not a kicker glued to it). */
     aside: "Still scrolling? Good sign.",
     heading: "Let's build it *sharp*.",
-    cta: { label: "Start a project", href: "/contact" },
+    cta: { label: "See how I can help", href: "/contact#fit" },
     /** Beside the button. */
     reply: "I usually reply within a day.",
     /** Above and below the wordmark: "Designed & built by / SHREE KOLAPE". */

@@ -1298,7 +1298,7 @@ html[data-pt-hold] :is(main, footer) {
   .hero-copy {
     grid-column: 1 / span 6;
     grid-row: 3;
-    margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
+    margin-top: clamp(1.25rem, 1.6vw, 1.5rem);
   }
 }
 /* "I'm your" + the scrambling word: one line that never reflows. */
@@ -1335,19 +1335,46 @@ html[data-pt-hold] :is(main, footer) {
   text-align: center;
   color: var(--muted);
 }
-.hero-support {
-  max-width: 46ch;
+/* The intro under the role line: who it's for (Geist 500), then what I do for them (Geist 400). */
+.hero-intro-lead {
+  max-width: 30ch;
   margin-top: 1.25rem;
-  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.hero-intro-line {
+  max-width: 52ch;
+  margin-top: 0.75rem;
+  font-size: clamp(1.0625rem, 1.32vw, 1.1875rem);
   line-height: 1.5;
   color: var(--text-2);
 }
 /* The button, 28px, then the text link, on one row; stacked on the narrowest phones. */
+/* The text link drops under the button whenever the row runs out of space. */
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
+  gap: 12px 28px;
   margin-top: 2rem;
+}
+.hero-actions .cta-text {
+  white-space: nowrap;
+}
+/* Desktop: tighter, so the button stays on a laptop's first screen. */
+@media (width >= 64rem) {
+  .hero-intro-lead {
+    margin-top: 1rem;
+  }
+  .hero-intro-line {
+    margin-top: 0.625rem;
+  }
+  .hero-actions {
+    margin-top: 1.25rem;
+  }
 }
 @media (width < 380px) {
   .hero-actions {

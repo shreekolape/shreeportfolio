@@ -25,7 +25,7 @@ const COUNTS: Record<string, string> = {
   "/work": String(featuredProjects.length).padStart(2, "0"),
   "/lab": String(lab.demos.length).padStart(2, "0"),
 };
-/** The bar and the capsule carry Work, Lab and About; Contact is the "Start a project" button. */
+/** The bar and the capsule carry Work, Lab and About; Contact is the "Let's talk" button. */
 const BAR_NAV = site.nav.filter((n) => n.href !== "/contact");
 
 /** The logo, linking home: the mark and the k.shree wordmark, in the bar's own colours. */
@@ -50,7 +50,7 @@ function PuneTime({ className = "" }: { className?: string }) {
 
 /**
  * The header. Desktop: an open bar at the top of the page (the logo, nav with
- * counts, Pune time, Start a project); once you scroll past most of the first
+ * counts, Pune time, Let's talk); once you scroll past most of the first
  * screen it becomes a floating capsule that hides as you scroll down, comes
  * back as you scroll up, and turns to paper over ink bands. Below 1024px: a
  * slim bar and a Menu that opens a full-screen ink sheet.
@@ -136,8 +136,8 @@ export function Header() {
           </nav>
           <div className="col-span-3 flex items-center justify-end gap-6">
             <PuneTime />
-            <TransitionLink href="/contact" className="cta header-cta">
-              <span className="cta-label">{site.footer.cta.label}</span>
+            <TransitionLink href={site.header.cta.href} className="cta header-cta">
+              <span className="cta-label">{site.header.cta.label}</span>
               <CtaArrow />
             </TransitionLink>
           </div>
@@ -157,8 +157,8 @@ export function Header() {
         <nav aria-label="Main">
           <NavLinks pathname={pathname} slider />
         </nav>
-        <TransitionLink href="/contact" className="cta header-cta">
-          <span className="cta-label">{site.footer.cta.label}</span>
+        <TransitionLink href={site.header.cta.href} className="cta header-cta">
+          <span className="cta-label">{site.header.cta.label}</span>
           <CtaArrow />
         </TransitionLink>
       </div>
@@ -326,8 +326,8 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             </span>
           ))}
         </p>
-        <TransitionLink href="/contact" onClick={onClose} className="cta menu-cta">
-          <span className="cta-label">{site.footer.cta.label}</span>
+        <TransitionLink href={site.header.cta.href} onClick={onClose} className="cta menu-cta">
+          <span className="cta-label">{site.header.cta.label}</span>
           <CtaArrow />
         </TransitionLink>
       </div>
