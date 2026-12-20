@@ -7,7 +7,7 @@ type ChipProps = {
   label: string;
   /** link: a hairline pill that darkens its border on hover. status: a dot inside the pill. tag: plain. */
   variant?: "link" | "status" | "tag";
-  /** A status: vermilion dot when true; when false (launched, delivered…) the dot is muted. */
+  /** A status: saffron dot when true; when false (launched, delivered…) the dot is muted. */
   live?: boolean;
   /** Dims the dot (e.g. a toggle that is off). */
   off?: boolean;

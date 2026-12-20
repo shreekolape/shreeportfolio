@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   // The first word is the title, as on the page; the rest leads the line.
   const [first, ...rest] = (demo?.name ?? lab.heading).split(" ");
   return renderOgImage({
-    kicker: demo ? `${lab.concept} · ${demo.industry} · ${site.name}` : site.name,
+    kicker: demo ? `${lab.concept} · ${demo.industry} · ${site.brand.name}` : site.brand.name,
     title: first,
     subtitle: [rest.join(" "), demo?.idea ?? lab.line].filter(Boolean).join(" · "),
     sheet: demo ? `${workPage.sheetWord} ${labSheet(demo.slug)}` : undefined,

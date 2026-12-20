@@ -15,8 +15,8 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const project = getProject((await params).slug);
   return renderOgImage({
-    kicker: project ? `${project.category} · ${site.name}` : site.name,
-    title: project?.title ?? site.name,
+    kicker: project ? `${project.category} · ${site.brand.name}` : site.brand.name,
+    title: project?.title ?? site.brand.name,
     subtitle: project?.oneLiner ?? site.pitch,
     sheet: project ? `${workPage.sheetWord} ${projectSheet(project.slug)}` : undefined,
   });

@@ -12,7 +12,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * How I work as a blade rail: the steps sit on one hairline (across on
  * desktop, down the left below 1024 px). Scrubbed by the scroll, a 2px chrome
  * line draws along it with a bright head at its tip; as it passes each +
- * node, a vermilion square fills behind the node and that step comes up to
+ * node, a saffron square fills behind the node and that step comes up to
  * full strength. Scrolling back reverses it. Without JavaScript, or with
  * reduced motion, the line is drawn and every node filled.
  */

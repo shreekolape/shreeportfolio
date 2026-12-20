@@ -11,7 +11,7 @@ export const contentType = "image/png";
 
 export default function Image() {
   return renderOgImage({
-    kicker: site.name,
+    kicker: site.brand.name,
     title: lab.index.heading,
     subtitle: lab.line,
     sheet: `${workPage.sheetWord} ${pageInfo("/lab").sheet}`,

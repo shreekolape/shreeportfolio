@@ -10,7 +10,7 @@ const PAPER = "#f3f0ea";
 const INK = "#161514";
 const TEXT_2 = "#4a4744";
 const MUTED = "#8a8580";
-const VERM = "#e0401c";
+const SAFFRON = "#c8661c";
 /** The wordmark's ink, fading down the letters. */
 const WORDMARK = "linear-gradient(180deg, #161514 0%, #161514 45%, #6f6a64 100%)";
 
@@ -61,7 +61,7 @@ function Line({ text }: { text: string }) {
 /**
  * Shared Open Graph card in the Paper & Blade style: warm paper with faint
  * column guides, a mono label row, the title in giant Unbounded with the
- * wordmark's ink fade, a vermilion rule, and a line whose `*accent*` words
+ * wordmark's ink fade, a saffron rule, and a line whose `*accent*` words
  * are set in the serif.
  */
 export async function renderOgImage({ kicker, title, subtitle, sheet }: { kicker: string; title: string; subtitle: string; sheet?: string }) {
@@ -102,7 +102,7 @@ export async function renderOgImage({ kicker, title, subtitle, sheet }: { kicker
           <div style={{ display: "flex", fontFamily: "Unbounded", fontWeight: 800, fontSize: size, lineHeight: 0.9, letterSpacing: "-0.02em", textTransform: "uppercase", backgroundImage: WORDMARK, backgroundClip: "text", color: "transparent" }}>
             {title}
           </div>
-          <div style={{ display: "flex", width: 72, height: 4, marginTop: 36, background: VERM }} />
+          <div style={{ display: "flex", width: 72, height: 4, marginTop: 36, background: SAFFRON }} />
           <div style={{ display: "flex", marginTop: 28 }}>
             <Line text={subtitle} />
           </div>

@@ -83,7 +83,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
           {cs.note && (
             <div className="sheet mt-10">
-              <p className="t-small col-span-full border-l border-verm bg-card px-5 py-4 text-ink lg:col-span-7 lg:col-start-4">{cs.note}</p>
+              <p className="t-small col-span-full border-l border-saffron bg-card px-5 py-4 text-ink lg:col-span-7 lg:col-start-4">{cs.note}</p>
             </div>
           )}
 

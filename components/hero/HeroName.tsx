@@ -5,15 +5,16 @@ import { useHeroCue } from "@/hooks/useHeroCue";
 import { useSweep } from "@/hooks/useSweep";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
+import { Wordmark } from "@/components/brand/Wordmark";
 
 /**
- * The giant hero word (SHREE), ink fading down the letters. It is decorative:
+ * The giant k.shree wordmark, ink fading down the letters (its full stop solid saffron). It is decorative:
  * the <h1> itself reads the full heading from a visually hidden span. Its lines rise out of a
  * mask only while something covered the screen (preloader or page
  * transition), so a repeat-visit reload never hides it; then the glint
  * sweeps once (and again on hover). The text is always there without JavaScript.
  */
-export function HeroName({ word, heading }: { word: string; heading: string }) {
+export function HeroName({ heading }: { heading: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const { ready, covered } = useHeroCue();
   useSweep(ref, { ready });
@@ -39,11 +40,11 @@ export function HeroName({ word, heading }: { word: string; heading: string }) {
   );
 
   return (
-    <h1 ref={ref} id="hero-heading" className="hero-name wm-lines-paper col-span-full font-display font-extrabold uppercase">
+    <h1 ref={ref} id="hero-heading" className="hero-name col-span-full">
       <span className="sr-only">{heading}</span>
       <span aria-hidden="true" className="line-mask">
-        <span data-line="" data-wm="" className="inline-block">
-          {word}
+        <span data-line="" className="inline-block">
+          <Wordmark tone="gradient-paper" decorative />
         </span>
       </span>
     </h1>

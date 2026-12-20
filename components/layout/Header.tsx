@@ -13,7 +13,8 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaArrow } from "@/components/ui/CtaArrow";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { Star } from "@/components/blade/Star";
+import { Mark } from "@/components/brand/Mark";
+import { Wordmark } from "@/components/brand/Wordmark";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -27,11 +28,12 @@ const COUNTS: Record<string, string> = {
 /** The bar and the capsule carry Work, Lab and About; Contact is the "Start a project" button. */
 const BAR_NAV = site.nav.filter((n) => n.href !== "/contact");
 
+/** The logo, linking home: the mark and the k.shree wordmark, in the bar's own colours. */
 function Monogram({ onClick }: { onClick?: () => void }) {
   return (
-    <TransitionLink href={site.home.href} onClick={onClick} aria-label={`${site.header.monogram}, ${site.name}`} className="header-mono">
-      {site.header.monogram}
-      <Star />
+    <TransitionLink href={site.home.href} onClick={onClick} aria-label={`${site.brand.name}, home`} className="header-mono">
+      <Mark size={28} />
+      <Wordmark size={20} decorative />
     </TransitionLink>
   );
 }
@@ -47,7 +49,7 @@ function PuneTime({ className = "" }: { className?: string }) {
 }
 
 /**
- * The header. Desktop: an open bar at the top of the page (monogram, nav with
+ * The header. Desktop: an open bar at the top of the page (the logo, nav with
  * counts, Pune time, Start a project); once you scroll past most of the first
  * screen it becomes a floating capsule that hides as you scroll down, comes
  * back as you scroll up, and turns to paper over ink bands. Below 1024px: a

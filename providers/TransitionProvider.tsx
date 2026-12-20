@@ -86,6 +86,23 @@ const pathOf = (href: string) => href.split(/[?#]/)[0] || "/";
  * time anything here could react, and the browser's own scroll restoration
  * is kept. Reduced motion: no cover either; focus still moves to the h1.
  */
+/**
+ * Writes a cover title: the destination page's name, or for home the k.shree
+ * wordmark (set in the brand face, its full stop solid in the accent).
+ */
+function fillTitle(el: HTMLElement, path: string) {
+  const home = (path.split(/[?#]/)[0].replace(/\/$/, "") || "/") === "/";
+  el.classList.toggle("pt-brand", home);
+  if (!home) {
+    el.textContent = pageInfo(path).name;
+    return;
+  }
+  const dot = document.createElement("span");
+  dot.className = "brand-dot";
+  dot.textContent = ".";
+  el.replaceChildren("k", dot, "shree");
+}
+
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -112,11 +129,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   /** A reduced-motion navigation: move focus once the page has changed. */
   const focusPending = useRef(false);
 
-  /** The destination's title (WORK, LAB, a project's name), its glint ready to sweep. */
+  /** The destination's title (WORK, LAB, a project's name; home: the wordmark), its glint ready to sweep. */
   const setLabel = useCallback((path: string) => {
     const label = labelRef.current;
     if (!label) return;
-    label.textContent = pageInfo(path).name;
+    fillTitle(label, path);
     label.classList.remove("wordmark-sweep");
     void label.offsetWidth;
     label.classList.add("wordmark-sweep");
@@ -192,7 +209,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     b.style.clipPath = `polygon(0 0, ${topX + 1}px 0, ${botX + 1}px ${H}px, 0 ${H}px)`;
     seam.style.height = `${L}px`;
     seam.style.transform = `translate(-50%, -50%) rotate(${(Math.atan(tan) * 180) / Math.PI}deg)`;
-    title.textContent = pageInfo(target).name;
+    fillTitle(title, target);
     title.classList.toggle("wordmark-ink", into);
     title.classList.toggle("wordmark-paper", !into);
     title.classList.remove("wordmark-sweep");

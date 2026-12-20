@@ -10,7 +10,7 @@ import { WhatIDo } from "@/components/sections/WhatIDo";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { showTestimonials, testimonials } from "@/content/testimonials";
 
-export const metadata: Metadata = pageMetadata({ description: site.pitch, path: "/" });
+export const metadata: Metadata = pageMetadata({ description: site.brand.description, path: "/" });
 
 /**
  * Hero (paper) → proof strip → Selected Work (paper) → the Lab (ink, cutting

@@ -10,12 +10,27 @@ export type Availability = { status: "open" | "booked"; bookedUntil?: string };
 export const site = {
   name: "Shree Kolape",
   shortName: "Shree",
+  /**
+   * The brand the site goes by: the wordmark "k.shree" (its full stop drawn in
+   * saffron), the descriptor and the tagline. The person behind it stays
+   * site.name: authorship, the footer's SHREE KOLAPE, the signature.
+   */
+  brand: {
+    name: "k.shree",
+    descriptor: "Design & Systems",
+    /** Its final full stop is set in the accent. */
+    tagline: "Ideas Engineered Better.",
+    /** The default <title> and the home page's title. */
+    title: "k.shree — Design & Systems",
+    description:
+      "k.shree — Design & Systems by Shree Kolape, Pune. Websites and the systems behind them for cafés, clinics, stores, wholesalers, publications and causes.",
+  },
   pitch:
     "Web developer building websites and web apps for real businesses, and keeping them running after launch.",
 
   /**
    * Availability, in one place. "open": the footer pill reads "Open for new
-   * projects" (vermilion dot). "booked": it reads "Booked until {bookedUntil}"
+   * projects" (saffron dot). "booked": it reads "Booked until {bookedUntil}"
    * (muted dot), e.g. { status: "booked", bookedUntil: "Jan 2027" }.
    */
   availability: { status: "open" } as Availability,
@@ -30,8 +45,6 @@ export const site = {
   ] satisfies NavItem[],
 
   header: {
-    /** The header uses the monogram; the full name is huge in the hero. */
-    monogram: "SK",
     menuLabel: "Menu",
     closeLabel: "Close",
     /** Live time: "PUNE 16:23 IST". */
@@ -115,7 +128,7 @@ export const site = {
 
   /** First visit per session, desktop only. */
   preloader: {
-    label: "Shree Kolape · Portfolio",
+    label: "k.shree · Design & Systems",
   },
 
 

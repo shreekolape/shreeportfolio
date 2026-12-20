@@ -31,7 +31,7 @@ const docTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
  * draws with the page's scroll progress, a small star riding the tip (it
  * turns with progress, except under reduced motion). On the home page,
  * ticks mark where each section starts; each is a button that scrolls
- * there, naming the section on hover or focus, and turns vermilion once
+ * there, naming the section on hover or focus, and turns saffron once
  * the fill passes it. Desktop with a mouse only.
  */
 export function BladeThread() {

@@ -1,4 +1,4 @@
-/** The primary button's vermilion square and white arrow, flush to its right edge. Decorative: the label names the action. */
+/** The primary button's saffron square and white arrow, flush to its right edge. Decorative: the label names the action. */
 export function CtaArrow() {
   return (
     <span aria-hidden="true" className="cta-arrow">

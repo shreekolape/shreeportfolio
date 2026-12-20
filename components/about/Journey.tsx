@@ -52,7 +52,7 @@ function lengthAt(path: SVGPathElement, p: { x: number; y: number }): number {
 }
 
 /**
- * Experience: one vermilion line through the dated points of my education and work.
+ * Experience: one saffron line through the dated points of my education and work.
  * On roomy desktop windows the section pins while it draws, and the drawn
  * length is exactly the scroll progress: each point stays faint until the line
  * reaches it. After the last entry (Freelance) it loops once around what
@@ -126,12 +126,12 @@ export function Journey({ heading }: { heading: ReactNode }) {
               {[...NODES, LOOP].map((n, i) => (
                 <path key={i} data-point={i} d={`M${n.x} ${n.y + 14}V300`} stroke="var(--line-strong)" strokeDasharray="2 5" />
               ))}
-              <path data-line="" d={LINE} fill="none" stroke="var(--verm)" strokeWidth="2.5" strokeLinecap="round" />
-              <path data-tail="" d={TAIL} fill="none" stroke="var(--verm)" strokeWidth="2.5" strokeDasharray="10 10" />
+              <path data-line="" d={LINE} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
+              <path data-tail="" d={TAIL} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="10 10" />
               {NODES.map((n, i) => (
-                <circle key={i} data-point={i} cx={n.x} cy={n.y} r="7" fill="var(--bg)" stroke="var(--verm)" strokeWidth="2.5" />
+                <circle key={i} data-point={i} cx={n.x} cy={n.y} r="7" fill="var(--bg)" stroke="var(--accent)" strokeWidth="2.5" />
               ))}
-              <circle data-point={NODES.length} cx={LOOP.x} cy={LOOP.y} r="7" fill="var(--verm)" />
+              <circle data-point={NODES.length} cx={LOOP.x} cy={LOOP.y} r="7" fill="var(--accent)" />
             </svg>
           )}
           <ol className="journey-list">

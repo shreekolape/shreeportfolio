@@ -3,7 +3,7 @@
 
 /* ------------------------------------------------------------------
    Paper & Blade tokens
-   A calm printed portfolio: paper, ink and a little vermilion. Chrome is a
+   A calm printed portfolio: paper, ink and a little saffron. Chrome is a
    material for edges and moving glints only, never a static fill.
    ------------------------------------------------------------------ */
 :root {
@@ -33,9 +33,16 @@
   --line-strong: rgb(22 21 20 / 0.22);
   --line-inv: rgb(243 240 234 / 0.12);
 
-  /* the one accent */
-  --verm: #e0401c;
-  --verm-text: #b8330f;
+  /* The one accent: saffron. Never put text on --saffron (white on it is only 3.9:1):
+     text goes in --saffron-ink, and so does any saffron fill that carries white text. */
+  --saffron: #c8661c;
+  --saffron-ink: #a84f14;
+  --saffron-ink-hover: #8e4210;
+  /* Accents on ink. */
+  --saffron-bright: #e8822a;
+  /* The accent by role, flipping on ink like --text: graphics (dots, rules, rings), and text. */
+  --accent: var(--saffron);
+  --accent-text: var(--saffron-ink);
 
   /* blade material: only ever a moving glint or a 1–2px edge */
   --chrome: linear-gradient(100deg, #b9c3cc 0%, #f6f2ec 14%, #8e9cab 28%, #ead6cb 42%, #9fc2cf 56%, #f3eee8 70%, #b6abc8 84%, #dfe6ea 100%);
@@ -110,8 +117,9 @@
   --line: var(--line-inv);
   --line-strong: rgb(243 240 234 / 0.24);
   --card: var(--ink-card);
-  /* Vermilion text that still reads (AA) on ink. */
-  --verm-text: #f0714d;
+  /* Saffron that reads on ink (6.7:1), for graphics and text alike. */
+  --accent: var(--saffron-bright);
+  --accent-text: var(--saffron-bright);
   --guide: rgb(243 240 234 / 0.035);
   background-color: var(--ink);
   color: var(--text);
@@ -130,8 +138,9 @@
   --line: var(--line-inv);
   --line-strong: rgb(243 240 234 / 0.24);
   --card: var(--ink-card);
-  /* Vermilion text on ink: lighter, 7.1:1 on ink and 6.4:1 on the cards. */
-  --verm-text: #ff7a55;
+  /* Saffron on ink: 6.7:1 on ink and 6.1:1 on the cards. */
+  --accent: var(--saffron-bright);
+  --accent-text: var(--saffron-bright);
   --guide: rgb(243 240 234 / 0.035);
 }
 
@@ -145,7 +154,8 @@
   --line: rgb(22 21 20 / 0.11);
   --line-strong: rgb(22 21 20 / 0.22);
   --card: #fbf9f5;
-  --verm-text: #b8330f;
+  --accent: var(--saffron);
+  --accent-text: var(--saffron-ink);
   --guide: rgb(22 21 20 / 0.04);
   background-color: var(--paper);
   color: var(--text);
@@ -159,13 +169,14 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--verm-text);
-  --color-verm: var(--verm);
+  --color-accent: var(--accent-text);
+  --color-saffron: var(--accent);
 
   --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --font-brand: var(--f-brand), ui-serif, Georgia, serif;
 }
 
 /* Nothing may scroll the page sideways (clip, not hidden, so sticky keeps working). */
@@ -236,8 +247,8 @@ html[data-grid] .grid-columns {
   z-index: 200;
 }
 html[data-grid] .grid-columns span {
-  background: rgb(224 64 28 / 0.08);
-  border-color: rgb(224 64 28 / 0.5);
+  background: rgb(200 102 28 / 0.08);
+  border-color: rgb(200 102 28 / 0.5);
 }
 
 /* Registration marks: a small + at the corners of key frames. */
@@ -269,12 +280,12 @@ blockquote {
 }
 
 ::selection {
-  background: var(--verm);
-  color: #fff;
+  background: var(--saffron);
+  color: #161514;
 }
 
 :focus-visible {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -432,6 +443,59 @@ a:focus-visible > .star {
   }
 }
 
+/* ---- The brand: the k.shree wordmark, its mark and its tagline ---- */
+/* Fraunces 600 at its largest optical size (as in the logo files), lowercase, tracked -0.03em.
+   The full stop is always solid: saffron on paper, the brighter saffron on ink. */
+.brand-wm {
+  display: inline-block;
+  font-family: var(--font-brand);
+  font-weight: 600;
+  font-style: normal;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  --brand-dot: var(--accent);
+}
+.brand-wm[data-tone="paper"],
+.brand-wm[data-tone="gradient-paper"] {
+  color: var(--ink);
+  --brand-dot: var(--saffron);
+}
+.brand-wm[data-tone="ink"],
+.brand-wm[data-tone="gradient-ink"] {
+  color: var(--paper);
+  --brand-dot: var(--saffron-bright);
+}
+.brand-dot {
+  color: var(--brand-dot, var(--accent));
+}
+/* A gradient (background-clip: text) paints only inside the box, and the tracking pulls the
+   box in past the last letter's edge: pad it out so no ink is cut off. */
+.brand-wm [data-wm] {
+  padding-inline: 0.06em;
+  margin-inline: -0.06em;
+}
+/* Inside a gradient, the full stop still paints solid. */
+[data-wm] .brand-dot {
+  -webkit-text-fill-color: var(--brand-dot, var(--accent));
+}
+.brand-mark {
+  flex: none;
+  overflow: visible;
+}
+.brand-mark-dot {
+  fill: var(--brand-dot, var(--accent));
+}
+.brand-tagline {
+  font-family: var(--font-brand);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  --brand-dot: var(--accent);
+}
+
 /* Blade edge: the 2px chrome top of an ink band; a highlight runs along it once, carrying the star. */
 .blade-edge {
   position: absolute;
@@ -517,9 +581,9 @@ a:focus-visible > .star {
   margin-left: -50vw;
   transform-origin: 50% 0;
   background:
-    radial-gradient(ellipse 30% 34% at 50% 0%, rgb(224 64 28 / 0.55) 0%, rgb(230 76 39 / 0.455) 10%, rgb(236 87 51 / 0.368) 20%, rgb(243 99 62 / 0.289) 30%, rgb(249 110 74 / 0.219) 40%, rgb(255 122 85 / 0.158) 50%, rgb(255 122 85 / 0.106) 60%, rgb(255 122 85 / 0.063) 70%, rgb(255 122 85 / 0.03) 80%, rgb(255 122 85 / 0.009) 90%, rgb(255 122 85 / 0) 100%),
-    radial-gradient(ellipse 46% 70% at 50% 0%, rgb(240 95 60 / 0.22) 0%, rgb(243 100 65 / 0.174) 10%, rgb(246 106 70 / 0.135) 20%, rgb(249 111 75 / 0.1) 30%, rgb(252 117 80 / 0.072) 40%, rgb(255 122 85 / 0.048) 50%, rgb(255 122 85 / 0.029) 60%, rgb(255 122 85 / 0.016) 70%, rgb(255 122 85 / 0.006) 80%, rgb(255 122 85 / 0.001) 90%, rgb(255 122 85 / 0) 100%),
-    radial-gradient(ellipse 50% 100% at 50% 0%, rgb(255 122 85 / 0.08) 0%, rgb(247 108 71 / 0.065) 12%, rgb(240 93 56 / 0.05) 25%, rgb(232 78 42 / 0.038) 38%, rgb(224 64 28 / 0.026) 50%, rgb(224 64 28 / 0.017) 62%, rgb(224 64 28 / 0.009) 75%, rgb(224 64 28 / 0.003) 88%, rgb(224 64 28 / 0) 100%);
+    radial-gradient(ellipse 30% 34% at 50% 0%, rgb(200 102 28 / 0.55) 0%, rgb(206 107 31 / 0.455) 10%, rgb(212 113 33 / 0.368) 20%, rgb(220 119 37 / 0.289) 30%, rgb(226 125 39 / 0.219) 40%, rgb(232 130 42 / 0.158) 50%, rgb(232 130 42 / 0.106) 60%, rgb(232 130 42 / 0.063) 70%, rgb(232 130 42 / 0.03) 80%, rgb(232 130 42 / 0.009) 90%, rgb(232 130 42 / 0) 100%),
+    radial-gradient(ellipse 46% 70% at 50% 0%, rgb(217 116 35 / 0.22) 0%, rgb(220 119 37 / 0.174) 10%, rgb(223 122 38 / 0.135) 20%, rgb(226 125 39 / 0.1) 30%, rgb(229 127 41 / 0.072) 40%, rgb(232 130 42 / 0.048) 50%, rgb(232 130 42 / 0.029) 60%, rgb(232 130 42 / 0.016) 70%, rgb(232 130 42 / 0.006) 80%, rgb(232 130 42 / 0.001) 90%, rgb(232 130 42 / 0) 100%),
+    radial-gradient(ellipse 50% 100% at 50% 0%, rgb(232 130 42 / 0.08) 0%, rgb(224 123 38 / 0.065) 12%, rgb(217 116 35 / 0.05) 25%, rgb(208 109 32 / 0.038) 38%, rgb(200 102 28 / 0.026) 50%, rgb(200 102 28 / 0.017) 62%, rgb(200 102 28 / 0.009) 75%, rgb(200 102 28 / 0.003) 88%, rgb(200 102 28 / 0) 100%);
 }
 @media (width >= 64rem) {
   .ember {
@@ -604,7 +668,7 @@ a:focus-visible > .star {
 }
 .thread-tick[data-passed] .thread-mark {
   height: 2px;
-  background: var(--verm);
+  background: var(--accent);
 }
 .thread-name {
   position: absolute;
@@ -695,18 +759,12 @@ a:focus-visible > .star {
 }
 
 /* ---- Header ---- */
+/* The logo: the mark (28px) and the wordmark (20px), in the bar's text colour and accent. */
 .header-mono {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  font-weight: 600;
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
-}
-.header-mono .star {
-  width: 0.85em;
-  height: 0.85em;
 }
 .header-nav {
   position: relative;
@@ -728,13 +786,13 @@ a:focus-visible > .star {
 .header-link:is(:hover, :focus-visible, [aria-current="page"]) {
   color: var(--text);
 }
-/* The current route: a 2px vermilion underline, no dots. */
+/* The current route: a 2px saffron underline, no dots. */
 .header-link[aria-current="page"]::after {
   content: "";
   position: absolute;
   inset: auto 0.85rem 0.55rem;
   height: 2px;
-  background: var(--verm);
+  background: var(--accent);
 }
 .header-count {
   margin-left: 0.15rem;
@@ -782,6 +840,8 @@ a:focus-visible > .star {
 .header-capsule {
   --text: var(--text-inv);
   --text-on: var(--ink);
+  --accent: var(--saffron-bright);
+  --accent-text: var(--saffron-bright);
   --text-2: var(--text-inv-2);
   --muted: var(--muted-inv);
   position: fixed;
@@ -813,6 +873,8 @@ a:focus-visible > .star {
 .header-capsule[data-on-ink] {
   --text: var(--ink);
   --text-on: var(--text-inv);
+  --accent: var(--saffron);
+  --accent-text: var(--saffron-ink);
   --text-2: var(--text-2-paper, #4d4842);
   --muted: #6b645c;
   border-color: rgb(22 21 20 / 0.11);
@@ -891,6 +953,8 @@ a:focus-visible > .star {
 .header-slim[data-on-ink] {
   --text: var(--text-inv);
   --text-on: var(--ink);
+  --accent: var(--saffron-bright);
+  --accent-text: var(--saffron-bright);
   --line: var(--line-inv);
   background: rgb(22 21 20 / 0.92);
   color: var(--text-inv);
@@ -994,6 +1058,20 @@ html[data-pt-hold] :is(main, footer) {
   letter-spacing: -0.03em;
   text-align: center;
   overflow-wrap: anywhere;
+}
+/* Home's title is the wordmark: Fraunces 600, lowercase, the full stop solid. */
+.pt-title.pt-brand {
+  font-family: var(--font-brand);
+  font-weight: 600;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.pt-brand.wordmark-ink .brand-dot {
+  color: var(--saffron-bright);
+}
+.pt-brand.wordmark-paper .brand-dot {
+  color: var(--saffron);
 }
 .pt-title.wordmark-sweep {
   animation-delay: 0.3s;
@@ -1125,76 +1203,80 @@ html[data-pt-hold] :is(main, footer) {
   text-transform: uppercase;
 }
 
-/* ---- Home hero: SHREE, with the Slab floating over it ---- */
+/* ---- Home hero: the k.shree wordmark, the tagline under it, then the copy and the Slab ---- */
 .hero {
   overflow-x: clip;
 }
-/* The word's ink is fitted to the content width (SHREE's ink is 4.03em wide in
-   Unbounded 800 at -0.04em, starting 0.04em in: see giantFit), so the stage is a
-   size container and nothing is measured in script. */
+/* The wordmark's ink is fitted to the content width ("k.shree" is 2.667em wide in
+   Fraunces 600 at -0.03em, starting 0.0165em in), so the stage is a size container
+   and nothing is measured in script. One grid: wordmark, tagline, then the Slab and
+   the copy (stacked on phones and tablets, side by side on desktop). */
 .hero-stage {
-  --hero-em: 4.036;
+  --hero-em: 2.667;
   position: relative;
   container-type: inline-size;
-}
-.hero-stage > * {
-  grid-row: 1;
 }
 .hero-name {
   position: relative;
   z-index: 0;
+  grid-column: 1 / -1;
+  grid-row: 1;
   font-size: calc(100cqw / var(--hero-em));
   line-height: 0.86;
-  letter-spacing: -0.04em;
   white-space: nowrap;
 }
 .hero-name .line-mask {
   display: block;
 }
 .hero-name [data-line] {
-  margin-left: -0.04em;
+  margin-left: -0.0165em;
 }
-/* Phones and tablets: the Slab sits under the word, its top edge over the letters' feet. */
+.hero-name .brand-wm {
+  display: block;
+  line-height: inherit;
+}
+/* Right-aligned under the wordmark, its right edge on the content edge. */
+.hero-tagline {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: end;
+  margin-top: clamp(0.5rem, 1.2vw, 1rem);
+  font-size: clamp(20px, 2.2vw, 32px);
+  line-height: 1.2;
+  text-align: right;
+  color: var(--text-2);
+}
 .slab-box {
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-  grid-row: 2 !important;
-  margin-top: calc(-100cqw / var(--hero-em) * 0.1);
+  grid-row: 3;
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
 }
 @media (width >= 48rem) {
   .slab-box {
     grid-column: 2 / span 6;
   }
 }
-/* Desktop: the Slab floats over the right of the word, its top a third of the
-   way down the letters (so SHREE still reads), and the role line sits directly
-   under the word on the left. */
-@media (width >= 64rem) {
-  .slab-box {
-    --col: calc((100% - 11 * var(--gutter)) / 12);
-    grid-column: 1 / -1;
-    grid-row: 1 !important;
-    position: absolute;
-    top: 34%;
-    left: calc(6 * (var(--col) + var(--gutter)));
-    width: calc(5 * var(--col) + 4 * var(--gutter));
-    margin: 0;
-  }
-  /* Room under the copy for the Slab's lower half and its caption. */
-  .hero .hero-copy {
-    min-height: 20vw;
-  }
-  .hero-copy > div {
-    grid-column: 1 / span 6;
-  }
-}
 .hero-copy {
+  grid-column: 1 / -1;
+  grid-row: 4;
   margin-top: clamp(1.75rem, 4vw, 2.5rem);
 }
+/* Desktop: the copy on the left (six columns), the Slab beside it at columns 7–11, both
+   starting under the tagline. */
 @media (width >= 64rem) {
+  /* The device sits inside the canvas's tilt room: lift it so its top meets the role line. */
+  .slab-box {
+    grid-column: 7 / span 5;
+    grid-row: 3;
+    align-self: start;
+    margin-top: -8%;
+  }
   .hero-copy {
-    margin-top: clamp(1.25rem, 2vw, 2rem);
+    grid-column: 1 / span 6;
+    grid-row: 3;
+    margin-top: clamp(1.5rem, 2.5vw, 2.5rem);
   }
 }
 /* "I'm your" + the scrambling word: one line that never reflows. */
@@ -1401,12 +1483,12 @@ html[data-pt-hold] :is(main, footer) {
   z-index: 2;
 }
 
-/* A text link: vermilion text, underlined on hover. */
+/* A text link: saffron text, underlined on hover. */
 .text-link {
   align-items: center;
   min-height: 2.75rem;
   font-weight: 500;
-  color: var(--verm-text);
+  color: var(--accent-text);
 }
 .text-link:is(:hover, :focus-visible),
 a:is(:hover, :focus-visible) .text-link {
@@ -1642,7 +1724,7 @@ a:is(:hover, :focus-visible) .text-link {
   outline: none;
 }
 .register-link:focus-visible::after {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .register-tags {
@@ -1656,7 +1738,7 @@ a:is(:hover, :focus-visible) .text-link {
   inset-inline: 0;
   bottom: -1px;
   height: 1px;
-  background: var(--verm);
+  background: var(--accent);
   scale: 0 1;
   transform-origin: left;
   transition: scale 0.45s var(--ease-out);
@@ -1763,10 +1845,10 @@ a:is(:hover, :focus-visible) .text-link {
   text-transform: uppercase;
 }
 .layer-row:hover {
-  background: rgb(224 64 28 / 0.08);
+  background: rgb(200 102 28 / 0.08);
 }
 .layer-row:focus-within {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .layer-box {
@@ -1778,8 +1860,8 @@ a:is(:hover, :focus-visible) .text-link {
   outline: none;
 }
 .layer-box:checked {
-  border-color: var(--verm);
-  background: linear-gradient(var(--verm), var(--verm)) center / 8px 8px no-repeat;
+  border-color: var(--accent);
+  background: linear-gradient(var(--accent), var(--accent)) center / 8px 8px no-repeat;
 }
 @media (max-width: 1023.98px) {
   .layers {
@@ -1828,7 +1910,7 @@ a:is(:hover, :focus-visible) .text-link {
   pointer-events: none;
 }
 .callout-lines line {
-  stroke: var(--verm);
+  stroke: var(--accent);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -1843,7 +1925,7 @@ a:is(:hover, :focus-visible) .text-link {
   translate: -50% -50%;
   border: 2px solid var(--card);
   border-radius: 99px;
-  background: var(--verm);
+  background: var(--accent);
 }
 .callout {
   position: absolute;
@@ -1858,7 +1940,7 @@ a:is(:hover, :focus-visible) .text-link {
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
-  border: 1.5px solid var(--verm);
+  border: 1.5px solid var(--accent);
   border-radius: 99px;
   background: var(--card);
   color: var(--text);
@@ -1871,7 +1953,8 @@ a:is(:hover, :focus-visible) .text-link {
 }
 .callout[data-hot] > span,
 .callout:hover > span {
-  background: var(--verm);
+  border-color: var(--saffron-ink);
+  background: var(--saffron-ink);
   color: #fff;
 }
 @media (max-width: 767.98px) {
@@ -1894,7 +1977,7 @@ a:is(:hover, :focus-visible) .text-link {
 }
 .challenge[data-hot],
 .challenge:focus {
-  border-color: var(--verm);
+  border-color: var(--accent);
 }
 .challenge-numeral {
   font-family: var(--font-sans);
@@ -1904,7 +1987,7 @@ a:is(:hover, :focus-visible) .text-link {
   transition: color 0.25s;
 }
 .challenge[data-hot] .challenge-numeral {
-  color: var(--verm);
+  color: var(--accent);
 }
 @media (width >= 64rem) {
   .challenge {
@@ -2017,7 +2100,7 @@ a:is(:hover, :focus-visible) .text-link {
 .lab {
   --flood-bg: var(--ink);
   --flood-text: var(--text-inv);
-  --flood-accent: var(--verm);
+  --flood-accent: var(--saffron-bright);
   --text: var(--flood-text);
   --text-on: var(--flood-bg);
   --text-2: color-mix(in srgb, var(--flood-text) 82%, transparent);
@@ -2179,7 +2262,7 @@ a:is(:hover, :focus-visible) .text-link {
   cursor: pointer;
 }
 .ci-head:focus-visible {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -2206,7 +2289,7 @@ a:is(:hover, :focus-visible) .text-link {
 .ci-arrow {
   justify-self: end;
   font-size: 1.25rem;
-  color: var(--verm-text);
+  color: var(--accent-text);
   opacity: 0;
   transform: translateX(-8px);
   transition:
@@ -2214,7 +2297,7 @@ a:is(:hover, :focus-visible) .text-link {
     transform 0.45s var(--ease-blade);
 }
 .ci-row[data-on] .ci-num {
-  color: var(--verm-text);
+  color: var(--accent-text);
 }
 .ci-row[data-on] .ci-title {
   color: var(--text);
@@ -2710,7 +2793,7 @@ a.company-item:is(:hover, :focus-visible) {
   left: 0;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--verm);
+  border: 2px solid var(--accent);
   border-radius: 99px;
   background: var(--bg);
   z-index: 1;
@@ -2722,14 +2805,14 @@ a.company-item:is(:hover, :focus-visible) {
   top: 0.5rem;
   bottom: -3.5rem;
   left: 5px;
-  border-left: 2px solid var(--verm);
+  border-left: 2px solid var(--accent);
 }
 .journey-learning::after {
   bottom: -2rem;
   border-left-style: dashed;
 }
 .journey-learning::before {
-  background: var(--verm);
+  background: var(--accent);
 }
 .journey-points {
   display: grid;
@@ -2895,7 +2978,7 @@ a.company-item:is(:hover, :focus-visible) {
 .rail-sq {
   width: 10px;
   height: 10px;
-  background: var(--verm);
+  background: var(--accent);
   transition: scale 0.35s var(--ease-out);
 }
 .rail-plus {
@@ -2998,7 +3081,7 @@ a.company-item:is(:hover, :focus-visible) {
 }
 .legend-dashed,
 .chip.legend-dashed {
-  border: 1px dashed var(--verm);
+  border: 1px dashed var(--accent);
   background: transparent;
   color: var(--text);
 }
@@ -3024,7 +3107,7 @@ div.brief-row {
   font-weight: 500;
   color: var(--text);
 }
-/* Fields on cards: a hairline border, a vermilion ring on focus. */
+/* Fields on cards: a hairline border, a saffron ring on focus. */
 .brief-input {
   display: block;
   width: 100%;
@@ -3038,12 +3121,12 @@ div.brief-row {
   transition: border-color 0.2s;
 }
 .brief-input:focus {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: transparent;
 }
 .brief-input[aria-invalid="true"] {
-  border-color: var(--verm-text);
+  border-color: var(--accent-text);
 }
 .brief-message {
   field-sizing: content;
@@ -3067,11 +3150,11 @@ div.brief-row {
   background: var(--card);
 }
 .chip-radio[data-on] .chip-dot {
-  background: var(--verm);
+  background: var(--accent);
   box-shadow: none;
 }
 .chip-radio:has(:focus-visible) {
-  outline: 2px solid var(--verm);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .chip-radio[data-disabled] {
@@ -3099,7 +3182,7 @@ div.brief-row {
   color: var(--muted);
 }
 .brief-count[data-over] {
-  color: var(--verm-text);
+  color: var(--accent-text);
 }
 /* Honeypot: off screen rather than display:none, which some bots detect. */
 .brief-honeypot {
@@ -3217,7 +3300,7 @@ div.brief-row {
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: var(--verm);
+    background: var(--accent);
   }
   .chip-dot-off {
     background: var(--muted);
@@ -3225,14 +3308,16 @@ div.brief-row {
 
   /*
    * The primary button: a sharp rectangle in the text colour (ink on paper,
-   * paper on ink), the label, then a vermilion square with a white arrow,
+   * paper on ink), the label, then a saffron square with a white arrow,
    * flush to the right edge. On hover or focus the square floods the whole
    * button from right to left, a 2px chrome edge riding its front.
    */
   .cta {
     --cta-h: 52px;
-    /* How much of the button is vermilion, from the right: the arrow's square at rest, all of it on hover. */
+    /* How much of the button is saffron, from the right: the arrow's square at rest, all of it on hover. */
     --cta-fill: var(--cta-h);
+    /* The square is saffron at rest; the flood is --saffron-ink, so the white label stays at 5.5:1. */
+    --cta-tint: var(--saffron);
     position: relative;
     display: inline-flex;
     flex: none;
@@ -3241,15 +3326,17 @@ div.brief-row {
     padding-left: 20px;
     overflow: hidden;
     border-radius: 2px;
-    /* Both colours in one layer, so no ink can fringe the vermilion's edges. */
-    background: linear-gradient(to right, var(--text) calc(100% - var(--cta-fill)), var(--verm) 0);
+    /* Both colours in one layer, so no ink can fringe the saffron's edges. */
+    background: linear-gradient(to right, var(--text) calc(100% - var(--cta-fill)), var(--cta-tint) 0);
     color: var(--text-on);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
-    transition: --cta-fill 0.45s var(--ease-blade);
+    transition:
+      --cta-fill 0.45s var(--ease-blade),
+      --cta-tint 0.45s var(--ease-blade);
   }
   /* The chrome edge on the flood's front; it shows only while it moves in. */
   .cta::after {
@@ -3283,6 +3370,7 @@ div.brief-row {
   }
   .cta:is(:hover, :focus-visible) {
     --cta-fill: 100%;
+    --cta-tint: var(--saffron-ink);
   }
   .cta:is(:hover, :focus-visible)::after {
     animation: cta-edge-fade 0.45s linear forwards;
@@ -3297,7 +3385,7 @@ div.brief-row {
     transform: translateY(1px);
   }
   .cta:focus-visible {
-    outline: 2px solid var(--verm);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
 
@@ -3352,6 +3440,11 @@ div.brief-row {
   syntax: "<length-percentage>";
   inherits: true;
   initial-value: 0px;
+}
+@property --cta-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c8661c;
 }
 @keyframes cta-edge-fade {
   0%,
@@ -3423,7 +3516,7 @@ div.brief-row {
 }
 .section-head-label b {
   font-weight: 500;
-  color: var(--verm-text);
+  color: var(--accent-text);
 }
 .section-head h2 {
   font-weight: 500;
@@ -3641,6 +3734,13 @@ div.brief-row {
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.035em;
+}
+/* The tagline under the heading: small, in the band's secondary text (the inverse on ink). */
+.footer-tagline {
+  margin-top: 0.75rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.3;
+  color: var(--text-2);
 }
 /* "Still scrolling? Good sign.": its own line, well clear of the heading under it. */
 .footer-aside {

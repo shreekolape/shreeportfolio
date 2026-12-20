@@ -11,6 +11,7 @@ import { TextRise } from "@/components/type/TextRise";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { Tagline } from "@/components/brand/Wordmark";
 import { Wordmark } from "./Wordmark";
 
 /**
@@ -40,6 +41,9 @@ export function Footer() {
           <div className="col-span-full lg:col-span-7">
             <p className="footer-aside t-mono">{footer.aside}</p>
             <TextRise id="footer-cta-heading" as="h2" text={footer.heading} className="footer-heading" />
+            <p className="footer-tagline">
+              <Tagline />
+            </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <CtaLink href={footer.cta.href} label={footer.cta.label} cursor={site.cursor.sayHi} />
               <p className="footer-reply">{footer.reply}</p>
