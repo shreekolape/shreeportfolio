@@ -20,7 +20,7 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-heading" className="hero relative isolate">
-      <div className="wrap relative flex min-h-[100svh] flex-col justify-center pb-12 pt-[calc(var(--header-h)+2rem)]">
+      <div className="wrap hero-inner relative">
         <HeroReveal>
           <div className="hero-stage sheet">
             <HeroName heading={heading} />

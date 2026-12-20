@@ -1286,26 +1286,38 @@ html[data-pt-hold] :is(main, footer) {
     --ry: -17deg;
   }
 }
-/* Desktop: the tagline and then the copy on the left (six columns); the Slab at
-   columns 7–11 beside both. */
+/* Desktop: the whole hero on one screen under the header. The wordmark is sized by
+   width and height (about two thirds of the content width, less on short screens);
+   the left column (tagline, role line, intro, buttons) takes columns 1–6, and the
+   Slab hangs at the right from the final "ee", covering at most their lower half.
+   --hero-fs is resolved where it's used, so its cqw is the stage's width. */
 @media (width >= 64rem) {
-  /* Height the Slab adds beyond the tagline goes to the copy's row, not the tagline's. */
   .hero-stage {
+    --hero-fs: min(calc(68cqw / var(--hero-em)), 38vh);
+    /* Height the Slab adds beyond the tagline goes to the copy's row, not the tagline's. */
     grid-template-rows: auto auto 1fr;
+  }
+  .hero-name {
+    font-size: var(--hero-fs);
   }
   .hero-tagline {
     grid-column: 1 / span 6;
+    margin-top: 1rem;
   }
+  /* Its box starts at the line box's foot; pulled up so the device's top edge sits 0.2em
+     above the baseline (0.07em above the foot), about a third of the wordmark's height
+     and under half of the "e"s (x-height about 0.47em), even at the top of its float. */
   .slab-box {
-    grid-column: 7 / span 5;
+    grid-column: 7 / -1;
     grid-row: 2 / span 2;
-    justify-self: stretch;
-    margin-top: calc(-100cqw / var(--hero-em) * 0.07);
+    justify-self: end;
+    width: min(40vw, 620px);
+    margin-top: calc(var(--hero-fs) * -0.26 - 1rem + 14px);
   }
   .hero-copy {
     grid-column: 1 / span 6;
     grid-row: 3;
-    margin-top: clamp(1.25rem, 1.6vw, 1.5rem);
+    margin-top: 1.25rem;
   }
 }
 /* "I'm your" + the scrambling word: one line that never reflows. */
@@ -1371,16 +1383,32 @@ html[data-pt-hold] :is(main, footer) {
 .hero-actions .cta-text {
   white-space: nowrap;
 }
-/* Desktop: tighter, so the button stays on a laptop's first screen. */
+/* Desktop: tighter (16–24px), so all of it fits on a laptop's first screen. */
 @media (width >= 64rem) {
   .hero-intro-lead {
     margin-top: 1rem;
   }
   .hero-intro-line {
-    margin-top: 0.625rem;
+    margin-top: 0.5rem;
   }
   .hero-actions {
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
+  }
+}
+/* The hero's box: a full screen under the header, its content centred in what's left. */
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-top: calc(var(--header-h) + 2rem);
+  padding-bottom: 3rem;
+}
+@media (width >= 64rem) {
+  .hero-inner {
+    min-height: calc(100svh - var(--header-h));
+    margin-top: var(--header-h);
+    padding-block: clamp(0.75rem, 3vh, 2.5rem);
   }
 }
 @media (width < 380px) {
