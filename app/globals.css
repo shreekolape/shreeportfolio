@@ -3248,7 +3248,7 @@ a.company-item:is(:hover, :focus-visible) {
   margin-top: 1.25rem;
 }
 /* The answers are short sentences: Geist, sentence case, wrapping inside the pill if they must. */
-.fit-chips .chip-radio {
+:is(.fit-chips, .call-chips) .chip-radio {
   border-radius: 1.375rem;
   font-family: var(--font-sans);
   font-size: 0.9375rem;
@@ -3265,20 +3265,16 @@ a.company-item:is(:hover, :focus-visible) {
 }
 /* A reveal: closed, it takes no height; opening grows it (grid rows), then its
    content rises and its hairline draws across. */
+/* Closed: no height, and inert (the component sets it), so out of the tab order, the
+   accessibility tree and find-in-page. No visibility toggle: under reduced motion its
+   inherited change is transitioned level by level, which kept the result unfocusable. */
 .fit-reveal {
   display: grid;
   grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows 0.5s var(--ease-blade),
-    visibility 0s 0.5s;
+  transition: grid-template-rows 0.5s var(--ease-blade);
 }
 .fit-reveal[data-open] {
   grid-template-rows: 1fr;
-  visibility: visible;
-  transition:
-    grid-template-rows 0.5s var(--ease-blade),
-    visibility 0s;
 }
 .fit-reveal-inner {
   min-height: 0;
@@ -3422,25 +3418,47 @@ a.company-item:is(:hover, :focus-visible) {
   }
 }
 
-/* ---- Contact: the work order ---- */
-div.brief-row {
-  border-top-color: transparent;
+/* ---- Contact: the call request ---- */
+.call {
+  margin-top: clamp(4.5rem, 9vw, 8rem);
 }
-.brief-row {
+.call-heading {
+  font-size: var(--t-h2);
+  font-weight: 500;
+  line-height: var(--t-h2-lh);
+  letter-spacing: var(--t-h2-tr);
+}
+.call .contact-line {
+  margin-top: 0.875rem;
+}
+/* The form and the thanks share one cell: the thanks replaces the form in its own space. */
+.call-stage {
+  display: grid;
+  margin-top: 1.5rem;
+}
+.call-stage > :is(form, .call-done) {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.call-form[data-gone] {
+  visibility: hidden;
+}
+.call-row {
   padding-block: 1.5rem;
   border-top: 1px solid var(--line);
   min-width: 0;
 }
-.brief-label {
+.call-label {
   display: block;
   margin-bottom: 0.6rem;
   font-weight: 500;
   color: var(--text);
 }
 /* Fields on cards: a hairline border, a saffron ring on focus. */
-.brief-input {
+.call-input {
   display: block;
   width: 100%;
+  max-width: 34rem;
   padding: 0.85rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -3450,19 +3468,138 @@ div.brief-row {
   line-height: 1.4;
   transition: border-color 0.2s;
 }
-.brief-input:focus {
+.call-input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: transparent;
 }
-.brief-input[aria-invalid="true"] {
+.call-input[aria-invalid="true"] {
   border-color: var(--accent-text);
 }
-.brief-message {
-  field-sizing: content;
-  min-height: 7.5rem;
-  max-height: 32rem;
-  resize: vertical;
+.call-input:read-only {
+  cursor: default;
+}
+/* +91 sits inside the field; typing your own "+" code removes it. */
+.call-phone {
+  position: relative;
+  max-width: 34rem;
+}
+.call-prefix {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  translate: 0 -50%;
+  padding-right: 0.75rem;
+  border-right: 1px solid var(--line-strong);
+  color: var(--text-2);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.call-phone:not([data-own]) .call-input {
+  padding-left: 4.25rem;
+}
+.call-check {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.call-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--saffron-ink);
+  cursor: pointer;
+}
+.call-check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.call-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding-top: 0.75rem;
+}
+/* Honeypot: off screen rather than display:none, which some bots detect. */
+.call-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* Turnstile is invisible unless it needs a click; then it takes its own room. */
+.call-turnstile:not(:empty) {
+  margin-top: 1.5rem;
+}
+/* "Sending with your answers: …  Change". */
+.call-summary {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.call-summary-change {
+  margin-left: 0.75rem;
+}
+.call-alert {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.call-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+}
+.call-row + .call-submit,
+.call-honeypot + .call-submit {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.call-done {
+  align-self: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.call-done-heading {
+  max-width: 22ch;
+  font-size: var(--t-h2);
+  font-weight: 500;
+  line-height: var(--t-h2-lh);
+  letter-spacing: var(--t-h2-tr);
+  text-wrap: balance;
+}
+/* RECEIVED: an ink stamp on paper (scoped here; the stamp has no global look). */
+.call-stamp {
+  display: inline-block;
+  margin: 2.5rem 0 0 0.75rem;
+  rotate: -8deg;
+  padding: 0.3rem;
+  border-radius: 0.35rem;
+  background: var(--text);
+}
+.call-stamp .stamp-face {
+  display: block;
+  padding: 0.4em 0.65em;
+  border: 2px solid var(--card);
+  border-radius: 0.2rem;
+  color: var(--card);
+  font-weight: 500;
+  font-size: var(--t-h3);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 .chip-radio {
   min-height: 2.75rem;
@@ -3489,82 +3626,6 @@ div.brief-row {
 }
 .chip-radio[data-disabled] {
   cursor: default;
-}
-/* Two short fields side by side from 768px. */
-@media (width >= 48rem) {
-  .brief-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gutter);
-  }
-}
-.brief-input::placeholder {
-  color: var(--muted);
-  opacity: 0.8;
-}
-.brief-input:read-only {
-  cursor: default;
-}
-/* The quiet character count under the brief. */
-.brief-count {
-  margin-top: 0.5rem;
-  text-align: right;
-  color: var(--muted);
-}
-.brief-count[data-over] {
-  color: var(--accent-text);
-}
-/* Honeypot: off screen rather than display:none, which some bots detect. */
-.brief-honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-/* Turnstile is invisible unless it needs a click; then it takes its own room. */
-.brief-turnstile:not(:empty) {
-  margin-top: 1.5rem;
-}
-.brief-alert {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-.brief-done {
-  min-height: 16rem;
-}
-.job-sheet {
-  position: relative;
-  padding: 1.5rem;
-  border: 1px solid var(--line-strong);
-  background: var(--card);
-}
-.job-line {
-  display: grid;
-  grid-template-columns: minmax(6.5rem, 2fr) 5fr;
-  gap: 1rem;
-  align-items: baseline;
-  padding-block: 0.7rem;
-}
-.job-value {
-  min-height: 1.6em;
-  overflow-wrap: anywhere;
-  font-size: var(--t-small);
-  line-height: 1.6;
-}
-.job-value[data-empty] {
-  border-bottom: 2px dotted var(--line-strong);
-  opacity: 0.5;
-}
-.job-tall {
-  min-height: 3.2em;
-}
-.job-stamp {
-  position: absolute;
-  right: 8%;
-  bottom: 10%;
-  transform: rotate(-8deg);
 }
 
 /* Type fitted edge to edge: the size comes from the container's width, so the

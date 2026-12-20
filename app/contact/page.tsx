@@ -2,8 +2,7 @@ import { contact } from "@/content/contact";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { turnstileKeys } from "@/lib/turnstile";
-import { FitFinder } from "@/components/contact/FitFinder";
-import { WorkOrder } from "@/components/contact/WorkOrder";
+import { ContactFlow } from "@/components/contact/ContactFlow";
 import { PuneClock } from "@/components/contact/PuneClock";
 import { SectionRule } from "@/components/grid/SectionRule";
 import { AccentText } from "@/components/type/AccentText";
@@ -36,13 +35,8 @@ export default function ContactPage() {
               </span>
             </a>
           </div>
-          <div className="col-span-full lg:col-span-8">
-            <FitFinder />
-          </div>
+          <ContactFlow turnstileSiteKey={turnstileKeys()?.siteKey} />
         </div>
-        <section id="call" tabIndex={-1} aria-label="Call request" className="outline-none">
-          <WorkOrder turnstileSiteKey={turnstileKeys()?.siteKey} />
-        </section>
       </div>
 
       <section aria-label={contact.details}>

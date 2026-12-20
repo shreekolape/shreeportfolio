@@ -1,16 +1,18 @@
 import { createHash } from "node:crypto";
-import { contactRequestSchema, FIELD_ORDER, fieldErrorsOf, MIN_FILL_MS, type ContactField } from "@/lib/contact-schema";
+import { callRequestSchema, composeMessage, FIELD_ORDER, fieldErrorsOf, MIN_FILL_MS, type CallField } from "@/lib/contact-schema";
 import { turnstileKeys } from "@/lib/turnstile";
 
 /**
- * The contact form's endpoint. Every brief goes to Kassly, Shree's dashboard,
- * which saves the lead and sends the visitor their copy: this route sends no
- * email and stores nothing. Setup: CONTACT_SETUP.md. Order of checks:
+ * The call request's endpoint. Every request goes to Kassly, Shree's dashboard,
+ * which saves the lead: this route sends no email and stores nothing.
+ * Setup and the payload's shape: CONTACT_SETUP.md. Order of checks:
  *   1. the shared schema (400 with field errors)
  *   2. honeypot or a sub-3-second submit: a fake success, nothing forwarded
  *   3. Cloudflare Turnstile, only when its two keys are set (400 verification_failed)
  *   4. the visitor's IP, only ever as a salted SHA-256 hash
- *   5. forward to Kassly (8 s timeout) and map its answer
+ *   5. forward to Kassly (8 s timeout) and map its answer: any 2xx JSON reply is a
+ *      success; a redirect or a non-JSON reply (a login page, a proxy's error page)
+ *      is logged and treated as a failure
  * Missing Kassly settings or salt answer 503, so the form offers WhatsApp and email.
  * Nothing secret or internal (keys, Kassly's URL, error details) reaches the browser.
  */
@@ -67,9 +69,9 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "invalid" }, 400);
   }
-  const parsed = contactRequestSchema.safeParse(body);
+  const parsed = callRequestSchema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid", fieldErrors: fieldErrorsOf(parsed.error) }, 400);
-  const { company_url, elapsedMs, turnstileToken, ...brief } = parsed.data;
+  const { company_url, elapsedMs, turnstileToken, ...call } = parsed.data;
 
   // 2. Bots get a fake success and nothing is forwarded.
   if (company_url.trim() || elapsedMs < MIN_FILL_MS) {
@@ -86,51 +88,82 @@ export async function POST(request: Request) {
   // 3. Turnstile, if it is on.
   const ip = visitorIp(request);
   const turnstile = turnstileKeys();
+  /** True only when Turnstile is on and this request passed it. */
+  let verified = false;
   if (turnstile) {
-    const verified = await turnstileOk(turnstileToken, turnstile.secret, ip);
-    if (verified === null) {
+    const passed = await turnstileOk(turnstileToken, turnstile.secret, ip);
+    if (passed === null) {
       console.error("[contact] Turnstile siteverify could not be reached.");
       return json({ error: "unavailable" }, 502);
     }
-    if (!verified) return json({ error: "verification_failed" }, 400);
+    if (!passed) return json({ error: "verification_failed" }, 400);
+    verified = true;
   }
 
   // 4. The IP itself is never forwarded or kept.
   const ipHash = createHash("sha256").update(env.IP_HASH_SALT + ip).digest("hex");
 
-  // 5. Kassly.
+  // 5. Kassly. `name` and `message` repeat the request in the fields Kassly's lead
+  // list already shows; there is no email address to send.
+  const payload = {
+    source: "portfolio",
+    businessName: call.businessName,
+    phone: call.phone,
+    whatsapp: call.whatsapp,
+    wants: call.wants,
+    fit: call.fit,
+    name: call.businessName,
+    message: composeMessage(call),
+    ipHash,
+    verified,
+  };
   let res: Response;
   try {
     res = await fetch(env.KASSLY_INBOUND_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${env.KASSLY_INBOUND_SECRET}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ...brief, ipHash }),
+      headers: { Authorization: `Bearer ${env.KASSLY_INBOUND_SECRET}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
+      // A redirect means the URL is wrong (or points at a login page): never follow it with the secret.
+      redirect: "manual",
     });
   } catch (error) {
     console.error(`[contact] Kassly unreachable: ${error instanceof Error ? error.name : "unknown error"}.`);
     return json({ error: "unavailable" }, 502);
   }
 
-  if (res.status === 201) return json({ ok: true });
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+    console.error(`[contact] Kassly redirected (${res.status || "opaque"}); check KASSLY_INBOUND_URL.`);
+    return json({ error: "unavailable" }, 502);
+  }
   if (res.status === 429) return json({ error: "rate_limited" }, 429);
-  if (res.status === 400) {
+  const isJson = /\bjson\b/i.test(res.headers.get("content-type") ?? "");
+  if (res.ok) {
+    if (isJson) return json({ ok: true });
+    console.error(`[contact] Kassly answered ${res.status} without JSON (${res.headers.get("content-type") || "no content type"}); not counted as received.`);
+    return json({ error: "unavailable" }, 502);
+  }
+  if (res.status === 400 && isJson) {
     const data = (await res.json().catch(() => ({}))) as { fieldErrors?: unknown; errors?: unknown };
     return json({ error: "invalid", fieldErrors: pickFieldErrors(data.fieldErrors ?? data.errors) }, 400);
   }
-  console.error(`[contact] Kassly answered ${res.status}.`);
+  console.error(`[contact] Kassly answered ${res.status}${isJson ? "" : " without JSON"}.`);
   return json({ error: "unavailable" }, 502);
 }
+
+/** Kassly's names for the form's fields, where they differ. */
+const KASSLY_FIELDS: Record<string, CallField> = { name: "businessName" };
 
 /** Kassly's field errors, kept to the form's own fields and plain strings. */
 function pickFieldErrors(raw: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (!FIELD_ORDER.includes(key as ContactField)) continue;
+    const field = KASSLY_FIELDS[key] ?? key;
+    if (!FIELD_ORDER.includes(field as CallField) || out[field]) continue;
     const first = Array.isArray(value) ? value[0] : value;
-    if (typeof first === "string" && first) out[key] = first.slice(0, 200);
+    if (typeof first === "string" && first) out[field] = first.slice(0, 200);
   }
   return out;
 }
