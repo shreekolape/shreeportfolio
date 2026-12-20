@@ -152,7 +152,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     (href: string) => {
       const hash = href.includes("#") ? decodeURIComponent(href.split("#")[1]) : "";
       const target = hash ? document.getElementById(hash) : null;
-      const y = target ? target.getBoundingClientRect().top + window.scrollY : 0;
+      // A target's scroll-margin-top keeps it clear of the header.
+      const y = target ? target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : 0;
       lenis?.scrollTo(y, { immediate: true, force: true });
       window.scrollTo(0, y);
     },

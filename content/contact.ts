@@ -2,7 +2,15 @@
 export const contact = {
   /** The page's giant title. */
   heading: "Contact",
-  subline: "I'm available for freelance projects: websites, web apps and e-commerce stores.",
+  /** The page's description in search results and link previews. */
+  description: "Tell me a little about your business and I'll show you how I can help. Then request a call.",
+
+  /** Under the title: the H1 (`*word*` = the serif italic word), one line, and a skip link. */
+  intro: {
+    heading: "Let's see how this *fits* your business.",
+    line: "Answer three quick questions to see what I'd build for you, or skip straight to a call.",
+    skip: { label: "Skip to the call request", arrow: "↓", href: "#call" },
+  },
 
   form: {
     /** In the order they appear. Limits live in lib/contact-schema.ts. */

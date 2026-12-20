@@ -21,6 +21,7 @@ export function PageTitle({
   join = " ",
   rest,
   tone = "paper",
+  decorative = false,
   children,
 }: {
   title: string;
@@ -29,12 +30,16 @@ export function PageTitle({
   rest?: string;
   /** The page it sits on: ink letters on paper, or paper letters on an ink page. */
   tone?: "paper" | "ink";
+  /** A paragraph hidden from assistive tech instead of the page's <h1> (the page sets its own). */
+  decorative?: boolean;
   children?: ReactNode;
 }) {
-  const ref = useRef<HTMLHeadingElement>(null);
+  const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const Tag = decorative ? "p" : "h1";
   const { ready, covered } = useHeroCue();
   useSweep(ref, { ready });
   const lines = title.split("\n");
+  const label = stripAccents([lines.join(join), rest].filter(Boolean).join(" "));
   const bearing = lines.length === 1 ? leftBearing(title) : 0;
   const style = {
     "--fit-em": fitEm(lines.join(join)) - bearing,
@@ -64,7 +69,13 @@ export function PageTitle({
   return (
     <header>
       <div className="fit-box">
-        <h1 ref={ref} aria-label={stripAccents([lines.join(join), rest].filter(Boolean).join(" "))} className={`fit-text fit-title ${tone === "ink" ? "wm-lines-ink" : "wm-lines-paper"}`} style={style}>
+        <Tag
+          ref={ref}
+          aria-label={decorative ? undefined : label}
+          aria-hidden={decorative || undefined}
+          className={`fit-text fit-title ${tone === "ink" ? "wm-lines-ink" : "wm-lines-paper"}`}
+          style={style}
+        >
           {lines.map((line, i) => (
             <span key={line} aria-hidden="true" className="fit-line" style={bearing ? { marginLeft: `${-bearing}em` } : undefined}>
               {i > 0 && join && <span className="max-md:hidden">{join}</span>}
@@ -80,7 +91,7 @@ export function PageTitle({
               {rest}
             </span>
           )}
-        </h1>
+        </Tag>
       </div>
       {children && <div className="mt-8 flex flex-wrap items-center gap-4">{children}</div>}
     </header>

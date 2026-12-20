@@ -3192,6 +3192,236 @@ a.company-item:is(:hover, :focus-visible) {
   line-height: 1.1;
 }
 
+/* ---- Contact: the intro, then the fit finder ---- */
+.contact-h1 {
+  font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.contact-line {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.0625rem, 1.32vw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+/* Anchors (#fit, #call) land clear of the header. */
+#fit,
+#call {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+.fit {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+.fit-q {
+  position: relative;
+  padding-block: 1.75rem;
+}
+/* Each question sits under a hairline; a revealed one draws it across. */
+.fit-q::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+.fit-q-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.fit-q-num {
+  flex: none;
+  color: var(--saffron-ink);
+}
+.fit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+/* The answers are short sentences: Geist, sentence case, wrapping inside the pill if they must. */
+.fit-chips .chip-radio {
+  border-radius: 1.375rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.fit-show {
+  padding-bottom: 1.75rem;
+}
+.fit-show .cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+/* A reveal: closed, it takes no height; opening grows it (grid rows), then its
+   content rises and its hairline draws across. */
+.fit-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s var(--ease-blade),
+    visibility 0s 0.5s;
+}
+.fit-reveal[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.5s var(--ease-blade),
+    visibility 0s;
+}
+.fit-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Room for the result card's corner marks and focus ring inside the clipped box. */
+.fit-reveal-body {
+  padding: 6px;
+  margin: -6px;
+}
+.fit-reveal[data-open] .fit-reveal-body {
+  animation: fit-rise 0.6s var(--ease-out) both;
+}
+.fit-reveal[data-open] .fit-q::before {
+  animation: fit-draw 0.7s var(--ease-blade) both;
+}
+@keyframes fit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes fit-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The result: a card with + corner marks, wiped in from the left with the chrome edge (0.7 s). */
+.fit-cut {
+  margin-top: 0.5rem;
+  overflow: visible;
+}
+/* Opens a little past the card, so its corner marks aren't clipped. */
+.fit-cut[data-armed][data-in] > :first-child {
+  clip-path: inset(-12px);
+  transition-duration: 0.7s, 0.7s;
+}
+.fit-cut[data-armed][data-in]::after {
+  animation-duration: 0.7s;
+}
+.fit-result {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+}
+.fit-result-heading {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  outline: none;
+}
+.fit-result-heading:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.fit-result-opening {
+  max-width: 52ch;
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.fit-benefits {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.fit-benefit {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  align-items: baseline;
+  padding-left: 0.875rem;
+  border-left: 2px solid transparent;
+}
+.fit-benefit[data-mentioned] {
+  border-left-color: var(--saffron);
+}
+.fit-benefit-num {
+  color: var(--saffron-ink);
+}
+.fit-benefit-text {
+  max-width: 56ch;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.fit-benefit[data-mentioned] .fit-benefit-text {
+  font-weight: 600;
+  color: var(--text);
+}
+.fit-mentioned {
+  margin-bottom: 0.25rem;
+  color: var(--saffron-ink);
+}
+.fit-extra {
+  max-width: 56ch;
+  margin-top: 1rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.fit-sub {
+  font-weight: 500;
+  color: var(--text);
+}
+.fit-build {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.fit-examples {
+  margin-top: 1.5rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.fit-examples .text-link {
+  display: inline;
+}
+.fit-continue {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-reveal,
+  .fit-reveal[data-open] {
+    transition: none;
+  }
+  .fit-reveal[data-open] .fit-reveal-body,
+  .fit-reveal[data-open] .fit-q::before {
+    animation: none;
+  }
+  .fit-cut[data-armed] > :first-child {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+  .fit-cut::after {
+    display: none;
+  }
+}
+
 /* ---- Contact: the work order ---- */
 div.brief-row {
   border-top-color: transparent;
@@ -3481,6 +3711,13 @@ div.brief-row {
   .cta:is(:hover, :focus-visible) .cta-arrow svg {
     transform: translateX(4px);
   }
+  /* Pointing down, to somewhere further down the page; it nudges down on hover. */
+  .cta-arrow[data-down] svg {
+    transform: rotate(90deg);
+  }
+  .cta:is(:hover, :focus-visible) .cta-arrow[data-down] svg {
+    transform: rotate(90deg) translateX(4px);
+  }
   .cta:active {
     transform: translateY(1px);
   }
@@ -3531,6 +3768,9 @@ div.brief-row {
     .cta:is(:hover, :focus-visible) .cta-arrow svg,
     .cta-text:is(:hover, :focus-visible) .cta-text-arrow {
       transform: none;
+    }
+    .cta:is(:hover, :focus-visible) .cta-arrow[data-down] svg {
+      transform: rotate(90deg);
     }
   }
 }

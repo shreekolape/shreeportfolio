@@ -22,7 +22,7 @@ const MEASURED: Record<string, number> = {
   "SHEET NOT FOUND.": 11.985,
   "SHEET NOT": 7.048,
   "FOUND.": 4.715,
-  "START A": 5.273,
+  CONTACT: 6.164,
   "404": 2.635,
   CHRIST: 4.655,
   TCEA: 3.423,
