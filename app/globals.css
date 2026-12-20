@@ -1209,8 +1209,8 @@ html[data-pt-hold] :is(main, footer) {
 }
 /* The wordmark's ink is fitted to the content width ("k.shree" is 2.667em wide in
    Fraunces 600 at -0.03em, starting 0.0165em in), so the stage is a size container
-   and nothing is measured in script. One grid: wordmark, tagline, then the Slab and
-   the copy (stacked on phones and tablets, side by side on desktop). */
+   and nothing is measured in script. One grid: wordmark, tagline, the copy and the
+   Slab (one column on phones, with the Slab last; side by side from tablets up). */
 .hero-stage {
   --hero-em: 2.667;
   position: relative;
@@ -1241,25 +1241,27 @@ html[data-pt-hold] :is(main, footer) {
   grid-row: 2;
   justify-self: start;
   align-self: start;
-  max-width: 47%;
   margin-top: clamp(0.5rem, 1.2vw, 1rem);
   font-size: clamp(20px, 2.2vw, 32px);
   line-height: 1.2;
   color: var(--text-2);
 }
-/* The Slab hangs from the wordmark's lower right: its device's top edge sits on the
-   letters' baseline (0.07em above the line box's foot), so it never covers a letter.
-   The box's top is on the baseline; the device starts a few pixels below, and its float
-   (up to 12px) never lifts it above the line. */
+/* Phones: the Slab after the buttons, the column's full width (at most 520px), tilted
+   less, so its corners stay inside the screen. At least 24px from the buttons to the
+   device at the top of its float (the tilt and the 12px float lift it 14px above its
+   box's 1rem padding), and 24px below its caption. */
 .slab-box {
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: end;
+  grid-row: 4;
+  justify-self: center;
   align-self: start;
-  width: 53%;
-  margin-top: calc(-100cqw / var(--hero-em) * 0.07);
+  width: 100%;
+  max-width: 520px;
+  margin-block: calc(24px + 14px - 1rem) 24px;
+  --rx: 5deg;
+  --ry: -6deg;
 }
 .hero-copy {
   grid-column: 1 / -1;
@@ -1275,8 +1277,13 @@ html[data-pt-hold] :is(main, footer) {
   /* Wider here, so its tilted near corner rises further as it floats: start it lower. */
   .slab-box {
     grid-column: 4 / -1;
+    grid-row: 2;
+    justify-self: stretch;
     width: auto;
-    margin-top: calc(-100cqw / var(--hero-em) * 0.07 + 16px);
+    max-width: none;
+    margin-block: calc(-100cqw / var(--hero-em) * 0.07 + 16px) 0;
+    --rx: 9deg;
+    --ry: -17deg;
   }
 }
 /* Desktop: the tagline and then the copy on the left (six columns); the Slab at

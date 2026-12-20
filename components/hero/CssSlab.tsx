@@ -36,7 +36,7 @@ export function CssSlab({ screens, index, tilt, hidden }: { screens: readonly Sl
                 alt={i === index ? s.alt : ""}
                 fill
                 priority={i === 0}
-                sizes="(min-width: 1024px) 40vw, (min-width: 768px) 60vw, 92vw"
+                sizes="(min-width: 1550px) 620px, (min-width: 1024px) 40vw, (min-width: 768px) 60vw, (min-width: 566px) 520px, 92vw"
                 data-on={i === index ? "" : undefined}
                 className="cslab-image"
               />
