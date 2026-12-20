@@ -1506,6 +1506,55 @@ html[data-pt-hold] :is(main, footer) {
   height: 100% !important;
 }
 
+/* How We Work Together: four items under the split heading, each with its own hairline on top. */
+@utility together-y {
+  padding-block: clamp(5rem, 9vw, 9rem);
+}
+.together-grid {
+  display: grid;
+  gap: 2.5rem var(--gutter);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+@media (width >= 48rem) {
+  .together-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .together-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.together-item {
+  position: relative;
+  padding-top: 1.25rem;
+}
+.together-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+}
+.together-num {
+  color: var(--saffron-ink);
+}
+.together-title {
+  margin-top: 0.9rem;
+  font-size: clamp(1.25rem, 1.55vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.together-line {
+  max-width: 34ch;
+  margin-top: 0.6rem;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
 /* The proof strip: three plain counts between hairlines. */
 .proof {
   display: flex;

@@ -80,6 +80,27 @@ export const home = {
     { value: "2,000+", label: "products on VIVIN" },
   ],
 
+  /** "How We Work Together": right after the proof strip, before Selected Work. */
+  together: {
+    index: "01",
+    label: "Approach",
+    /** `*word*` = the serif italic word. */
+    heading: "How We Work *Together*",
+    items: [
+      {
+        title: "One point of contact.",
+        line: "From the first conversation to launch, you deal with the person building it.",
+      },
+      {
+        title: "Built around how your customers reach you.",
+        line: "Calls, WhatsApp, forms or orders, set up to fit your business.",
+      },
+      { title: "Easy to run yourself.", line: "Update your content without calling a developer." },
+      { title: "Looked after after launch.", line: "Updates and fixes when you need them." },
+    ],
+    link: { label: "See how this fits your business →", href: "/contact#fit" },
+  },
+
   /**
    * Annotated statement, directly after the hero: one block where each mono
    * label sits on the cap line of the words after it. `*word*` = accent word.

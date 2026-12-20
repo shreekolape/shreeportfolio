@@ -3,6 +3,7 @@ import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { Hero } from "@/components/sections/Hero";
 import { ProofStrip } from "@/components/sections/ProofStrip";
+import { Together } from "@/components/sections/Together";
 import { CutZone } from "@/components/sections/CutZone";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Lab } from "@/components/sections/Lab";
@@ -13,7 +14,7 @@ import { showTestimonials, testimonials } from "@/content/testimonials";
 export const metadata: Metadata = pageMetadata({ description: site.brand.description, path: "/" });
 
 /**
- * Hero (paper) → proof strip → Selected Work (paper) → the Lab (ink, cutting
+ * Hero (paper) → proof strip → How We Work Together (paper) → Selected Work (paper) → the Lab (ink, cutting
  * over Work) → Services (paper) → Kind words (paper; only once switched on in
  * content/testimonials.ts) → footer (ink).
  */
@@ -22,6 +23,7 @@ export default function Home() {
     <>
       <Hero />
       <ProofStrip />
+      <Together />
       <CutZone work={<SelectedWork />} lab={<Lab />} />
       <WhatIDo />
       {showTestimonials && testimonials.length > 0 && <Testimonials />}
