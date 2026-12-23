@@ -54,13 +54,13 @@ const fraunces = Fraunces({
   adjustFontFallback: true,
 });
 
+// Preloaded: the hero's meta row and the header's clock show it on the first screen.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   weight: ["400", "500"],
   subsets: ["latin"],
   display: "swap",
   adjustFontFallback: true,
-  preload: false,
 });
 
 const { brand } = site;

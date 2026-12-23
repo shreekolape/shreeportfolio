@@ -1203,25 +1203,70 @@ html[data-pt-hold] :is(main, footer) {
   text-transform: uppercase;
 }
 
-/* ---- Home hero: the k.shree wordmark, the tagline under it, then the copy and the Slab ---- */
+/* ---- Home hero: the meta row, the stage (wordmark, tagline, Slab), the bottom row ---- */
 .hero {
   overflow-x: clip;
 }
-/* The wordmark's ink is fitted to the content width ("k.shree" is 2.667em wide in
-   Fraunces 600 at -0.03em, starting 0.0165em in), so the stage is a size container
-   and nothing is measured in script. One grid: wordmark, tagline, the copy and the
-   Slab (one column on phones, with the Slab last; side by side from tablets up). */
+/* A full screen; from desktop up, a full screen under the header. The meta row sits
+   at the top, the bottom row at the foot, and the stage takes the height between. */
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: calc(var(--header-h) + 1.25rem);
+  padding-bottom: 2.5rem;
+}
+.hero-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Meta row: descriptor · place · year · availability, spread edge to edge over a
+   hairline. Phones: the short line over the pill, without the year. */
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.hero-meta-wide {
+  display: none;
+}
+.hero-meta-pill {
+  color: var(--text-2);
+}
+
+/* The stage: the wordmark (fitted to its font size: "k.shree" is 2.667em wide in
+   Fraunces 600 at -0.03em, starting 0.0165em in) with the tagline locked under it,
+   and the Slab. --hero-fs is resolved where it's used, so its cqw is the stage's
+   width; nothing is measured in script. Phones: the wordmark spans the width, the
+   tagline sits right-aligned under it, and the Slab follows at full width. */
 .hero-stage {
   --hero-em: 2.667;
+  --hero-fs: calc(100cqw / var(--hero-em));
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  align-content: center;
+  margin-top: 2rem;
   container-type: inline-size;
+}
+.hero-mark {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 .hero-name {
   position: relative;
   z-index: 0;
   grid-column: 1 / -1;
   grid-row: 1;
-  font-size: calc(100cqw / var(--hero-em));
+  font-size: var(--hero-fs);
   line-height: 0.86;
   white-space: nowrap;
 }
@@ -1235,94 +1280,39 @@ html[data-pt-hold] :is(main, footer) {
   display: block;
   line-height: inherit;
 }
-/* Left-aligned directly under the wordmark, clear of the Slab. */
+/* 8–12px under the letters' baseline (0.07em above the line box's foot). */
 .hero-tagline {
   grid-column: 1 / -1;
   grid-row: 2;
-  justify-self: start;
-  align-self: start;
-  margin-top: clamp(0.5rem, 1.2vw, 1rem);
+  justify-self: end;
+  margin-top: calc(var(--hero-fs) * -0.07 + 0.5rem);
   font-size: clamp(20px, 2.2vw, 32px);
   line-height: 1.2;
   color: var(--text-2);
 }
-/* Phones: the Slab after the buttons, the column's full width (at most 520px), tilted
-   less, so its corners stay inside the screen. At least 24px from the buttons to the
-   device at the top of its float (the tilt and the 12px float lift it 14px above its
-   box's 1rem padding), and 24px below its caption. */
+/* Phones: the column's full width (at most 520px), tilted less so its corners stay
+   inside the screen; at least 24px under the tagline even at the top of its float
+   (the tilt and the 12px float lift it up to 16px above its box's 1rem padding). */
 .slab-box {
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-  grid-row: 4;
+  grid-row: 3;
   justify-self: center;
-  align-self: start;
   width: 100%;
   max-width: 520px;
-  margin-block: calc(24px + 14px - 1rem) 24px;
+  margin-top: calc(24px + 16px - 1rem);
   --rx: 5deg;
   --ry: -6deg;
 }
-.hero-copy {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  margin-top: clamp(1.75rem, 4vw, 2.5rem);
-}
-/* Tablets: the tagline over three columns, the Slab over the other five. */
-@media (width >= 48rem) {
-  .hero-tagline {
-    grid-column: 1 / span 3;
-    max-width: none;
-  }
-  /* Wider here, so its tilted near corner rises further as it floats: start it lower. */
-  .slab-box {
-    grid-column: 4 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-    width: auto;
-    max-width: none;
-    margin-block: calc(-100cqw / var(--hero-em) * 0.07 + 16px) 0;
-    --rx: 9deg;
-    --ry: -17deg;
-  }
-}
-/* Desktop: the whole hero on one screen under the header. The wordmark is sized by
-   width and height (about two thirds of the content width, less on short screens);
-   the left column (tagline, role line, intro, buttons) takes columns 1–6, and the
-   Slab hangs at the right from the final "ee", covering at most their lower half.
-   --hero-fs is resolved where it's used, so its cqw is the stage's width. */
-@media (width >= 64rem) {
-  .hero-stage {
-    --hero-fs: min(calc(68cqw / var(--hero-em)), 38vh);
-    /* Height the Slab adds beyond the tagline goes to the copy's row, not the tagline's. */
-    grid-template-rows: auto auto 1fr;
-  }
-  .hero-name {
-    font-size: var(--hero-fs);
-  }
-  .hero-tagline {
-    grid-column: 1 / span 6;
-    margin-top: 1rem;
-  }
-  /* Its box starts at the line box's foot; pulled up so the device's top edge sits 0.2em
-     above the baseline (0.07em above the foot), about a third of the wordmark's height
-     and under half of the "e"s (x-height about 0.47em), even at the top of its float. */
-  .slab-box {
-    grid-column: 7 / -1;
-    grid-row: 2 / span 2;
-    justify-self: end;
-    width: min(40vw, 620px);
-    margin-top: calc(var(--hero-fs) * -0.26 - 1rem + 14px);
-  }
-  .hero-copy {
-    grid-column: 1 / span 6;
-    grid-row: 3;
-    margin-top: 1.25rem;
-  }
+
+/* The bottom row: the role line, the question, the answer, then the buttons. */
+.hero-bottom {
+  margin-top: 1.5rem;
 }
 /* "I'm your" + the scrambling word: one line that never reflows. */
 .hero-role {
-  font-size: clamp(28px, 3.4vw, 52px);
+  font-size: clamp(26px, 2.6vw, 40px);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.03em;
@@ -1354,11 +1344,10 @@ html[data-pt-hold] :is(main, footer) {
   text-align: center;
   color: var(--muted);
 }
-/* The intro under the role line: who it's for (Geist 500), then what I do for them (Geist 400). */
+/* The question (Geist 500), then the answer (Geist 400, at most 52ch). */
 .hero-intro-lead {
-  max-width: 30ch;
-  margin-top: 1.25rem;
-  font-size: clamp(22px, 2.2vw, 30px);
+  margin-top: 0.75rem;
+  font-size: clamp(18px, 1.6vw, 24px);
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -1366,56 +1355,122 @@ html[data-pt-hold] :is(main, footer) {
 }
 .hero-intro-line {
   max-width: 52ch;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   font-size: clamp(1.0625rem, 1.32vw, 1.1875rem);
   line-height: 1.5;
   color: var(--text-2);
 }
-/* The button, 28px, then the text link, on one row; stacked on the narrowest phones. */
-/* The text link drops under the button whenever the row runs out of space. */
+/* Phones: the button across the column, "See the work" under it. */
 .hero-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  margin-top: 2rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin-top: 1.5rem;
+}
+.hero-actions .cta-label {
+  flex: 1;
 }
 .hero-actions .cta-text {
+  align-self: flex-start;
   white-space: nowrap;
 }
-/* Desktop: tighter (16–24px), so all of it fits on a laptop's first screen. */
-@media (width >= 64rem) {
-  .hero-intro-lead {
-    margin-top: 1rem;
+
+/* Tablets and up: the meta row in one line; the wordmark centred at about 62% of the
+   width (less on short screens) with the tagline under its left edge, and the Slab
+   (40vw, at most 560px) over the lower part of "hree", starting 24px past the tagline so
+   it never covers the tagline, the "k" or the full stop. Its top sits about 30% of
+   the wordmark's height above the line box's foot. The bottom row sits on a hairline. */
+@media (width >= 48rem) {
+  .hero-meta {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
-  .hero-intro-line {
-    margin-top: 0.5rem;
+  .hero-meta-short {
+    display: none;
+  }
+  .hero-meta-wide {
+    display: inline;
+  }
+  .hero-stage {
+    --hero-fs: min(calc(62cqw / var(--hero-em)), max(26vh, 56vh - 270px));
+    /* 32px from the hairline to the top of the letters (0.05em under the line box's top). */
+    margin-top: calc(2rem - var(--hero-fs) * 0.05);
+  }
+  .hero-mark {
+    justify-self: center;
+    grid-template-columns: auto 1fr;
+    width: calc(var(--hero-fs) * var(--hero-em));
+  }
+  .hero-tagline {
+    grid-column: 1;
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .slab-box {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    width: clamp(16rem, calc(144vh - 810px), min(40vw, 560px));
+    max-width: none;
+    margin-top: calc(var(--hero-fs) * -0.26 - 1rem + 14px);
+    margin-left: 2.25rem;
+    --rx: 9deg;
+    --ry: -17deg;
+  }
+  .hero-bottom {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
   .hero-actions {
-    margin-top: 1.5rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px 28px;
+  }
+  .hero-actions .cta-label {
+    flex: none;
+  }
+  /* The caption may run past a narrow Slab, centred under it, rather than cut off. */
+  .slab-caption > :first-child {
+    flex-shrink: 0;
   }
 }
-/* The hero's box: a full screen under the header, its content centred in what's left. */
-.hero-inner {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100svh;
-  padding-top: calc(var(--header-h) + 2rem);
-  padding-bottom: 3rem;
+/* Tablets: the Slab ends near the column's edge, so the caption keeps to its right
+   edge and runs left into the space beside the tagline. */
+@media (48rem <= width < 64rem) {
+  .slab-box .slab-caption {
+    justify-content: flex-end;
+  }
 }
+/* Desktop: the hero fills the screen under the header: the meta row at the top, the
+   bottom row at the foot, the stage centred between. The bottom row splits: the
+   text over columns 1–6, the buttons right-aligned over 9–12, bottoms aligned. */
 @media (width >= 64rem) {
   .hero-inner {
     min-height: calc(100svh - var(--header-h));
     margin-top: var(--header-h);
-    padding-block: clamp(0.75rem, 3vh, 2.5rem);
+    padding-block: clamp(0.5rem, 1.5vh, 1.5rem);
   }
-}
-@media (width < 380px) {
+  .hero-bottom {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+  .hero-text {
+    grid-column: 1 / span 6;
+  }
   .hero-actions {
+    grid-column: 9 / -1;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: flex-end;
+    gap: 14px;
+    margin-top: 0;
+  }
+  .hero-actions .cta-text {
+    align-self: flex-end;
   }
 }
 
@@ -1425,8 +1480,8 @@ html[data-pt-hold] :is(main, footer) {
 }
 .slab-caption {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: center;
+  gap: 1.5rem;
   margin-top: 0.75rem;
   color: var(--muted);
   /* One line whatever the font: a fallback face that wraps would shift the hero when the web font lands. */
@@ -1434,8 +1489,22 @@ html[data-pt-hold] :is(main, footer) {
 }
 .slab-caption > :first-child {
   min-width: 0;
+}
+/* Every caption in one cell, only the current one shown: the line keeps one width.
+   Each sits at the cell's end, beside "Sheet 01", whatever its length. */
+.slab-caption-now {
+  display: grid;
+}
+.slab-caption-now > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  text-align: end;
   overflow: hidden;
   text-overflow: ellipsis;
+  visibility: hidden;
+}
+.slab-caption-now > [data-on] {
+  visibility: visible;
 }
 /* CSS Slab: an ink device in perspective. */
 .cslab {

@@ -101,9 +101,15 @@ export function Slab({ screens, nowShowing, sheet }: { screens: readonly SlabScr
           <Slab3D screens={screens.map((s) => s.src)} index={index} active={inView} onReady={onReady} />
         </SlabBoundary>
       )}
+      {/* Every caption sits in one cell, only the current one shown, so the centred line
+          keeps the longest one's width and nothing moves as the screens change. */}
       <p className="slab-caption t-mono" aria-live="off">
-        <span>
-          {nowShowing} · {screens[index].caption}
+        <span className="slab-caption-now">
+          {screens.map((s, i) => (
+            <span key={s.src} data-on={i === index ? "" : undefined}>
+              {nowShowing} · {s.caption}
+            </span>
+          ))}
         </span>
         <span>{sheet}</span>
       </p>

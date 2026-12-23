@@ -13,6 +13,7 @@ import { CtaLink } from "@/components/ui/CtaLink";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Tagline } from "@/components/brand/Wordmark";
 import { Wordmark } from "./Wordmark";
+import { AvailabilityPill } from "@/components/ui/AvailabilityPill";
 
 /**
  * Shared footer, on every page: an ink band under a blade edge, laid out like
@@ -115,19 +116,14 @@ function ContactTable() {
  */
 function FooterStatus() {
   const { base } = site.footer;
-  const { status, bookedUntil } = site.availability;
   const time = usePuneClock();
-  const booked = status === "booked";
   return (
     <p className="footer-status-line">
       <span suppressHydrationWarning>
         {base.place} <time className="footer-time">{time ?? "--:--"}</time> {base.zone}
       </span>
       <span aria-hidden="true">·</span>
-      <span className="chip footer-pill">
-        <span aria-hidden="true" className={`chip-dot ${booked ? "chip-dot-off" : ""}`} />
-        {booked ? base.booked.replace("{date}", bookedUntil ?? "") : base.open}
-      </span>
+      <AvailabilityPill className="footer-pill" />
       <span aria-hidden="true">·</span>
       <span>{base.replies}</span>
     </p>
