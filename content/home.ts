@@ -32,17 +32,6 @@ export const home = {
      */
     heading: "k.shree, design & systems by Shree Kolape, Pune",
     /**
-     * The meta row over the wordmark, spread edge to edge on desktop: descriptor ·
-     * place · year · the availability pill (site.availability). Phones show `short`
-     * over the pill instead, without the year.
-     */
-    meta: {
-      descriptor: site.brand.descriptor,
-      place: site.header.location,
-      year: "©2026",
-      short: "Design & Systems · Pune, IN",
-    },
-    /**
      * The role line under the name: "I'm your" + a word that scrambles to the
      * next every couple of seconds, in this order, looping. Reduced motion
      * shows `still`. Screen readers hear `spoken` once instead.

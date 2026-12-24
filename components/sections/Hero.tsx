@@ -4,13 +4,11 @@ import { Tagline } from "@/components/brand/Wordmark";
 import { RoleScramble } from "@/components/hero/RoleScramble";
 import { Slab } from "@/components/hero/Slab";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { AvailabilityPill } from "@/components/ui/AvailabilityPill";
 import { CtaArrow } from "@/components/ui/CtaArrow";
 import { HeroReveal } from "./HeroReveal";
 
 /**
- * Home hero, in three zones:
- *  - the meta row (descriptor · place · year · availability pill) under the header;
+ * Home hero, in two zones:
  *  - the stage: the k.shree wordmark centred with the tagline locked under its
  *    left edge, and the Slab hanging over the lower part of "hree", its caption under it;
  *  - the bottom row: the role line, the question and the answer on the left, the
@@ -20,21 +18,13 @@ import { HeroReveal } from "./HeroReveal";
  * reads the full name from a visually hidden span.
  */
 export function Hero() {
-  const { heading, meta, role, intro, primary, secondary, slab } = home.hero;
+  const { heading, role, intro, primary, secondary, slab } = home.hero;
   const screens = slab.cycle.map((s) => ({ src: s.src, alt: s.alt, host: s.host, caption: s.concept ? `${s.title} · ${slab.concept}` : s.title }));
 
   return (
     <section aria-labelledby="hero-heading" className="hero relative isolate">
       <div className="wrap hero-inner relative">
         <HeroReveal className="hero-frame">
-          <div data-hero-fade="" className="hero-meta t-mono">
-            <span className="hero-meta-short">{meta.short}</span>
-            <span className="hero-meta-wide">{meta.descriptor}</span>
-            <span className="hero-meta-wide">{meta.place}</span>
-            <span className="hero-meta-wide">{meta.year}</span>
-            <AvailabilityPill className="hero-meta-pill" />
-          </div>
-
           <div className="hero-stage">
             <div className="hero-mark">
               <HeroName heading={heading} />

@@ -1203,12 +1203,12 @@ html[data-pt-hold] :is(main, footer) {
   text-transform: uppercase;
 }
 
-/* ---- Home hero: the meta row, the stage (wordmark, tagline, Slab), the bottom row ---- */
+/* ---- Home hero: the stage (wordmark, tagline, Slab), then the bottom row ---- */
 .hero {
   overflow-x: clip;
 }
-/* A full screen; from desktop up, a full screen under the header. The meta row sits
-   at the top, the bottom row at the foot, and the stage takes the height between. */
+/* A full screen; from desktop up, a full screen under the header. The bottom row sits
+   at the foot, and the stage takes the height above it. */
 .hero-inner {
   display: flex;
   flex-direction: column;
@@ -1220,24 +1220,6 @@ html[data-pt-hold] :is(main, footer) {
   display: flex;
   flex: 1;
   flex-direction: column;
-}
-
-/* Meta row: descriptor · place · year · availability, spread edge to edge over a
-   hairline. Phones: the short line over the pill, without the year. */
-.hero-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.625rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-}
-.hero-meta-wide {
-  display: none;
-}
-.hero-meta-pill {
-  color: var(--text-2);
 }
 
 /* The stage: the wordmark (fitted to its font size: "k.shree" is 2.667em wide in
@@ -1253,7 +1235,7 @@ html[data-pt-hold] :is(main, footer) {
   grid-template-columns: minmax(0, 1fr);
   flex: 1;
   align-content: center;
-  margin-top: 2rem;
+  margin-top: 1rem;
   container-type: inline-size;
 }
 .hero-mark {
@@ -1376,27 +1358,16 @@ html[data-pt-hold] :is(main, footer) {
   white-space: nowrap;
 }
 
-/* Tablets and up: the meta row in one line; the wordmark centred at about 62% of the
-   width (less on short screens) with the tagline under its left edge, and the Slab
-   (40vw, at most 560px) over the lower part of "hree", starting 24px past the tagline so
-   it never covers the tagline, the "k" or the full stop. Its top sits about 30% of
-   the wordmark's height above the line box's foot. The bottom row sits on a hairline. */
+/* Tablets and up: the wordmark centred at about 62% of the width (less on short
+   screens) with the tagline under its left edge, and the Slab (40vw, at most 560px)
+   over the lower part of "hree", starting 24px past the tagline so it never covers the
+   tagline, the "k" or the full stop. Its top sits about 30% of the wordmark's height
+   above the line box's foot. */
 @media (width >= 48rem) {
-  .hero-meta {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .hero-meta-short {
-    display: none;
-  }
-  .hero-meta-wide {
-    display: inline;
-  }
   .hero-stage {
-    --hero-fs: min(calc(62cqw / var(--hero-em)), max(26vh, 56vh - 270px));
-    /* 32px from the hairline to the top of the letters (0.05em under the line box's top). */
-    margin-top: calc(2rem - var(--hero-fs) * 0.05);
+    --hero-fs: min(calc(62cqw / var(--hero-em)), max(26vh + 45px, 56vh - 225px));
+    /* 24-48px from the header to the top of the letters (0.05em under the line box's top). */
+    margin-top: calc(clamp(1.5rem, 4vh, 3rem) - var(--hero-fs) * 0.05);
   }
   .hero-mark {
     justify-self: center;
@@ -1412,7 +1383,7 @@ html[data-pt-hold] :is(main, footer) {
     grid-column: 2;
     grid-row: 2;
     justify-self: start;
-    width: clamp(16rem, calc(144vh - 810px), min(40vw, 560px));
+    width: clamp(16rem, calc(144vh - 760px), min(40vw, 560px));
     max-width: none;
     margin-top: calc(var(--hero-fs) * -0.26 - 1rem + 14px);
     margin-left: 2.25rem;
@@ -1420,9 +1391,7 @@ html[data-pt-hold] :is(main, footer) {
     --ry: -17deg;
   }
   .hero-bottom {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
+    margin-top: 1.5rem;
   }
   .hero-actions {
     flex-direction: row;
@@ -1444,8 +1413,8 @@ html[data-pt-hold] :is(main, footer) {
     justify-content: flex-end;
   }
 }
-/* Desktop: the hero fills the screen under the header: the meta row at the top, the
-   bottom row at the foot, the stage centred between. The bottom row splits: the
+/* Desktop: the hero fills the screen under the header: the bottom row at the foot,
+   the stage centred above it. The bottom row splits: the
    text over columns 1–6, the buttons right-aligned over 9–12, bottoms aligned. */
 @media (width >= 64rem) {
   .hero-inner {
