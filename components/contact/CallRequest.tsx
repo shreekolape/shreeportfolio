@@ -254,6 +254,7 @@ export function CallRequest({
   };
   const alert = status === "error" || status === "rate_limited" || status === "verification_failed" ? message[status] : "";
   const fallbacks = status === "error" || status === "rate_limited";
+  const instagram = site.contact.socials.find((s) => s.label === "Instagram");
 
   return (
     <div className="call-stage">
@@ -419,6 +420,11 @@ export function CallRequest({
                 <a href={`mailto:${site.contact.email}`} className="text-link">
                   {copy.fallback.email}
                 </a>
+                {instagram && (
+                  <a href={instagram.href} target="_blank" rel="noopener noreferrer" className="text-link">
+                    {instagram.label} ↗
+                  </a>
+                )}
               </p>
             )}
           </div>

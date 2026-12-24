@@ -104,6 +104,7 @@ const personJsonLd = {
   alternateName: brand.name,
   url: siteUrl,
   address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
+  sameAs: site.contact.socials.map((s) => s.href),
 };
 
 export const viewport: Viewport = {

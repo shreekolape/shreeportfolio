@@ -141,6 +141,7 @@ export const site = {
     socials: [
       { label: "GitHub", href: "https://github.com/shreekolape" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/pranavkolape/" },
+      { label: "Instagram", href: "https://www.instagram.com/bykshree" },
     ] satisfies SocialLink[],
   },
 } as const;
