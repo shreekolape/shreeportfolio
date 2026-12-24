@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { callRequestSchema, composeMessage, FIELD_ORDER, fieldErrorsOf, MIN_FILL_MS, type CallField } from "@/lib/contact-schema";
+import { callRequestSchema, composeMessage, FIELD_ORDER, fieldErrorsOf, MIN_FILL_MS, otherWantOf, type CallField } from "@/lib/contact-schema";
 import { turnstileKeys } from "@/lib/turnstile";
 
 /**
@@ -111,6 +111,8 @@ export async function POST(request: Request) {
     phone: call.phone,
     whatsapp: call.whatsapp,
     wants: call.wants,
+    /** The few words with "Something else"; left out otherwise. */
+    otherWant: otherWantOf(call) || undefined,
     fit: call.fit,
     name: call.businessName,
     message: composeMessage(call),

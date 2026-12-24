@@ -32,6 +32,8 @@ export const contact = {
       },
       whatsapp: { label: "This number is on WhatsApp" },
       wants: { label: "What do you want built?", required: "Please choose at least one." },
+      /** Shown under the chips while "Something else" is chosen. Optional. */
+      otherWant: { label: "Tell me in a few words", tooLong: "Please keep this under 120 characters." },
     },
     /** Shown on the hidden honeypot field to anything that reads it. */
     honeypot: "Leave this empty",

@@ -48,8 +48,10 @@ What the portfolio sends (JSON, `POST`):
 ```
 
 - `phone` is the number as typed, with `+91 ` in front unless it was typed with its own `+` code.
-- `wants` is one or more of `website`, `online-store`, `ordering-booking`, `admin-panel`,
-  `redesign`, `not-sure` (in that order).
+- `wants` is one or more of `website`, `store`, `mobile-app`, `web-app`, `ordering-booking`,
+  `admin-panel`, `redesign`, `maintenance`, `other`, `not-sure` (in that order).
+- `otherWant` (up to 120 characters) is sent only when `wants` has `other` and the visitor
+  wrote something; it also appears in `message` ("Something else (…)").
 - `fit` is the fit finder's answers, or `null` when the visitor skipped it. `type` is one of
   `cafe`, `clinic`, `store`, `wholesale`, `cause`, `magazine`, `startup`; `problem` is 1–3 (the
   option's position for that type, labels in `content/fit.ts`); `stage` is `none`,

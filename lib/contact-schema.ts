@@ -11,6 +11,8 @@ export const LIMITS = {
   businessName: { min: 2, max: 80 },
   /** As typed; the number sent (with "+91 " in front) may be four characters longer. */
   phone: 24,
+  /** The few words with "Something else". */
+  otherWant: 120,
 } as const;
 
 /** A submission faster than this, counted from the form's first render, is a bot's. */
@@ -70,17 +72,19 @@ export const callSchema = z.object({
     .min(1, f.wants.required)
     .max(WANTS.length)
     .transform((chosen) => WANTS.filter((w) => chosen.includes(w))),
+  /** Optional; sent only with "Something else" (see otherWantOf). */
+  otherWant: z.string().trim().max(LIMITS.otherWant, f.otherWant.tooLong).optional().default(""),
   fit: fitSchema,
 });
 
 export type CallInput = z.input<typeof callSchema>;
 export type CallData = z.output<typeof callSchema>;
 /** The fields a visitor fills in (and that can carry an error). */
-export type CallField = "businessName" | "phone" | "wants";
+export type CallField = "businessName" | "phone" | "wants" | "otherWant";
 export type FieldErrors = Partial<Record<CallField, string>>;
 
 /** Field order on the page: the first invalid one gets focus. */
-export const FIELD_ORDER: readonly CallField[] = ["businessName", "phone", "wants"];
+export const FIELD_ORDER: readonly CallField[] = ["businessName", "phone", "wants", "otherWant"];
 
 /** What the browser posts: the request, plus the anti-spam signals. */
 export const callRequestSchema = callSchema.extend({
@@ -111,14 +115,22 @@ export function validateCall(values: CallInput): FieldErrors {
 /**
  * The plain-text summary sent as `message`, e.g. "Café & restaurant.
  * Problem: Orders and bookings come by phone. Stage: No website yet. Wants: Website,
- * Ordering or booking requests. WhatsApp: yes."
+ * Ordering or booking requests. WhatsApp: yes." With "Something else", its few words
+ * follow it: "Something else (a loyalty card)".
  */
+/** The few words with "Something else", or "" when it isn't chosen. */
+export function otherWantOf(data: Pick<CallData, "wants" | "otherWant">): string {
+  return data.wants.includes("other") ? data.otherWant : "";
+}
+
 export function composeMessage(data: CallData): string {
   const parts: string[] = [];
   if (data.fit) {
     const type = fit.types[data.fit.type];
     parts.push(`${type.label}.`, `Problem: ${type.problems[data.fit.problem - 1]}.`, `Stage: ${fit.stages[data.fit.stage]}.`);
   }
-  parts.push(`Wants: ${data.wants.map((w) => fit.wants[w]).join(", ")}.`, `WhatsApp: ${data.whatsapp ? "yes" : "no"}.`);
+  const other = otherWantOf(data);
+  const wants = data.wants.map((w) => (w === "other" && other ? `${fit.wants[w]} (${other})` : fit.wants[w]));
+  parts.push(`Wants: ${wants.join(", ")}.`, `WhatsApp: ${data.whatsapp ? "yes" : "no"}.`);
   return parts.join(" ");
 }

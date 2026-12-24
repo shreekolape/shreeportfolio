@@ -10,7 +10,18 @@ export const STAGES = ["none", "underperforming", "system"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /** The call request's "What do you want built?" chips, in order. */
-export const WANTS = ["website", "online-store", "ordering-booking", "admin-panel", "redesign", "not-sure"] as const;
+export const WANTS = [
+  "website",
+  "store",
+  "mobile-app",
+  "web-app",
+  "ordering-booking",
+  "admin-panel",
+  "redesign",
+  "maintenance",
+  "other",
+  "not-sure",
+] as const;
 export type Want = (typeof WANTS)[number];
 
 /** Q2's answer: which of the type's three problems (and so which benefit) it is. */
@@ -108,7 +119,7 @@ export const fit = {
         { label: "Swamini Foods", href: "/work/swamini-foods" },
         { label: "TannaBanna (concept)", href: "/lab/tanna-banna" },
       ],
-      preselect: ["online-store", "admin-panel"],
+      preselect: ["store", "admin-panel"],
     },
     wholesale: {
       label: "Wholesale / B2B",
@@ -172,10 +183,14 @@ export const fit = {
   /** The call request's chips. */
   wants: {
     website: "Website",
-    "online-store": "Online store",
+    store: "Online store",
+    "mobile-app": "Mobile app",
+    "web-app": "Web app / dashboard",
     "ordering-booking": "Ordering or booking requests",
     "admin-panel": "Admin panel",
     redesign: "Redesign",
+    maintenance: "Maintenance & support",
+    other: "Something else",
     "not-sure": "Not sure yet",
   } satisfies Record<Want, string>,
 } as const;

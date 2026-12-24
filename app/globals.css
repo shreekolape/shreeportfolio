@@ -3598,6 +3598,10 @@ a.company-item:is(:hover, :focus-visible) {
   gap: 0.625rem;
   padding-top: 0.75rem;
 }
+/* The few words that go with "Something else", under the chips. */
+.call-other {
+  margin-top: 1.25rem;
+}
 /* Honeypot: off screen rather than display:none, which some bots detect. */
 .call-honeypot {
   position: absolute;

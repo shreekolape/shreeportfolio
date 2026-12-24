@@ -34,7 +34,8 @@ const idOf = (field: CallField) => `call-${field}`;
 
 /**
  * The call request: business name, a number (with +91 unless typed with its
- * own code), whether it's on WhatsApp, and what to build. The fit finder's
+ * own code), whether it's on WhatsApp, and what to build ("Something else"
+ * opens an optional few words under the chips). The fit finder's
  * answers, when given, go along with it and are summed up above the button.
  * A request goes to /api/contact (and from there to Kassly); this component
  * only collects, validates and reports. Spam checks are invisible: a honeypot
@@ -67,6 +68,7 @@ export function CallRequest({
   const [businessName, setBusinessName] = useState("");
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState(true);
+  const [otherWant, setOtherWant] = useState("");
   const [touched, setTouched] = useState<Partial<Record<CallField, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
@@ -75,8 +77,14 @@ export function CallRequest({
 
   const sending = status === "sending";
   const success = status === "success";
-  const values = { businessName, phone, whatsapp, wants: [...wants], fit };
-  const found = useMemo(() => validateCall({ businessName, phone, whatsapp, wants: [...wants], fit }), [businessName, phone, whatsapp, wants, fit]);
+  const otherOn = wants.includes("other");
+  /** The few words go only with "Something else". */
+  const other = otherOn ? otherWant : "";
+  const values = { businessName, phone, whatsapp, wants: [...wants], otherWant: other, fit };
+  const found = useMemo(
+    () => validateCall({ businessName, phone, whatsapp, wants: [...wants], otherWant: other, fit }),
+    [businessName, phone, whatsapp, wants, other, fit],
+  );
   const errorOf = (field: CallField) => ((touched[field] || submitted) && found[field]) || serverErrors[field];
   /** A number typed with its own country code replaces the +91. */
   const ownCode = phone.trimStart().startsWith("+");
@@ -356,6 +364,30 @@ export function CallRequest({
             ))}
           </div>
           <FieldError id={idOf("wants")} error={errorOf("wants")} />
+          {otherOn && (
+            <div className="call-other">
+              <label htmlFor={idOf("otherWant")} className="call-label">
+                {f.otherWant.label}
+              </label>
+              <input
+                id={idOf("otherWant")}
+                name="otherWant"
+                type="text"
+                autoComplete="off"
+                maxLength={LIMITS.otherWant}
+                value={otherWant}
+                readOnly={sending}
+                onChange={(e) => {
+                  setOtherWant(e.target.value);
+                  edited("otherWant");
+                }}
+                onBlur={() => touch("otherWant")}
+                className="call-input"
+                {...describe("otherWant")}
+              />
+              <FieldError id={idOf("otherWant")} error={errorOf("otherWant")} />
+            </div>
+          )}
         </fieldset>
 
         {/* Honeypot: off screen (not display:none, which bots skip), out of the tab order and hidden from assistive tech. */}
