@@ -14,7 +14,6 @@ import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CtaArrow } from "@/components/ui/CtaArrow";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Mark } from "@/components/brand/Mark";
-import { Wordmark } from "@/components/brand/Wordmark";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -28,12 +27,11 @@ const COUNTS: Record<string, string> = {
 /** The bar and the capsule carry Work, Lab and About; Contact is the "Let's talk" button. */
 const BAR_NAV = site.nav.filter((n) => n.href !== "/contact");
 
-/** The logo, linking home: the mark and the k.shree wordmark, in the bar's own colours. */
+/** The logo, linking home: the mark alone (32px), in the bar's own colours. The link carries the name. */
 function Monogram({ onClick }: { onClick?: () => void }) {
   return (
     <TransitionLink href={site.home.href} onClick={onClick} aria-label={`${site.brand.name}, home`} className="header-mono">
-      <Mark size={28} />
-      <Wordmark size={20} decorative />
+      <Mark size={32} />
     </TransitionLink>
   );
 }
