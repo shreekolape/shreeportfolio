@@ -1,7 +1,7 @@
 import { TextRise } from "./TextRise";
 
 /**
- * Every section's heading, as an editorial split row under a hairline: a mono
+ * Every section's heading, as an editorial split row: a mono
  * label on the left (`01 / Work`, the number in saffron), the heading in
  * Geist 500 on the right with one serif italic word (`*word*` in the text),
  * and an optional count at the far right. Never an eyebrow stacked on top.

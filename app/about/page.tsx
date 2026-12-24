@@ -63,7 +63,6 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="journey-heading">
-        <SectionRule />
         <Journey
           heading={
             <SectionHead id="journey-heading" index="01" label={about.labels.journey} title={sections.journey} />
@@ -72,24 +71,21 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="how-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <SectionHead id="how-heading" index="02" label={about.labels.howIWork} title={sections.howIWork} />
           <HowRail steps={howIWork} stepLabel={about.stepLabel} />
         </div>
       </section>
 
       <section aria-labelledby="skills-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <SectionHead id="skills-heading" index="03" label={about.labels.skills} title={sections.skills} />
           <Legend tiers={skillTiers} />
         </div>
       </section>
 
       <section aria-labelledby="off-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <SectionHead id="off-heading" index="04" label={about.labels.offClock} title={sections.offClock} />
           <OffClock rows={offClock} />
         </div>

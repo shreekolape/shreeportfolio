@@ -117,7 +117,7 @@ export function Journey({ heading }: { heading: ReactNode }) {
   }, [pinned]);
 
   return (
-    <div ref={ref} className={`journey ${pinned ? "journey-pinned" : "section-y"}`}>
+    <div ref={ref} className={`journey ${pinned ? "journey-pinned" : "section-y-joined"}`}>
       <div className="wrap">
         {heading}
         <div className="journey-body">

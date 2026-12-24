@@ -5,7 +5,6 @@ import Image from "next/image";
 import { clients, showTestimonials, testimonials, testimonialsCopy as copy } from "@/content/testimonials";
 import { typeset } from "@/lib/typography";
 import { CutReveal } from "@/components/blade/CutReveal";
-import { SectionRule } from "@/components/grid/SectionRule";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { GiantHead } from "@/components/type/GiantHead";
 
@@ -39,8 +38,7 @@ export function Testimonials() {
 
   return (
     <section aria-labelledby="kind-words-heading" className="testimonials">
-      <SectionRule />
-      <div className="wrap section-y">
+      <div className="wrap section-y-joined">
         <GiantHead id="kind-words-heading" title={copy.title} labels={clients.map((c) => ({ label: c.name, href: c.url }))} />
 
         <div className="quote-block">

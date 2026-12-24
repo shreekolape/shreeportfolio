@@ -13,7 +13,6 @@ import { Callouts } from "@/components/case/Callouts";
 import { CalloutSync } from "@/components/case/CalloutSync";
 import { DrawingFrame } from "@/components/case/DrawingFrame";
 import { Schedule } from "@/components/case/Schedule";
-import { SectionRule } from "@/components/grid/SectionRule";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Annotation } from "@/components/type/Annotation";
 import { TextRise } from "@/components/type/TextRise";
@@ -43,8 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <SectionRule />
-      <div className="wrap sheet section-y gap-y-6">
+      <div className="wrap sheet section-y-joined gap-y-6">
         <h2 className="t-mono col-span-full text-muted lg:col-span-3">{title}</h2>
         <div className="col-span-full min-w-0 lg:col-span-9">{children}</div>
       </div>
@@ -197,8 +195,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
           {project.gallery.length > 0 && (
             <section aria-labelledby="gallery-heading">
-              <SectionRule />
-              <div className="wrap section-y">
+              <div className="wrap section-y-joined">
                 <h2 id="gallery-heading" className="t-mono text-muted">
                   {L.gallery}
                 </h2>
@@ -234,9 +231,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       </CalloutSync>
 
       <nav aria-label={L.nextNav}>
-        <SectionRule />
         <TransitionLink href={`/work/${next.slug}`} data-cursor={site.cursor.view} className="next-sheet group">
-          <span className="wrap section-y !pb-0 block">
+          <span className="wrap section-y-joined !pb-0 block">
             <span className="t-mono block text-muted">
               {next.title} · {next.category}
             </span>

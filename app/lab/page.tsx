@@ -3,7 +3,6 @@ import { pageMetadata } from "@/lib/metadata";
 import { nextLabSheet } from "@/lib/sheets";
 import { LabIndex } from "@/components/lab/LabIndex";
 import { NextInLab } from "@/components/lab/NextInLab";
-import { SectionRule } from "@/components/grid/SectionRule";
 import { PageTitle } from "@/components/type/PageTitle";
 
 export const metadata = pageMetadata({ title: lab.index.heading, description: lab.index.intro, path: "/lab" });
@@ -19,10 +18,8 @@ export default function LabPage() {
           <p className="t-lead col-span-full md:col-span-7 lg:col-span-7">{intro}</p>
         </div>
       </div>
-      <SectionRule />
       <LabIndex />
-      <SectionRule />
-      <div className="wrap section-y">
+      <div className="wrap section-y-joined">
         <NextInLab sheet={nextLabSheet} />
       </div>
     </>

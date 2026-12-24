@@ -9,7 +9,6 @@ import { countLabel } from "@/lib/countLabel";
 import { pageMetadata } from "@/lib/metadata";
 import { labSheet } from "@/lib/sheets";
 import { DrawingFrame } from "@/components/case/DrawingFrame";
-import { SectionRule } from "@/components/grid/SectionRule";
 import { LabShotFrame } from "@/components/lab/LabShotFrame";
 import { LiveDemoChip } from "@/components/lab/LiveDemoChip";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
@@ -106,8 +105,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       </div>
 
       <section aria-labelledby="idea-heading" className="mt-[clamp(7rem,12vw,12rem)]">
-        <SectionRule />
-        <div className="wrap sheet section-y gap-y-6">
+        <div className="wrap sheet section-y-joined gap-y-6">
           <h2 id="idea-heading" className="t-mono col-span-full text-muted lg:col-span-3">
             {t.idea}
           </h2>
@@ -116,8 +114,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       </section>
 
       <section aria-labelledby="moments-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <SectionHead
             id="moments-heading"
             index="01"
@@ -144,8 +141,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       </section>
 
       <section aria-labelledby="owner-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <SectionHead id="owner-heading" index="02" label={t.owner.label} title={t.owner.heading} />
           <ul className="mt-20">
             {demo.ownerTools.map((tool, i) => (
@@ -177,8 +173,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
 
       {demo.gallery.length > 0 && (
         <section aria-labelledby="gallery-heading">
-          <SectionRule />
-          <div className="wrap section-y">
+          <div className="wrap section-y-joined">
             <h2 id="gallery-heading" className="t-mono text-muted">
               {t.gallery}
             </h2>
@@ -194,8 +189,7 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       )}
 
       <section aria-labelledby="want-heading">
-        <SectionRule />
-        <div className="wrap section-y">
+        <div className="wrap section-y-joined">
           <TextRise id="want-heading" as="h2" text={t.cta.heading} className="t-h2 font-medium" />
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-6">
             <CtaLink href={t.cta.href} label={t.cta.label} cursor={site.cursor.sayHi} />
@@ -205,9 +199,8 @@ export default async function ConceptPage({ params }: PageProps<"/lab/[slug]">) 
       </section>
 
       <nav aria-label={t.next}>
-        <SectionRule />
         <TransitionLink href={`/lab/${next.slug}`} data-cursor={site.cursor.view} className="concept-next block">
-          <span className="wrap section-y block">
+          <span className="wrap section-y-joined block">
             <span className="t-mono block text-muted">
               {labSheet(next.slug)} · {next.name}
             </span>

@@ -21,7 +21,7 @@ export function LabIndex() {
   return (
     <section aria-label={lab.heading} data-band="ink" className="lab lab-index band-guides" style={style}>
       <BladeEdge />
-      <ul className="wrap section-y grid gap-[clamp(6rem,11vw,11rem)]" onPointerLeave={() => flood(null)}>
+      <ul className="wrap section-y-joined grid gap-[clamp(6rem,11vw,11rem)]" onPointerLeave={() => flood(null)}>
         {lab.demos.map((demo, i) => (
           <li
             key={demo.slug}

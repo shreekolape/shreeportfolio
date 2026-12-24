@@ -2826,8 +2826,6 @@ a:is(:hover, :focus-visible) .text-link {
 /* "In good company.": the names in one static row, quiet until hovered. */
 .company {
   margin-top: clamp(4.5rem, 9vw, 8rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
 }
 .company-title {
   font-size: var(--t-lead);
@@ -3977,13 +3975,11 @@ a.company-item:is(:hover, :focus-visible) {
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
-/* Section heads: an editorial split row under a hairline, never an eyebrow stacked on a heading. */
+/* Section heads: an editorial split row, never an eyebrow stacked on a heading. */
 .section-head {
   position: relative;
   display: grid;
   gap: 1rem var(--gutter);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
 }
 .section-head-label {
   color: var(--muted);
@@ -4102,6 +4098,11 @@ a.company-item:is(:hover, :focus-visible) {
 /* Vertical space around every section. */
 @utility section-y {
   padding-block: clamp(7rem, 12vw, 12rem);
+}
+/* A section that follows another with no rule between them: half the space on top,
+   so the gap between the two stays even. */
+@utility section-y-joined {
+  padding-block: clamp(3.5rem, 6vw, 6rem) clamp(7rem, 12vw, 12rem);
 }
 
 /* Measures: body text 62ch, leads 36ch. */
