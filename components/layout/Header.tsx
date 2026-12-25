@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { lab } from "@/content/lab";
 import { featuredProjects } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, visibleSocials } from "@/content/site";
 import { usePuneClock } from "@/hooks/usePuneClock";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
@@ -315,7 +315,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
           <CopyEmailButton email={contact.email} ariaLabel={footer.copyEmailAriaLabel} copiedLabel={footer.copiedLabel} />
         </div>
         <p className="flex flex-wrap items-center gap-x-3">
-          {contact.socials.map((s, i) => (
+          {visibleSocials.map((s, i) => (
             <span key={s.label} className="flex items-center gap-3">
               {i > 0 && <span aria-hidden="true">·</span>}
               <SmartLink href={s.href} className="menu-small">

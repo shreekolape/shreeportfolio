@@ -1,5 +1,5 @@
 import { contact } from "@/content/contact";
-import { site } from "@/content/site";
+import { site, visibleSocials } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { turnstileKeys } from "@/lib/turnstile";
 import { ContactFlow } from "@/components/contact/ContactFlow";
@@ -15,7 +15,7 @@ export const metadata = pageMetadata({ title: "Contact", description: contact.de
 
 /** Contact: the intro, the fit finder (#fit), then the call request (#call), and the direct details. */
 export default function ContactPage() {
-  const { email, socials } = site.contact;
+  const { email } = site.contact;
   const { intro } = contact;
 
   return (
@@ -49,7 +49,7 @@ export default function ContactPage() {
                 <Chip variant="link" href={`mailto:${email}`} label={site.footer.emailLinkLabel} data-cursor={site.cursor.sayHi} />
                 <CopyEmailButton email={email} ariaLabel={site.footer.copyEmailAriaLabel} copiedLabel={site.footer.copiedLabel} />
               </li>
-              {socials.map((s) => (
+              {visibleSocials.map((s) => (
                 <li key={s.label}>
                   <Chip variant="link" href={s.href} label={s.label} />
                 </li>

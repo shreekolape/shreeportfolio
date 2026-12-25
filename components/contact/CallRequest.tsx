@@ -4,7 +4,7 @@ import Script from "next/script";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { contact } from "@/content/contact";
 import { fit as fitCopy, fitSummary, WANTS, type FitAnswers, type Want } from "@/content/fit";
-import { site } from "@/content/site";
+import { site, visibleSocials } from "@/content/site";
 import { FIELD_ORDER, LIMITS, validateCall, type CallField, type FieldErrors } from "@/lib/contact-schema";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/typography";
@@ -254,7 +254,7 @@ export function CallRequest({
   };
   const alert = status === "error" || status === "rate_limited" || status === "verification_failed" ? message[status] : "";
   const fallbacks = status === "error" || status === "rate_limited";
-  const instagram = site.contact.socials.find((s) => s.label === "Instagram");
+  const instagram = visibleSocials.find((s) => s.label === "Instagram");
 
   return (
     <div className="call-stage">

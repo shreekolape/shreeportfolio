@@ -28,8 +28,6 @@ export type Want = (typeof WANTS)[number];
 export type Problem = 1 | 2 | 3;
 export type Three = readonly [string, string, string];
 
-export type Example = { label: string; href: string; external?: boolean };
-
 export type TypeFit = {
   /** Q1's chip, and the first part of the answers summary. */
   label: string;
@@ -42,9 +40,6 @@ export type TypeFit = {
   extra?: string;
   /** "What we'd build:" tags. */
   build: readonly string[];
-  examples: readonly Example[];
-  /** Shown instead of the examples when there are none. */
-  noExample?: string;
   /** The call request's chips chosen by "Continue to a quick call request". */
   preselect: readonly Want[];
 };
@@ -73,7 +68,6 @@ export const fit = {
   show: "Show how k.shree helps",
   mentioned: "What you mentioned",
   build: "What we'd build:",
-  example: "See an example:",
   /** The arrow sits in the button's saffron square. */
   continue: { label: "Continue to a quick call request", arrow: "↓" },
   change: "Change your answers anytime above.",
@@ -89,7 +83,6 @@ export const fit = {
         "Set up properly for search, so nearby customers can find you.",
       ],
       build: ["Online menu", "WhatsApp ordering", "Table requests", "Menu admin"],
-      examples: [{ label: "KOVA Coffee Lab (concept)", href: "/lab/kova" }],
       preselect: ["website", "ordering-booking"],
     },
     clinic: {
@@ -102,7 +95,6 @@ export const fit = {
         "A calm, professional site that matches the care you give.",
       ],
       build: ["Appointment requests", "Treatment pages", "Doctor profile", "WhatsApp button"],
-      examples: [{ label: "TVACHA Skin & Hair (concept)", href: "/lab/tvacha" }],
       preselect: ["website", "ordering-booking"],
     },
     store: {
@@ -115,10 +107,6 @@ export const fit = {
         "An admin panel to manage products and orders.",
       ],
       build: ["Storefront", "Online payments", "Order management", "Admin panel"],
-      examples: [
-        { label: "Swamini Foods", href: "/work/swamini-foods" },
-        { label: "TannaBanna (concept)", href: "/lab/tanna-banna" },
-      ],
       preselect: ["store", "admin-panel"],
     },
     wholesale: {
@@ -131,7 +119,6 @@ export const fit = {
         "One admin panel for products and orders.",
       ],
       build: ["Ordering platform", "PDF catalogue", "Admin panel"],
-      examples: [{ label: "VIVIN", href: "/work/vivin" }],
       preselect: ["ordering-booking", "admin-panel"],
     },
     cause: {
@@ -144,10 +131,6 @@ export const fit = {
         "A news section you can update yourself.",
       ],
       build: ["Programme pages", "Registration forms", "News section"],
-      examples: [
-        { label: "Christ TCEA (permaculture)", href: "/work/christ-tcea" },
-        { label: "MittiNav", href: "/work/mittinav" },
-      ],
       preselect: ["website"],
     },
     magazine: {
@@ -161,7 +144,6 @@ export const fit = {
       ],
       extra: "Your team can update any page without a developer.",
       build: ["Issue archive", "Article pages", "Newsletter signup", "Editor access"],
-      examples: [{ label: "InsightLegacy Magazine", href: "https://www.insightlegacymagazine.com", external: true }],
       preselect: ["website", "admin-panel"],
     },
     startup: {
@@ -174,8 +156,6 @@ export const fit = {
         "A setup that grows as you add pages and features.",
       ],
       build: ["Launch site", "Lead capture", "Room to grow"],
-      examples: [],
-      noExample: "Happy to walk you through how this would work on a call.",
       preselect: ["website"],
     },
   } satisfies Record<BusinessType, TypeFit>,

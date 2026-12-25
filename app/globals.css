@@ -3456,19 +3456,11 @@ a.company-item:is(:hover, :focus-visible) {
   gap: 0.75rem;
   margin-top: 1.75rem;
 }
-.fit-examples {
-  margin-top: 1.5rem;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-.fit-examples .text-link {
-  display: inline;
-}
 .fit-continue {
   display: grid;
   justify-items: start;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .fit-reveal,

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { site } from "@/content/site";
+import { site, visibleSocials } from "@/content/site";
 import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
 import { usePuneClock } from "@/hooks/usePuneClock";
@@ -93,7 +93,7 @@ function ContactTable() {
         <div className="info-row">
           <dt>{t.elsewhere}</dt>
           <dd>
-            {contact.socials.map((s, i) => (
+            {visibleSocials.map((s, i) => (
               <span key={s.label}>
                 {i > 0 && <span className="text-muted"> · </span>}
                 <SmartLink href={s.href} className="info-link">

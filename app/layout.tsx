@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Instrument_Serif, Unbounded } from "next/font/google";
-import { site } from "@/content/site";
+import { site, visibleSocials } from "@/content/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
@@ -104,7 +104,7 @@ const personJsonLd = {
   alternateName: brand.name,
   url: siteUrl,
   address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
-  sameAs: site.contact.socials.map((s) => s.href),
+  sameAs: visibleSocials.map((s) => s.href),
 };
 
 export const viewport: Viewport = {

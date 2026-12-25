@@ -6,7 +6,6 @@ import { prefersReducedMotion } from "@/lib/typography";
 import { useLenis } from "@/providers/SmoothScrollProvider";
 import { ChipRadio } from "@/components/ui/ChipRadio";
 import { CtaArrow } from "@/components/ui/CtaArrow";
-import { SmartLink } from "@/components/ui/SmartLink";
 
 /** How long a reveal's height takes to open (CSS: .fit-reveal). */
 const OPEN_MS = 500;
@@ -178,31 +177,6 @@ export function FitFinder({
                     ))}
                   </ul>
                 </div>
-
-                <p className="fit-examples">
-                  {t.examples.length > 0 ? (
-                    <>
-                      <span className="fit-sub">{fit.example}</span>{" "}
-                      {t.examples.map((ex, i) => (
-                        <span key={ex.href}>
-                          {i > 0 && " · "}
-                          {ex.external ? (
-                            <a href={ex.href} target="_blank" rel="noopener" className="text-link">
-                              {ex.label}
-                              <span aria-hidden="true"> ↗</span>
-                            </a>
-                          ) : (
-                            <SmartLink href={ex.href} className="text-link">
-                              {ex.label}
-                            </SmartLink>
-                          )}
-                        </span>
-                      ))}
-                    </>
-                  ) : (
-                    t.noExample
-                  )}
-                </p>
 
                 <div className="fit-continue">
                   <button type="button" className="cta" onClick={toCall}>

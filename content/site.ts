@@ -3,7 +3,8 @@
 // experience.ts and skills.ts.
 
 export type NavItem = { label: string; href: string };
-export type SocialLink = { label: string; href: string };
+/** `hidden`: kept here but left out everywhere links are shown (and out of JSON-LD). */
+export type SocialLink = { label: string; href: string; hidden?: boolean };
 /** "open", or "booked" until a month: drives the footer's status pill. */
 export type Availability = { status: "open" | "booked"; bookedUntil?: string };
 
@@ -141,7 +142,11 @@ export const site = {
     socials: [
       { label: "GitHub", href: "https://github.com/shreekolape" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/pranavkolape/" },
-      { label: "Instagram", href: "https://www.instagram.com/bykshree" },
+      // Hidden for now: delete `hidden: true` to show it again everywhere.
+      { label: "Instagram", href: "https://www.instagram.com/bykshree", hidden: true },
     ] satisfies SocialLink[],
   },
 } as const;
+
+/** The socials to show: every entry not marked `hidden`. Use this, not site.contact.socials. */
+export const visibleSocials: readonly SocialLink[] = (site.contact.socials as readonly SocialLink[]).filter((s) => !s.hidden);
